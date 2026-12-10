@@ -12,10 +12,6 @@ Commands grouped by concern:
     flask create-admin
     flask rotate-secrets
 
-  Savings:
-    flask savings accrue
-    flask savings post
-
   Loans:
     flask loans accrue
     flask loans penalise
@@ -43,7 +39,6 @@ a no-op there and the RLS bypass never lands. See
 from app.seeds.commands.accounting import accounting_group
 from app.seeds.commands.bank import bank_group
 from app.seeds.commands.loans import loans_group
-from app.seeds.commands.savings import savings_group
 from app.seeds.editions import demo_reset, demo_seed_editions
 from app.seeds.platform import seed_platform
 from app.seeds.state import state
@@ -64,7 +59,5 @@ def register_cli(app):
     app.cli.add_command(rotate_secrets)
 
     app.cli.add_command(bank_group)
-
-    app.cli.add_command(savings_group)
 
     app.cli.add_command(loans_group)

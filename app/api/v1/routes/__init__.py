@@ -5,7 +5,7 @@ Each module defines its routes by decorating endpoints on the shared
 below triggers its decorators; do not remove an import even if the
 module appears unused.
 
-Phase 8.3 adds: auth, members, savings, shares, loans, group, reports.
+Phase 8.3 adds: auth, members, shares, loans, group, reports.
 """
 
 from . import (
@@ -14,6 +14,5 @@ from . import (
     members,  # noqa: F401  (import side effect: registers /members)
     ping,  # noqa: F401  (import side effect: registers /ping)
     reports,  # noqa: F401  (import side effect: registers /reports)
-    savings,  # noqa: F401  (import side effect: registers /savings)
     shares,  # noqa: F401  (import side effect: registers /shares)
 )
