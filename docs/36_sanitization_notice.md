@@ -6,7 +6,7 @@
 
 Status is tracked here so future sessions resume cleanly. Single source of truth for post-fork sanitization work.
 
-## Sanitization state (as of commit `07a3843`)
+## Sanitization state (as of commit `088a63f`)
 
 ### Deleted
 
@@ -144,3 +144,25 @@ Session-specific findings worth preserving here:
 - **Cost distribution:** 2b required 7 mutation attempts across 12 traps (A through L). 2c required 1 attempt after patterns were proven. Cost concentrated in phase 2b's foundational trap discovery.
 - **Deferred:** 2d (30+ files, deep architectural decoupling - fresh session, 3-5 pastes), 2e (34 test rewrites - follows 2d), 2f (optional, 19+ files, foundational - 2-3 sessions), full-suite cert refresh
 - **Cert refresh trigger:** cannot run meaningfully until 2d lands (test-isolation issues at `62ad447` baseline deferred the cert in phase D s1; environment problems documented in session logs).
+
+
+
+## Session 2 progress
+
+Phases landed since Session 1 baseline:
+
+- `38f6571` 2d-1: savings-transaction anomaly rules (-783)
+- `193ec1d` 2d-2a: DSR savings tuples (-2)
+- `0f15e70` 2d-2b: total_savings KPI from dashboard (-33)
+- `088a63f` 2d-2b-prime: dashboard savings quick-link (-17)
+
+Runtime: fork-owned DB is live.
+
+- DB: `akiba_dev`  role=akiba  75 migrations from empty  seeded group tenant
+- Test DB: `akiba_test`
+- HTTP verified: POST /auth/login admin/demo-password-1 -> 302 /group/ ; GET /group/ and /members/ both 200
+- Total savings provably absent from rendered dashboard HTML (2d-2b verified at HTTP layer)
+
+Still open: 2d-2c (USSD), 2d-3 (Portal), 2d-4 (loans+module+conftest+8 tests), 2e (25 mixed tests), 2f (optional sacco_mis_core). Cert refresh first order next session.
+
+Traps J-R documented in commit messages; full register filing to docs/debt/94 deferred.
