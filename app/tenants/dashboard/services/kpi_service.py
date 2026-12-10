@@ -2,8 +2,7 @@
 
 Four scalars, each derived from the module that owns the data:
 
-  total_savings       SUM(SavingsAccount.balance) WHERE status='active'
-  loans_outstanding   SUM(balance_principal + interest + penalty - credit)
+    loans_outstanding   SUM(balance_principal + interest + penalty - credit)
                       WHERE status IN ('active','in_arrears','suspended')
   cash_on_hand        GL 1000 net debit (ADR-0028: GL is source of truth)
   member_count        COUNT(Member.id) WHERE status='active' AND not deleted
@@ -23,7 +22,6 @@ from app.extensions import db
 from app.tenants.accounting.models import GLAccount, JournalEntry, JournalLine
 from app.tenants.loans.models import Loan
 from app.tenants.members.models import Member
-from app.tenants.savings.models import SavingsAccount
 
 _TWO_PLACES = Decimal("0.01")
 
@@ -37,24 +35,10 @@ class KpiService:
     def compute(cls) -> dict:
         tenant_id = get_tenant_id()
         return {
-            "total_savings": cls._total_savings(tenant_id),
             "loans_outstanding": cls._loans_outstanding(tenant_id),
             "cash_on_hand": cls._cash_on_hand(tenant_id),
             "member_count": cls._member_count(tenant_id),
         }
-
-    @staticmethod
-    def _total_savings(tenant_id: int) -> Decimal:
-        total = (
-            db.session.query(func.coalesce(func.sum(SavingsAccount.balance), 0))
-            .filter(
-                SavingsAccount.tenant_id == tenant_id,
-                SavingsAccount.status == "active",
-                SavingsAccount.deleted_at.is_(None),
-            )
-            .scalar()
-        )
-        return Decimal(str(total or 0)).quantize(_TWO_PLACES)
 
     @staticmethod
     def _loans_outstanding(tenant_id: int) -> Decimal:

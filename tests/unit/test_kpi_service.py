@@ -15,7 +15,6 @@ def test_kpi_service_zero_state(app, tenant):
     with app.app_context():
         with use_tenant(tenant):
             kpis = KpiService.compute()
-            assert kpis["total_savings"] == Decimal("0.00")
             assert kpis["loans_outstanding"] == Decimal("0.00")
             assert kpis["cash_on_hand"] == Decimal("0.00")
             assert kpis["member_count"] == 0
@@ -39,6 +38,5 @@ def test_kpi_service_cash_on_hand(app, tenant):
             kpis = KpiService.compute()
             assert kpis["cash_on_hand"] == Decimal("500.00")
             # Cash movement doesn't touch savings/loans/members
-            assert kpis["total_savings"] == Decimal("0.00")
             assert kpis["loans_outstanding"] == Decimal("0.00")
             assert kpis["member_count"] == 0

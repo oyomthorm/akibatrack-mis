@@ -95,7 +95,7 @@ def test_dashboard_renders_for_manager(http_client):
     ), f"dashboard failed - {resp.status_code}, body: {resp.data[:500]!r}"
 
     # KPI section (manager holds report.view)
-    assert b"Total savings" in resp.data
+    assert b"Loans outstanding" in resp.data
     assert b"Loans outstanding" in resp.data
     assert b"Cash on hand" in resp.data
     assert b"Active members" in resp.data
@@ -133,7 +133,7 @@ def test_kpi_visible_for_report_view_roles(app, tenant, role, uname):
     client, host = _role_client(app, tenant, role, uname)
     resp = client.get("/", headers={"Host": host})
     assert resp.status_code == 200, resp.data[:500]
-    assert b"Total savings" in resp.data
+    assert b"Loans outstanding" in resp.data
     assert b"Loans outstanding" in resp.data
     assert b"Cash on hand" in resp.data
 
@@ -150,7 +150,7 @@ def test_kpi_hidden_for_no_report_view_roles(app, tenant, role, uname):
     client, host = _role_client(app, tenant, role, uname)
     resp = client.get("/", headers={"Host": host})
     assert resp.status_code == 200, resp.data[:500]
-    assert b"Total savings" not in resp.data
+    assert b"Loans outstanding" not in resp.data
     assert b"Loans outstanding" not in resp.data
     assert b"Cash on hand" not in resp.data
 
@@ -207,7 +207,7 @@ def test_dashboard_low_perm_renders(app, tenant):
     assert resp.status_code == 200
 
     # KPI row gated on report.view since Phase 13a F1/F2.
-    assert b"Total savings" not in resp.data
+    assert b"Loans outstanding" not in resp.data
     assert b"Loans outstanding" not in resp.data
 
     # Quick links header always renders; member holds only self.read.
@@ -254,4 +254,4 @@ def test_no_report_view_roles_see_role_specific_fallback(app, tenant, role, unam
         "expected fallback copy " + repr(expected_copy) + " for role " + repr(role)
     )
     assert b"Quick links" in resp.data
-    assert b"Total savings" not in resp.data
+    assert b"Loans outstanding" not in resp.data

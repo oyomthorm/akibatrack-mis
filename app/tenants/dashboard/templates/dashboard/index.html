@@ -15,15 +15,6 @@
 
   {% if kpis %}
   <div class="row g-3 mb-4">
-    {% with
-        icon='bi-piggy-bank',
-        label='Total savings',
-        value=kpis.total_savings,
-        format='currency',
-        accent='success'
-    %}
-      {% include 'dashboard/components/kpi_card.html' %}
-    {% endwith %}
 
     {% with
         icon='bi-cash-coin',
