@@ -129,7 +129,6 @@ EXEMPT_ROUTES: set[tuple[str, str]] = {
     # ---- Platform-admin only via inline tenant_id check ---------------
     # Gated by `if current_user.tenant_id is not None: abort(403)` in
     # the route body. Role gate, not a permission gate.
-    ("app/tenants/regulatory/routes.py", "admin_dashboard"),
 }
 
 

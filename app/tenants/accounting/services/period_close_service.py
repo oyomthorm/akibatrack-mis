@@ -289,15 +289,6 @@ class PeriodCloseService:
         period.reopen_reason = reason.strip()
         db.session.flush()
 
-        # A3 / docs/31_phase9_plan.md: reopening a closed period invalidates
-        # dependent regulatory returns. mark_stale only touches rows whose
-        # period_close_id already points at this period - returns never
-        # linked to it are unaffected. Lazy import avoids an
-        # accounting -> regulatory module-level dependency.
-        from app.tenants.regulatory.service import ReturnService as _ReturnService
-
-        _ReturnService.mark_stale(period.id)
-
     @classmethod
     def is_locked(cls, tenant_id: int, posting_date: date) -> bool:
         for period_type in ("month", "year"):

@@ -180,8 +180,6 @@ TENANT_TABLES = [
     # return_field_mappings) follow the roles precedent and are NOT in
     # TENANT_TABLES; RLS is disabled on them by migration 0053 and by
     # _apply_rls() below.
-    "returns",
-    "return_submissions",
     # Phase 9.2a -- DSR (0057) + anomaly (0059). Missing from TENANT_TABLES
     # meant the test DB (create_all + _apply_rls) silently had NO RLS
     # policies on these tables. Same failure mode as the group-tables
@@ -371,7 +369,7 @@ def _apply_rls():
         # that in the test DB. Runs AFTER the TENANT_TABLES loop so a
         # future accidental addition to TENANT_TABLES is caught here
         # rather than silently enabling RLS on the catalogue.
-        for t in ("roles", "return_definitions", "return_field_mappings"):
+        for t in ("roles",):
             conn.execute(
                 text(f"""
                     DO $$
@@ -899,10 +897,6 @@ _WIPE_ORDER = (
     # accounting_periods. Chain: return_submissions -> returns ->
     # return_field_mappings -> return_definitions. Self-FK chain-break
     # for returns is in _PRE_DELETE_SQL below.
-    "return_submissions",
-    "returns",
-    "return_field_mappings",
-    "return_definitions",
     # Phase 5 Part 4 - accounting_periods has FKs to journal_entries and
     # users, both SET NULL. returns FKs accounting_periods (migration
     # 0053, RESTRICT), so returns must be wiped before this line.
@@ -942,12 +936,7 @@ _WIPE_ORDER = (
 # bare DELETE FROM "returns" would fail on any supersession chain. Break
 # the chain first. The wipe is the one place allowed to violate invariants
 # the production path enforces.
-_PRE_DELETE_SQL = {
-    "returns": (
-        'UPDATE "returns" SET supersedes_return_id = NULL, '
-        "superseded_by_return_id = NULL WHERE tenant_id IS NOT NULL"
-    ),
-}
+_PRE_DELETE_SQL = {}
 
 
 @pytest.fixture(autouse=True)

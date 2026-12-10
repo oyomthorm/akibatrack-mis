@@ -555,7 +555,6 @@ def _import_models() -> None:
     from .tenants.notifications import models as _notif_models
     from .tenants.onboarding import models as _onboarding_models
     from .tenants.organization import models as _org_models
-    from .tenants.regulatory import models as _reg_models
     from .tenants.savings import models as _savings_models
     from .tenants.shares import models as _shares_models
 
@@ -603,7 +602,6 @@ def _register_blueprints(app: Flask) -> None:
     from .tenants.onboarding import bp as onboarding_bp
     from .tenants.organization import bp as organization_bp
     from .tenants.portal import bp as portal_bp
-    from .tenants.regulatory.blueprint import bp as regulatory_bp
     from .tenants.ussd import bp as ussd_bp
 
     app.register_blueprint(identity_bp, url_prefix="/auth")
@@ -627,7 +625,6 @@ def _register_blueprints(app: Flask) -> None:
     app.register_blueprint(notifications_bp, url_prefix="/notifications")
     app.register_blueprint(portal_bp)
     app.register_blueprint(ussd_bp, url_prefix="/ussd")
-    app.register_blueprint(regulatory_bp)
 
     from .api.v1 import bp as api_v1_bp
 

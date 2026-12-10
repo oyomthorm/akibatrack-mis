@@ -531,32 +531,6 @@ for _txn_role, _txn_perms in _PHASE3_TRANSACTIONS_PERMISSIONS.items():
 del _txn_role, _txn_perms, _txn_bucket, _txn_perm
 
 
-# ``regulatory.approve`` is the second-person approval permission for
-# UMRA regulatory returns (ADR-0046 D3). Distinct from
-# ``transactions.approve`` (savings) so a future tightening of one does
-# not silently break the other. Same role scope as transactions.approve:
-# tenant_admin and manager.
-_PHASE9_REGULATORY_PERMISSIONS = {
-    "tenant_admin": ["regulatory.approve", "regulatory.read"],
-    "manager": ["regulatory.approve", "regulatory.read"],
-    "accountant": ["regulatory.read"],
-    "auditor": ["regulatory.read"],
-}
-
-for _reg_role, _reg_perms in _PHASE9_REGULATORY_PERMISSIONS.items():
-    if _reg_role not in ROLE_PERMISSIONS:
-        continue
-    _reg_bucket = ROLE_PERMISSIONS[_reg_role]
-    if isinstance(_reg_bucket, set):
-        _reg_bucket.update(_reg_perms)
-    else:
-        for _reg_perm in _reg_perms:
-            if _reg_perm not in _reg_bucket:
-                _reg_bucket.append(_reg_perm)
-
-del _reg_role, _reg_perms, _reg_bucket, _reg_perm
-
-
 # ---------------------------------------------------------------------------
 # Phase 3 — Shares permissions (Part 5)
 # ---------------------------------------------------------------------------

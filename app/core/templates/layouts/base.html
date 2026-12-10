@@ -509,19 +509,9 @@
       {% endif %}
 
       {# ---- Compliance (both editions, tenant-scoped) ---- #}
-      {% if has_perm('regulatory.read') or has_perm('anomaly.read') %}
+      {% if has_perm('anomaly.read') %}
       <div class="nav-section"><i class="bi bi-shield-check me-1"></i>Compliance &amp; Risk</div>
       <ul class="nav flex-column">
-        {% if has_perm('regulatory.read') %}
-        <li class="nav-item">
-          <a class="nav-link
-                    {% if (request.endpoint or '').startswith('regulatory.') %}active{% endif %}"
-             href="{{ url_for('regulatory.index') }}">
-            <i class="bi bi-file-earmark-text"></i>
-            <span>UMRA returns</span>
-          </a>
-        </li>
-        {% endif %}
         {% if has_perm('anomaly.read') %}
         <li class="nav-item">
           <a class="nav-link
