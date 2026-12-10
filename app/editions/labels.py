@@ -1,5 +1,5 @@
-"""Compatibility shim. Data moved to sacco_mis_core.editions (s137)."""
+"""Compatibility shim. Data moved to app.core.editions_data (s137)."""
 
-from sacco_mis_core.editions import _DEFAULTS
+from app.core.editions_data import _DEFAULTS
 
 __all__ = ["_DEFAULTS"]

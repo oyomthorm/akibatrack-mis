@@ -1,6 +1,6 @@
-"""Compatibility shim. Moved to sacco_mis_core.editions in Phase C (s135)."""
+"""Compatibility shim. Moved to app.core.editions_data in Phase C (s135)."""
 
-from sacco_mis_core.editions import DEFAULT_EDITION, edition_in_of
+from app.core.editions_data import DEFAULT_EDITION, edition_in_of
 
 from .tenancy.context import get_tenant
 
