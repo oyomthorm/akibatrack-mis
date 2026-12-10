@@ -103,7 +103,6 @@ def test_dashboard_renders_for_manager(http_client):
     # Quick links
     assert b"Quick links" in resp.data
     assert b"Members" in resp.data
-    assert b"Savings" in resp.data
     assert b"Loans" in resp.data
     assert b"Bank reconciliation" in resp.data
     assert b"Trial balance" in resp.data

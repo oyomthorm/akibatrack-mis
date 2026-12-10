@@ -94,22 +94,6 @@
     </div>
     {% endif %}
 
-    {% if has_perm('savings.read') %}
-    <div class="col-md-4">
-      <a href="{{ url_for('savings.list_accounts') }}" class="text-decoration-none">
-        <div class="card h-100 border-0 shadow-sm">
-          <div class="card-body d-flex align-items-center">
-            <i class="bi bi-piggy-bank fs-3 text-success me-3"></i>
-            <div>
-              <div class="fw-semibold">Savings</div>
-              <div class="text-muted small">Deposits, withdrawals, passbook</div>
-            </div>
-          </div>
-        </div>
-      </a>
-    </div>
-    {% endif %}
-
     {% if has_perm('loans.read') %}
     <div class="col-md-4">
       <a href="{{ url_for('loans.applications_list') }}" class="text-decoration-none">
