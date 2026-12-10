@@ -1,0 +1,91 @@
+{# Documents card for the member detail page (ADR-0022). #}
+<div class="card" id="documents-section" data-csrf="{{ csrf_token() }}">
+  <div class="card-header d-flex justify-content-between">
+    <span>Documents</span>
+    <span class="text-muted small">
+      {{ documents|length }} on file
+    </span>
+  </div>
+  <div class="card-body">
+
+    {% if documents %}
+      <table class="table table-sm mb-3">
+        <thead>
+          <tr>
+            <th>Kind</th>
+            <th>Size</th>
+            <th>Uploaded</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for d in documents %}
+            <tr>
+              <td>{{ d.kind }}</td>
+              <td>{{ (d.size_bytes / 1024)|round(1) }} KB</td>
+              <td>
+                {{ d.uploaded_at.strftime("%Y-%m-%d %H:%M") }}
+              </td>
+              <td class="text-end">
+                <a class="btn btn-sm btn-outline-primary"
+                   href="{{ url_for('members.download_document',
+                                    member_id=member.id,
+                                    doc_id=d.id) }}">
+                  Download
+                </a>
+                <form method="post"
+                      action="{{ url_for('members.delete_document',
+                                         member_id=member.id,
+                                         doc_id=d.id) }}"
+                      class="d-inline"
+                      onsubmit="return confirm('Remove this document?');">
+                  <input type="hidden" name="csrf_token"
+                         value="{{ csrf_token() }}">
+                  <button class="btn btn-sm btn-outline-danger">
+                    Remove
+                  </button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="text-muted small mb-3">None uploaded.</p>
+    {% endif %}
+
+    <div class="row g-2 align-items-end">
+      <div class="col-sm-4">
+        <label class="form-label small mb-1" for="doc-kind">
+          Kind
+        </label>
+        <select id="doc-kind" class="form-select form-select-sm">
+          <option value="nin_card">NIN card</option>
+          <option value="photo">Photo</option>
+          <option value="signature">Signature</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+      <div class="col-sm-5">
+        <label class="form-label small mb-1" for="doc-file">
+          File
+        </label>
+        <input type="file" id="doc-file"
+               class="form-control form-control-sm"
+               accept="image/jpeg,image/png,application/pdf">
+      </div>
+      <div class="col-sm-3">
+        <button id="doc-upload-btn" type="button"
+                class="btn btn-sm btn-primary w-100"
+                data-presign-url="{{ url_for('members.presign_document',
+                                             member_id=member.id) }}"
+                data-complete-url="{{ url_for('members.complete_document',
+                                              member_id=member.id) }}">
+          Upload
+        </button>
+      </div>
+    </div>
+
+    <div id="doc-progress" class="small text-muted mt-2"></div>
+  </div>
+</div>

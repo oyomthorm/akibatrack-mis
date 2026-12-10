@@ -1,0 +1,7 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+<h3>Set up 2FA</h3>
+<p>Scan this QR code with Google Authenticator or Authy.</p>
+<img src="data:image/png;base64,{{ qr }}" alt="2FA QR code" />
+<p class="mt-3">Manual entry key: <code>{{ secret }}</code></p>
+{% endblock %}

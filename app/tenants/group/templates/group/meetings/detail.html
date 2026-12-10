@@ -1,0 +1,120 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <h1 class="mb-1">Meeting {{ meeting.meeting_number }}</h1>
+      <p class="text-muted mb-0">
+        Scheduled {{ meeting.scheduled_at }} &middot;
+        <span class="badge bg-secondary">{{ meeting.status }}</span>
+      </p>
+    </div>
+    <div class="d-flex gap-2">
+      {% if meeting.status == "scheduled" and has_perm("group.meeting.schedule") %}
+        <form method="post" action="{{ url_for("group.meeting_start", meeting_id=meeting.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-success">Start meeting</button>
+        </form>
+        <form method="post" action="{{ url_for("group.meeting_cancel", meeting_id=meeting.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-outline-danger">Cancel</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if meeting.status == "active" %}
+    <div class="alert alert-info">
+      Opening cash: <strong>{{ "%.2f"|format(meeting.cash_opening or 0) }}</strong>
+    </div>
+    <form method="post" action="{{ url_for("group.meeting_save", meeting_id=meeting.id) }}" id="meeting-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <table class="table table-sm align-middle">
+        <thead>
+          <tr>
+            <th>{{ member_label() }}</th>
+            <th>Attendance</th>
+            <th>Savings</th>
+            <th>Loan repay</th>
+            <th>Fine</th>
+            <th>Social</th>
+            <th>Welfare</th>
+            <th>Loan taken</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for m in members %}
+            {% set a = attendance.get(m.id) %}
+            {% set e = entries.get(m.id) %}
+            <tr>
+              <td>{{ m.first_name }} {{ m.last_name }}</td>
+              <td>
+                <select class="form-select form-select-sm"
+                        name="attendance_{{ m.id }}" style="width:170px;">
+                  {% for s in attendance_statuses %}
+                    <option value="{{ s }}" {% if a and a.status == s %}selected{% endif %}>
+                      {{ s.replace("_", " ") }}
+                    </option>
+                  {% endfor %}
+                </select>
+              </td>
+              {% for fld in ("savings","loan_repayment","fine","social","welfare","loan_taken") %}
+                <td>
+                  <input type="number" step="0.01" min="0"
+                         class="form-control form-control-sm"
+                         name="{{ fld }}_{{ m.id }}"
+                         style="width:100px;"
+                         value="{{ "%.2f"|format((e|attr(fld ~ '_amount') if fld != "social" and fld != "welfare" else (e.social_contribution if fld == "social" else e.welfare_contribution)) or 0) if e else "0.00" }}">
+                </td>
+              {% endfor %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% if has_perm("group.meeting.conduct") %}
+        <button class="btn btn-primary" type="submit">Save inputs</button>
+      {% endif %}
+    </form>
+
+    <hr class="my-4">
+    {% if has_perm("group.meeting.close") %}
+      <h4>Close meeting</h4>
+      <form method="post" action="{{ url_for("group.meeting_close", meeting_id=meeting.id) }}" novalidate>
+        {{ close_form.hidden_tag() }}
+        <div class="row g-2 align-items-end">
+          <div class="col-md-4">
+            {{ close_form.physical.label(class="form-label") }}
+            {{ close_form.physical(class="form-control", step="0.01") }}
+          </div>
+          <div class="col-md-3">
+            <button class="btn btn-success" type="submit">Close</button>
+          </div>
+        </div>
+      </form>
+    {% endif %}
+
+  {% elif meeting.status == "closed" %}
+    <div class="row mb-3">
+      <div class="col-md-3"><div class="card"><div class="card-body">
+        <div class="text-muted small">Opening</div>
+        <div class="fs-5">{{ "%.2f"|format(meeting.cash_opening or 0) }}</div>
+      </div></div></div>
+      <div class="col-md-3"><div class="card"><div class="card-body">
+        <div class="text-muted small">Collections</div>
+        <div class="fs-5">{{ "%.2f"|format(meeting.cash_collections or 0) }}</div>
+      </div></div></div>
+      <div class="col-md-3"><div class="card"><div class="card-body">
+        <div class="text-muted small">Disbursements</div>
+        <div class="fs-5">{{ "%.2f"|format(meeting.cash_disbursements or 0) }}</div>
+      </div></div></div>
+      <div class="col-md-3"><div class="card"><div class="card-body">
+        <div class="text-muted small">Closing</div>
+        <div class="fs-5">{{ "%.2f"|format(meeting.cash_closing_physical or 0) }}</div>
+      </div></div></div>
+    </div>
+    <p class="text-muted">Variance: {{ "%.2f"|format(meeting.cash_variance or 0) }}</p>
+  {% endif %}
+
+  <a class="btn btn-link mt-3" href="{{ url_for("group.cycle_detail", cycle_id=meeting.cycle_id) }}">&larr; Back to cycle</a>
+</div>
+{% endblock %}

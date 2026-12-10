@@ -1,0 +1,24 @@
+{#
+Progress indicator for the 3-step signup wizard.
+
+Usage:
+  {% with step=step %}{% include "onboarding/partials/_steps.html" %}{% endwith %}
+
+Expects `step` (1, 2, or 3) in context.
+#}
+<ul class="steps">
+  <li class="{{ 'active' if step == 1 else 'done' }}">
+    <span class="num">{{ '✓' if step > 1 else '1' }}</span>
+    <span class="label">Organisation</span>
+  </li>
+  <li class="sep" aria-hidden="true"></li>
+  <li class="{{ 'active' if step == 2 else ('done' if step > 2 else '') }}">
+    <span class="num">{{ '✓' if step > 2 else '2' }}</span>
+    <span class="label">Admin</span>
+  </li>
+  <li class="sep" aria-hidden="true"></li>
+  <li class="{{ 'active' if step == 3 else '' }}">
+    <span class="num">3</span>
+    <span class="label">Review</span>
+  </li>
+</ul>

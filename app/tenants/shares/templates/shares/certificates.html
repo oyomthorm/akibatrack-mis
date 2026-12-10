@@ -1,0 +1,72 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+
+<div class="certificate">
+
+  <header class="certificate-header">
+    <h1>{{ tenant_name }}</h1>
+    <p class="certificate-subtitle">Share Certificate</p>
+  </header>
+
+  <p class="certificate-reference">
+    Reference: <strong>{{ reference }}</strong>
+  </p>
+
+  <p class="certificate-declaration">
+    This is to certify that
+    <strong>{{ member_name }}</strong>
+    {% if member_number %}
+      ({{ member_label() | lower }} number <strong>{{ member_number }}</strong>)
+    {% endif %}
+    is the registered holder of
+    <strong>{{ shares_held }}</strong>
+    share{% if shares_held != 1 %}s{% endif %} of
+    <strong>{{ product_name }}</strong>
+    in {{ tenant_name }}.
+  </p>
+
+  <dl class="certificate-details">
+    <dt>Product code</dt>
+    <dd>{{ product_code }}</dd>
+    <dt>Par value per share</dt>
+    <dd>{{ par_value }} UGX</dd>
+    <dt>Total value</dt>
+    <dd>{{ total_value }} UGX</dd>
+    <dt>Issued on</dt>
+    <dd>{{ issued_on }}</dd>
+  </dl>
+
+  <p class="certificate-notice">
+    This certificate reflects the {{ member_label() | lower }}'s holding on the date of
+    issue. Subsequent changes to the holding do not invalidate this
+    certificate.
+  </p>
+
+  <p class="certificate-actions no-print">
+    <button type="button" onclick="window.print()">Print</button>
+    <a href="{{ url_for('shares.account_detail',
+                        account_id=account.id) }}">
+      Back to account
+    </a>
+  </p>
+
+</div>
+
+<style media="print">
+  /* Hide the app chrome when printing. */
+  nav, .sidebar, .navbar, .flash-messages, .no-print,
+  header.app-header, footer.app-footer {
+    display: none !important;
+  }
+  .certificate {
+    border: none;
+    margin: 0;
+    padding: 0;
+    max-width: none;
+  }
+  .certificate-notice {
+    font-size: 0.9em;
+  }
+</style>
+
+{% endblock %}

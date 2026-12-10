@@ -1,0 +1,164 @@
+{% extends "layouts/auth_layout.html" %}
+{% block title %}Create your SACCO account{% endblock %}
+{% block content %}
+<div class="container py-4" style="max-width: 720px;">
+  <h2 class="mb-1">Create your SACCO account</h2>
+  <p class="text-muted mb-4">
+    Free to start. No credit card. Ready in under 5 minutes.
+  </p>
+
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+
+    {# ---------- Organization ---------- #}
+    <div class="card mb-3">
+      <div class="card-header"><strong>1. Your organization</strong></div>
+      <div class="card-body">
+        <div class="mb-3">
+          {{ form.organization_name.label(class="form-label") }}
+          {{ form.organization_name(class="form-control") }}
+          {% for e in form.organization_name.errors %}
+            <div class="text-danger small">{{ e }}</div>
+          {% endfor %}
+        </div>
+
+        <div class="mb-3">
+          {{ form.slug.label(class="form-label") }}
+          <div class="input-group">
+            {{ form.slug(class="form-control", id="slug-input",
+                         placeholder="acme") }}
+            <span class="input-group-text">.sacco.ug</span>
+          </div>
+          <div id="slug-status" class="form-text"></div>
+          {% for e in form.slug.errors %}
+            <div class="text-danger small">{{ e }}</div>
+          {% endfor %}
+        </div>
+
+        <div class="mb-3">
+          {{ form.edition.label(class="form-label") }}
+          {{ form.edition(class="form-select") }}
+        </div>
+
+        <div class="mb-3">
+          {{ form.legal_name.label(class="form-label") }}
+          {{ form.legal_name(class="form-control") }}
+        </div>
+      </div>
+    </div>
+
+    {# ---------- Admin account ---------- #}
+    <div class="card mb-3">
+      <div class="card-header"><strong>2. Your account</strong></div>
+      <div class="card-body">
+        <div class="mb-3">
+          {{ form.admin_full_name.label(class="form-label") }}
+          {{ form.admin_full_name(class="form-control") }}
+          {% for e in form.admin_full_name.errors %}
+            <div class="text-danger small">{{ e }}</div>
+          {% endfor %}
+        </div>
+
+        <div class="mb-3">
+          {{ form.admin_email.label(class="form-label") }}
+          {{ form.admin_email(class="form-control", type="email") }}
+          {% for e in form.admin_email.errors %}
+            <div class="text-danger small">{{ e }}</div>
+          {% endfor %}
+        </div>
+
+        <div class="mb-3">
+          {{ form.admin_phone.label(class="form-label") }}
+          {{ form.admin_phone(class="form-control",
+                              placeholder="+256700000000") }}
+        </div>
+
+        <div class="row g-3">
+          <div class="col-md-6">
+            {{ form.admin_password.label(class="form-label") }}
+            {{ form.admin_password(class="form-control") }}
+            {% for e in form.admin_password.errors %}
+              <div class="text-danger small">{{ e }}</div>
+            {% endfor %}
+          </div>
+          <div class="col-md-6">
+            {{ form.admin_password_confirm.label(class="form-label") }}
+            {{ form.admin_password_confirm(class="form-control") }}
+            {% for e in form.admin_password_confirm.errors %}
+              <div class="text-danger small">{{ e }}</div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {# ---------- Plan ---------- #}
+    <div class="card mb-3">
+      <div class="card-header"><strong>3. Plan</strong></div>
+      <div class="card-body">
+        <div class="mb-3">
+          {{ form.plan_code.label(class="form-label") }}
+          {{ form.plan_code(class="form-select") }}
+          <div class="form-text">
+            You can change plans later. All plans start with a 14-day trial.
+          </div>
+        </div>
+
+        <div class="form-check">
+          {{ form.accept_terms(class="form-check-input") }}
+          {{ form.accept_terms.label(class="form-check-label") }}
+          {% for e in form.accept_terms.errors %}
+            <div class="text-danger small">{{ e }}</div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    {# Cloudflare Turnstile widget — visible if the site key is configured #}
+    <div class="cf-turnstile mb-3"
+         data-sitekey="{{ config.get('TURNSTILE_SITE_KEY', '') }}"
+         data-theme="light"
+         data-size="normal"></div>
+
+    <button type="submit" class="btn btn-primary btn-lg w-100">
+      {{ form.submit.label.text }}
+    </button>
+
+    <p class="text-center text-muted mt-3 mb-0 small">
+      Already have an account?
+      <a href="{{ url_for('identity.login') }}">Sign in</a>
+    </p>
+  </form>
+</div>
+
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js"
+        async defer></script>
+<script>
+(function () {
+  var input = document.getElementById('slug-input');
+  var status = document.getElementById('slug-status');
+  if (!input || !status) return;
+
+  var timer = null;
+  function check() {
+    var slug = input.value.trim().toLowerCase();
+    if (slug.length < 3) { status.textContent = ''; return; }
+    fetch('/platform/tenants/signup/check-slug?slug=' + encodeURIComponent(slug))
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (data.available) {
+          status.textContent = 'Available';
+          status.className = 'form-text text-success';
+        } else {
+          status.textContent = 'Not available (' + data.reason + ')';
+          status.className = 'form-text text-danger';
+        }
+      });
+  }
+  input.addEventListener('input', function () {
+    clearTimeout(timer);
+    timer = setTimeout(check, 300);
+  });
+})();
+</script>
+{% endblock %}

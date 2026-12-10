@@ -1,0 +1,60 @@
+﻿{% extends "layouts/base.html" %}
+{% block title %}Anomaly Alerts{% endblock %}
+{% block content %}
+<h1>Anomaly Alerts</h1>
+
+<div style="display: flex; gap: 16px; margin: 16px 0;">
+  <span><strong>P1 (critical):</strong> {{ counts.P1 }}</span>
+  <span><strong>P2 (high):</strong> {{ counts.P2 }}</span>
+  <span><strong>P3 (medium):</strong> {{ counts.P3 }}</span>
+</div>
+
+<form method="get" style="margin-bottom: 16px;">
+  <label>State:
+    <select name="state">
+      <option value="active"{% if state == "active" %} selected{% endif %}>Active (new + acknowledged)</option>
+      <option value="new"{% if state == "new" %} selected{% endif %}>New only</option>
+      <option value="acknowledged"{% if state == "acknowledged" %} selected{% endif %}>Acknowledged</option>
+      <option value="resolved"{% if state == "resolved" %} selected{% endif %}>Resolved</option>
+      <option value="false_positive"{% if state == "false_positive" %} selected{% endif %}>False positive</option>
+      <option value="all"{% if state == "all" %} selected{% endif %}>All</option>
+    </select>
+  </label>
+  <label>Severity:
+    <select name="severity">
+      <option value=""{% if not severity %} selected{% endif %}>Any</option>
+      <option value="P1"{% if severity == "P1" %} selected{% endif %}>P1</option>
+      <option value="P2"{% if severity == "P2" %} selected{% endif %}>P2</option>
+      <option value="P3"{% if severity == "P3" %} selected{% endif %}>P3</option>
+    </select>
+  </label>
+  <button type="submit">Filter</button>
+</form>
+
+{% if alerts %}
+<table style="width: 100%; border-collapse: collapse;">
+  <thead>
+    <tr style="border-bottom: 2px solid #ddd; text-align: left;">
+      <th style="padding: 6px;">Severity</th>
+      <th style="padding: 6px;">Rule</th>
+      <th style="padding: 6px;">Summary</th>
+      <th style="padding: 6px;">State</th>
+      <th style="padding: 6px;">Triggered</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for a in alerts %}
+    <tr style="border-bottom: 1px solid #eee;">
+      <td style="padding: 6px;"><strong>{{ a.severity }}</strong></td>
+      <td style="padding: 6px; font-family: monospace; font-size: 12px;">{{ a.rule_id }}</td>
+      <td style="padding: 6px;"><a href="{{ url_for('anomalies.detail', alert_id=a.id) }}">{{ a.summary }}</a></td>
+      <td style="padding: 6px;">{{ a.state }}</td>
+      <td style="padding: 6px;">{{ a.triggered_at.strftime('%Y-%m-%d %H:%M') }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>No alerts match the current filter.</p>
+{% endif %}
+{% endblock %}

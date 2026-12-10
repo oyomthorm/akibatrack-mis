@@ -1,0 +1,37 @@
+{% extends "layouts/auth_layout.html" %}
+{% block title %}Recovery code{% endblock %}
+{% block content %}
+<div class="card shadow-sm">
+  <div class="card-body">
+    <h4 class="card-title mb-3">Recovery code</h4>
+
+    <p class="small text-muted">
+      Enter one of your saved recovery codes. Each code can only be
+      used once.
+    </p>
+
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+
+      <div class="mb-3">
+        {{ form.code.label(class="form-label") }}
+        {{ form.code(class="form-control",
+                     autocomplete="off", autofocus=true,
+                     placeholder="ABCDE-FGHIJ") }}
+        {% for e in form.code.errors %}
+          <div class="text-danger small">{{ e }}</div>
+        {% endfor %}
+      </div>
+
+      <div class="d-grid">
+        {{ form.submit(class="btn btn-primary") }}
+      </div>
+    </form>
+
+    <hr class="my-3">
+    <a class="small" href="{{ url_for('identity.two_factor') }}">
+      Back to authenticator code
+    </a>
+  </div>
+</div>
+{% endblock %}

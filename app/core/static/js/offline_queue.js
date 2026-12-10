@@ -1,0 +1,1 @@
+// Placeholder for PWA offline queue (Phase 8).

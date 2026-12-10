@@ -1,0 +1,85 @@
+{% extends "layouts/base.html" %}
+{% block title %}Loan Applications{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Loan Applications</h2>
+    {% if has_perm('loans.apply') %}
+      <a href="{{ url_for('loans.application_create') }}" class="btn btn-primary">
+        New Application
+      </a>
+    {% endif %}
+  </div>
+
+  <form method="get" class="row g-2 mb-3 align-items-end">
+    <div class="col-auto">
+      <label class="form-label small mb-0">Status</label>
+      <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+        <option value="" {% if not status_filter %}selected{% endif %}>All</option>
+        {% for s in ['draft', 'submitted', 'under_review', 'approved', 'rejected', 'withdrawn', 'disbursed'] %}
+          <option value="{{ s }}" {% if status_filter == s %}selected{% endif %}>{{ s|replace('_', ' ')|title }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </form>
+
+  {% if rows %}
+    <div class="table-responsive">
+      <table class="table table-striped align-middle">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>{{ member_label() }}</th>
+            <th>Product</th>
+            <th class="text-end">Amount</th>
+            <th class="text-end">Term</th>
+            <th>Status</th>
+            <th>Created</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+            <tr>
+              <td><code>{{ row.application.id }}</code></td>
+              <td>
+                {% if row.member %}
+                  {{ row.member.first_name }} {{ row.member.last_name }}
+                  <small class="text-muted d-block">{{ row.member.member_no }}</small>
+                {% else %}—{% endif %}
+              </td>
+              <td>{{ row.product.code if row.product else '—' }}</td>
+              <td class="text-end">{{ '{:,.0f}'.format(row.application.requested_amount) }}</td>
+              <td class="text-end">{{ row.application.requested_term_months }} mo</td>
+              <td>
+                {% set s = row.application.status %}
+                {% if s == 'draft' %}<span class="badge bg-secondary">Draft</span>
+                {% elif s == 'submitted' %}<span class="badge bg-info text-dark">Submitted</span>
+                {% elif s == 'under_review' %}<span class="badge bg-warning text-dark">Under review</span>
+                {% elif s == 'approved' %}<span class="badge bg-success">Approved</span>
+                {% elif s == 'rejected' %}<span class="badge bg-danger">Rejected</span>
+                {% elif s == 'withdrawn' %}<span class="badge bg-dark">Withdrawn</span>
+                {% elif s == 'disbursed' %}<span class="badge bg-primary">Disbursed</span>
+                {% else %}<span class="badge bg-light text-dark">{{ s }}</span>
+                {% endif %}
+              </td>
+              <td>{{ row.application.created_at.strftime('%Y-%m-%d') if row.application.created_at else '—' }}</td>
+              <td class="text-end">
+                <a href="{{ url_for('loans.application_detail', application_id=row.application.id) }}"
+                   class="btn btn-sm btn-outline-secondary">View</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="alert alert-info">
+      No applications{% if status_filter %} with status "{{ status_filter|replace('_', ' ') }}"{% endif %}.
+      {% if has_perm('loans.apply') %}
+        <a href="{{ url_for('loans.application_create') }}">Create the first one</a>.
+      {% endif %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,151 @@
+{% extends "portal/base.html" %}
+{% block title %}Application #{{ application.id }} — {{ member_label() }} Portal{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0">
+    <i class="bi bi-file-earmark-text"></i> Application #{{ application.id }}
+  </h1>
+  <a href="{{ url_for('portal.loans') }}" class="small">
+    <i class="bi bi-arrow-left"></i> Back to loans
+  </a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-8">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h6 class="text-muted text-uppercase small mb-3">Application summary</h6>
+        <table class="table table-sm mb-0">
+          <tr><td>Product</td><td class="text-end">{{ product.name if product else "—" }}</td></tr>
+          <tr><td>Amount requested</td><td class="text-end">{{ application.requested_amount }}</td></tr>
+          <tr><td>Term</td><td class="text-end">{{ application.requested_term_months }} months</td></tr>
+          {% if application.purpose %}
+          <tr><td>Purpose</td><td class="text-end">{{ application.purpose }}</td></tr>
+          {% endif %}
+          <tr><td>Status</td><td class="text-end">
+            <span class="badge bg-{{
+              'secondary' if application.status == 'draft'
+              else 'info' if application.status == 'submitted'
+              else 'warning' if application.status == 'under_review'
+              else 'success' if application.status == 'approved'
+              else 'danger' if application.status == 'rejected'
+              else 'dark'
+            }}">{{ application.status }}</span>
+          </td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card shadow-sm">
+      <div class="card-body small">
+        <h6 class="text-muted text-uppercase mb-2">Guarantor requirements</h6>
+        {% if product and product.requires_guarantors > 0 %}
+          <p class="mb-1">Product requires
+            <strong>{{ product.requires_guarantors }}</strong> accepted
+            guarantor{{ 's' if product.requires_guarantors != 1 else '' }}.
+          </p>
+        {% else %}
+          <p class="mb-1">This product does not require guarantors.</p>
+        {% endif %}
+        <p class="mb-0 text-muted">
+          <i class="bi bi-info-circle"></i>
+          Guarantors must accept their pledge via SMS before the branch
+          can submit your application.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h2 class="h6 text-uppercase text-muted mb-2">Guarantors</h2>
+{% if not guarantors %}
+  <p class="text-muted small">No guarantors added yet.</p>
+{% else %}
+<div class="card shadow-sm mb-3">
+  <table class="table table-sm mb-0">
+    <thead class="table-light">
+      <tr>
+        <th>{{ member_label() }} no</th>
+        <th>Name</th>
+        <th class="text-end">Pledged</th>
+        <th>Status</th>
+        {% if application.status == 'draft' %}<th></th>{% endif %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in guarantors %}
+      <tr>
+        <td>{{ row.member.member_no if row.member else "—" }}</td>
+        <td>{{ (row.member.first_name ~ " " ~ row.member.last_name) if row.member else "—" }}</td>
+        <td class="text-end">{{ row.guarantor.pledged_amount }}</td>
+        <td>
+          <span class="badge bg-{{
+            'secondary' if row.guarantor.status == 'proposed'
+            else 'success' if row.guarantor.status == 'accepted'
+            else 'danger' if row.guarantor.status == 'declined'
+            else 'dark'
+          }}">{{ row.guarantor.status }}</span>
+        </td>
+        {% if application.status == 'draft' %}
+        <td class="text-end">
+          <form method="post"
+                action="{{ url_for('portal.loan_guarantor_remove', app_id=application.id, guarantor_id=row.guarantor.id) }}"
+                onsubmit="return confirm('Remove this guarantor?')">
+            {{ form.hidden_tag() }}
+            <button class="btn btn-sm btn-outline-danger" type="submit">
+              <i class="bi bi-x-lg"></i>
+            </button>
+          </form>
+        </td>
+        {% endif %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+{% if application.status == 'draft' %}
+<div class="card shadow-sm">
+  <div class="card-body">
+    <h6 class="text-muted text-uppercase small mb-3">Add guarantor</h6>
+    <form method="post" action="{{ url_for('portal.loan_guarantor_add', app_id=application.id) }}" novalidate>
+      {{ form.hidden_tag() }}
+      <div class="row g-2">
+        <div class="col-md-6">
+          {{ form.member_no.label(class="form-label small") }}
+          {{ form.member_no(class="form-control", placeholder="e.g. MBR-2026-000042") }}
+          {% for e in form.member_no.errors %}
+            <div class="text-danger small mt-1">{{ e }}</div>
+          {% endfor %}
+        </div>
+        <div class="col-md-4">
+          {{ form.pledged_amount.label(class="form-label small") }}
+          {{ form.pledged_amount(class="form-control", placeholder="e.g. 25000") }}
+          {% for e in form.pledged_amount.errors %}
+            <div class="text-danger small mt-1">{{ e }}</div>
+          {% endfor %}
+        </div>
+        <div class="col-md-2 d-flex align-items-end">
+          <button type="submit" class="btn btn-primary w-100">
+            <i class="bi bi-plus-lg"></i> Add
+          </button>
+        </div>
+      </div>
+      <p class="small text-muted mt-2 mb-0">
+        <i class="bi bi-info-circle"></i>
+        The guarantor must have enough savings to cover their pledge and
+        must not be the applicant.
+      </p>
+    </form>
+  </div>
+</div>
+{% else %}
+<div class="alert alert-info small">
+  <i class="bi bi-lock"></i>
+  Guarantors can only be changed while the application is in draft.
+  Contact the branch to change guarantors after submission.
+</div>
+{% endif %}
+{% endblock %}

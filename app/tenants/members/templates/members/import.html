@@ -1,0 +1,74 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Bulk import{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-3">Bulk import {{ member_label_plural() | lower }}</h1>
+
+<div class="row">
+  <div class="col-md-8">
+    <div class="card">
+      <div class="card-header">Upload .xlsx</div>
+      <div class="card-body">
+        <form method="post" enctype="multipart/form-data">
+          {{ form.hidden_tag() }}
+
+          <div class="mb-3">
+            {{ form.file.label(class="form-label") }}
+            {{ form.file(class="form-control") }}
+            {% for e in form.file.errors %}
+              <div class="text-danger small mt-1">{{ e }}</div>
+            {% endfor %}
+            <div class="form-text">
+              Excel 2007 or later (.xlsx). One sheet.
+              Row 1 is the header.
+            </div>
+          </div>
+
+          <button class="btn btn-primary">
+            {{ form.submit.label.text }}
+          </button>
+          <a class="btn btn-outline-secondary"
+             href="{{ url_for('members.list_members') }}">Cancel</a>
+        </form>
+      </div>
+    </div>
+
+    <div class="card mt-3">
+      <div class="card-header">Required columns</div>
+      <div class="card-body">
+        <p class="mb-2">
+          <code>first_name</code>,
+          <code>last_name</code>,
+          <code>date_of_birth</code>,
+          <code>phone</code>.
+        </p>
+        <p class="mb-2 text-muted small">
+          Optional:
+          <code>middle_name</code>,
+          <code>email</code>,
+          <code>nin</code>,
+          <code>gender</code>,
+          <code>address</code>,
+          <code>branch_code</code>,
+          <code>joined_at</code>,
+          <code>member_no</code>,
+          <code>next_of_kin_name</code>,
+          <code>next_of_kin_relationship</code>,
+          <code>next_of_kin_phone</code>,
+          <code>beneficiary_name</code>,
+          <code>beneficiary_relationship</code>,
+          <code>beneficiary_phone</code>,
+          <code>beneficiary_share_percent</code>.
+        </p>
+        <p class="mb-0 text-muted small">
+          Dates accept <code>YYYY-MM-DD</code>,
+          <code>DD/MM/YYYY</code>, or an Excel date cell.
+          Phones accept local and international forms.
+          A preview is shown before anything is written.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

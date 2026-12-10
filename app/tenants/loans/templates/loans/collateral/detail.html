@@ -1,0 +1,150 @@
+{% extends "layouts/base.html" %}
+{% block title %}Collateral #{{ collateral.id }}{% endblock %}
+{% block content %}
+<div class="container mt-4" style="max-width: 1000px">
+  <div class="d-flex justify-content-between align-items-center">
+    <div>
+      <h2 class="mb-1">Collateral #{{ collateral.id }}</h2>
+      <p class="text-muted mb-0">
+        {{ collateral.collateral_kind|replace('_', ' ')|title }}
+        {% if application %}&middot; Application #{{ application.id }}{% endif %}
+        {% if loan %}&middot; Loan #{{ loan.id }}{% endif %}
+      </p>
+    </div>
+    <div>
+      {% if application %}
+        <a href="{{ url_for('loans.application_detail', application_id=application.id) }}"
+           class="btn btn-outline-secondary">Back to Application</a>
+      {% elif loan %}
+        <a href="{{ url_for('loans.loan_detail', loan_id=loan.id) }}"
+           class="btn btn-outline-secondary">Back to Loan</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="row g-4 mt-2">
+    <div class="col-md-8">
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <span>Details</span>
+          {% if collateral.released_at %}
+            <span class="badge bg-secondary">Released</span>
+          {% elif collateral.foreclosed_at %}
+            <span class="badge bg-danger">Foreclosed</span>
+          {% elif collateral.is_charged %}
+            <span class="badge bg-success">Charged</span>
+          {% else %}
+            <span class="badge bg-warning text-dark">Pledged</span>
+          {% endif %}
+        </div>
+        <div class="card-body">
+          <dl class="row mb-0">
+            <dt class="col-sm-4">Type</dt>
+            <dd class="col-sm-8">{{ collateral.collateral_kind|replace('_', ' ')|title }}</dd>
+
+            <dt class="col-sm-4">Owner</dt>
+            <dd class="col-sm-8">{{ collateral.owner_name }}</dd>
+
+            <dt class="col-sm-4">Description</dt>
+            <dd class="col-sm-8">{{ collateral.description }}</dd>
+
+            <dt class="col-sm-4">Estimated value</dt>
+            <dd class="col-sm-8">
+              {% if collateral.estimated_value is not none %}
+                {{ '{:,.2f}'.format(collateral.estimated_value) }} UGX
+              {% else %}<span class="text-muted">&mdash;</span>{% endif %}
+            </dd>
+
+            <dt class="col-sm-4">Valuation date</dt>
+            <dd class="col-sm-8">{{ collateral.valuation_date or '&mdash;'|safe }}</dd>
+
+            <dt class="col-sm-4">Registration number</dt>
+            <dd class="col-sm-8">{{ collateral.registration_number or '&mdash;'|safe }}</dd>
+
+            <dt class="col-sm-4">Insured</dt>
+            <dd class="col-sm-8">{{ 'Yes' if collateral.is_insured else 'No' }}
+              {% if collateral.insurance_expiry %}&middot; expires {{ collateral.insurance_expiry }}{% endif %}
+            </dd>
+
+            {% if collateral.notes %}
+              <dt class="col-sm-4">Notes</dt>
+              <dd class="col-sm-8"><pre class="mb-0" style="white-space:pre-wrap">{{ collateral.notes }}</pre></dd>
+            {% endif %}
+          </dl>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card">
+        <div class="card-header">Lifecycle</div>
+        <div class="card-body">
+          <div class="small">
+            <div class="text-muted">Created</div>
+            <strong>{{ collateral.created_at.strftime('%Y-%m-%d %H:%M') }}</strong>
+          </div>
+          {% if collateral.released_at %}
+            <hr>
+            <div class="small">
+              <div class="text-muted">Released</div>
+              <strong>{{ collateral.released_at.strftime('%Y-%m-%d %H:%M') }}</strong>
+              {% if collateral.released_by_user_id %}
+                <div class="text-muted">by user #{{ collateral.released_by_user_id }}</div>
+              {% endif %}
+            </div>
+          {% endif %}
+          {% if collateral.foreclosed_at %}
+            <hr>
+            <div class="small">
+              <div class="text-muted">Foreclosed</div>
+              <strong>{{ collateral.foreclosed_at.strftime('%Y-%m-%d %H:%M') }}</strong>
+            </div>
+            {% if collateral.disposal_deadline %}
+              <div class="small mt-2">
+                <div class="text-muted">Disposal deadline (Reg 39)</div>
+                <strong class="text-danger">{{ collateral.disposal_deadline }}</strong>
+              </div>
+            {% endif %}
+          {% endif %}
+        </div>
+      </div>
+
+      {% if not collateral.released_at and not collateral.foreclosed_at and has_perm('loans.collateral.manage') %}
+        <div class="card mt-3">
+          <div class="card-header">Actions</div>
+          <div class="card-body">
+            {% if collateral.loan_application_id %}
+              <form method="post"
+                    action="{{ url_for('loans.collateral_attach', collateral_id=collateral.id) }}"
+                    class="row g-2 align-items-end mb-3">
+                <div class="col-md-7">
+                  <label class="form-label small">Attach to loan ID</label>
+                  <input type="number" name="loan_id" class="form-control form-control-sm" required>
+                </div>
+                <div class="col-md-5">
+                  <button type="submit" class="btn btn-sm btn-outline-primary w-100">Attach</button>
+                </div>
+              </form>
+            {% endif %}
+            <form method="post"
+                  action="{{ url_for('loans.collateral_release', collateral_id=collateral.id) }}"
+                  class="mb-2">
+              <button type="submit" class="btn btn-sm btn-outline-secondary w-100"
+                      onclick="return confirm('Release this collateral?');">
+                Release
+              </button>
+            </form>
+            <form method="post"
+                  action="{{ url_for('loans.collateral_foreclose', collateral_id=collateral.id) }}">
+              <button type="submit" class="btn btn-sm btn-outline-danger w-100"
+                      onclick="return confirm('Mark this collateral as foreclosed?');">
+                Mark Foreclosed
+              </button>
+            </form>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends "layouts/base.html" %}
+{% block title %}Cash sessions{% endblock %}
+{% block content %}
+<h1>Cash sessions</h1>
+{% if has_perm('cash.session.open') %}
+  <a class="btn btn-primary mb-3" href="{{ url_for('cash.open_session') }}">Open session</a>
+{% endif %}
+
+<form method="get" class="row g-2 mb-3">
+  <div class="col-auto">
+    <label class="form-label">Teller ID</label>
+    <input class="form-control" name="teller_id" value="{{ filter_teller_id or '' }}">
+  </div>
+  <div class="col-auto">
+    <label class="form-label">Status</label>
+    <select class="form-select" name="status">
+      <option value="">Any</option>
+      {% for s in ['open', 'closed', 'force_closed'] %}
+        <option value="{{ s }}" {{ 'selected' if filter_status == s else '' }}>{{ s }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-auto align-self-end">
+    <button class="btn btn-secondary" type="submit">Filter</button>
+  </div>
+</form>
+
+<table class="table">
+  <thead><tr>
+    <th>Opened</th><th>Teller</th><th>Status</th>
+    <th class="text-end">Opening</th>
+    <th class="text-end">Closing</th>
+    <th class="text-end">Variance</th>
+    <th></th>
+  </tr></thead>
+  <tbody>
+  {% for s in sessions %}
+    <tr>
+      <td>{{ s.opened_at.isoformat() }}</td>
+      <td>{{ s.teller_id }}</td>
+      <td>
+        {{ s.status }}
+        {% if s.status == 'force_closed' %}
+          <span class="badge bg-warning text-dark">forced</span>
+        {% endif %}
+      </td>
+      <td class="text-end">{{ '%.2f'|format(s.opening_amount) }}</td>
+      <td class="text-end">{{ '%.2f'|format(s.closing_amount) if s.closing_amount is not none else '—' }}</td>
+      <td class="text-end">
+        {% if s.variance is none %}—{% else %}{{ '%.2f'|format(s.variance) }}{% endif %}
+      </td>
+      <td>
+        <a class="btn btn-sm btn-secondary"
+           href="{{ url_for('cash.session_detail', session_id=s.id) }}">Open</a>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="7">No sessions.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

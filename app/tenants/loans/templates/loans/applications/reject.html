@@ -1,0 +1,35 @@
+{% extends "layouts/base.html" %}
+{% block title %}Reject application #{{ application.id }}{% endblock %}
+{% block content %}
+<div class="container mt-4" style="max-width: 700px">
+  <h2>Reject application #{{ application.id }}</h2>
+  <p class="text-muted">
+    Rejection requires a reason code and a note. Both are visible to
+    the member and to a supervisory committee.
+  </p>
+
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+
+    <div class="mb-3">
+      <label class="form-label">{{ form.rejection_code.label.text }}</label>
+      {{ form.rejection_code(class="form-select" + (" is-invalid" if form.rejection_code.errors else "")) }}
+      {% for e in form.rejection_code.errors %}
+        <div class="invalid-feedback">{{ e }}</div>
+      {% endfor %}
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">{{ form.rejection_reason.label.text }}</label>
+      {{ form.rejection_reason(class="form-control" + (" is-invalid" if form.rejection_reason.errors else ""), rows="4") }}
+      {% for e in form.rejection_reason.errors %}
+        <div class="invalid-feedback">{{ e }}</div>
+      {% endfor %}
+    </div>
+
+    <button type="submit" class="btn btn-danger">Reject</button>
+    <a href="{{ url_for('loans.application_detail', application_id=application.id) }}"
+       class="btn btn-outline-secondary">Cancel</a>
+  </form>
+</div>
+{% endblock %}

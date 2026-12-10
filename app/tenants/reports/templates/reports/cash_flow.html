@@ -1,0 +1,96 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Cash Flow Statement{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="mb-0">Cash Flow Statement</h1>
+    <a class="btn btn-outline-secondary btn-sm"
+       href="{{ url_for('reports.cash_flow',
+                        start=statement.current.period.start.isoformat(),
+                        end=statement.current.period.end.isoformat(),
+                        format='csv') }}">
+      Export CSV
+    </a>
+  </div>
+
+  {% include "reports/_period_picker.html" %}
+
+  {% set cur = statement.current %}
+  {% set pri = statement.prior %}
+
+  <table class="table table-sm table-bordered">
+    <thead class="table-light">
+      <tr>
+        <th style="width: 45%"></th>
+        <th class="text-end" style="width: 27.5%">
+          {{ cur.period.start.strftime("%d %b %Y") }}
+          &ndash;
+          {{ cur.period.end.strftime("%d %b %Y") }}
+        </th>
+        <th class="text-end" style="width: 27.5%">
+          {{ pri.period.start.strftime("%d %b %Y") }}
+          &ndash;
+          {{ pri.period.end.strftime("%d %b %Y") }}
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+
+      {% for idx in range(cur.sections|length) %}
+        {% set s_cur = cur.sections[idx] %}
+        {% set s_pri = pri.sections[idx] %}
+        <tr class="table-secondary">
+          <td colspan="3"><strong>{{ s_cur.label }}</strong></td>
+        </tr>
+
+        {% if s_cur.lines|length == 0 %}
+          <tr>
+            <td class="ps-4 text-muted"><em>(no activity)</em></td>
+            <td class="text-end">0.00</td>
+            <td class="text-end">0.00</td>
+          </tr>
+        {% else %}
+          {% for line_idx in range(s_cur.lines|length) %}
+            {% set l_cur = s_cur.lines[line_idx] %}
+            {% set l_pri = s_pri.lines[line_idx] %}
+            <tr>
+              <td class="ps-4">{{ l_cur.label }}</td>
+              <td class="text-end">{{ "{:,.2f}".format(l_cur.amount) }}</td>
+              <td class="text-end">{{ "{:,.2f}".format(l_pri.amount) }}</td>
+            </tr>
+          {% endfor %}
+        {% endif %}
+
+        <tr class="border-top">
+          <td class="ps-2"><strong>{{ s_cur.subtotal_label }}</strong></td>
+          <td class="text-end"><strong>{{ "{:,.2f}".format(s_cur.subtotal) }}</strong></td>
+          <td class="text-end"><strong>{{ "{:,.2f}".format(s_pri.subtotal) }}</strong></td>
+        </tr>
+      {% endfor %}
+
+      <tr class="table-dark">
+        <td><strong>NET CHANGE IN CASH</strong></td>
+        <td class="text-end"><strong>{{ "{:,.2f}".format(cur.net_change_in_cash) }}</strong></td>
+        <td class="text-end"><strong>{{ "{:,.2f}".format(pri.net_change_in_cash) }}</strong></td>
+      </tr>
+
+      <tr>
+        <td><strong>CASH AT BEGINNING OF PERIOD</strong></td>
+        <td class="text-end">{{ "{:,.2f}".format(cur.beginning_cash) }}</td>
+        <td class="text-end">{{ "{:,.2f}".format(pri.beginning_cash) }}</td>
+      </tr>
+
+      <tr class="table-dark">
+        <td><strong>CASH AT END OF PERIOD</strong></td>
+        <td class="text-end"><strong>{{ "{:,.2f}".format(cur.ending_cash) }}</strong></td>
+        <td class="text-end"><strong>{{ "{:,.2f}".format(pri.ending_cash) }}</strong></td>
+      </tr>
+
+    </tbody>
+  </table>
+
+</div>
+{% endblock %}

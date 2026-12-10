@@ -1,0 +1,42 @@
+{% extends "layouts/base.html" %}
+{% block title %}Savings accounts{% endblock %}
+{% block content %}
+<h1>Savings accounts</h1>
+<form method="get" class="row g-2 mb-3">
+  <div class="col-auto">
+    <label class="form-label">{{ member_label() }} ID</label>
+    <input class="form-control" name="member_id" value="{{ filter_member_id or '' }}">
+  </div>
+  <div class="col-auto">
+    <label class="form-label">Status</label>
+    <select class="form-select" name="status">
+      <option value="">Any</option>
+      {% for s in ['active','closed','dormant'] %}
+        <option value="{{ s }}" {{ 'selected' if filter_status == s else '' }}>{{ s }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-auto align-self-end">
+    <button class="btn btn-secondary" type="submit">Filter</button>
+  </div>
+</form>
+<table class="table">
+  <thead><tr>
+    <th>Account no</th><th>{{ member_label() }}</th><th>Product</th>
+    <th class="text-end">Balance</th><th>Status</th>
+  </tr></thead>
+  <tbody>
+  {% for a in accounts %}
+    <tr>
+      <td><a href="{{ url_for('savings.account_detail', account_id=a.id) }}">{{ a.account_no }}</a></td>
+      <td>{{ a.member_id }}</td>
+      <td>{{ a.product_id }}</td>
+      <td class="text-end">{{ '%.2f'|format(a.balance) }}</td>
+      <td>{{ a.status }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5">No accounts match.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

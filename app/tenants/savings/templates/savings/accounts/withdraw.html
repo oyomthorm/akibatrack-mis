@@ -1,0 +1,72 @@
+{% extends "layouts/base.html" %}
+{% block title %}Withdraw from {{ account.account_no }}{% endblock %}
+{% block content %}
+<h1>Withdraw from {{ account.account_no }}</h1>
+<dl class="row">
+  <dt class="col-sm-3">Current balance</dt>
+  <dd class="col-sm-9">{{ '%.2f'|format(account.balance) }}</dd>
+</dl>
+
+{% if approval_required %}
+<div class="alert alert-warning">
+  This amount exceeds the approval threshold. An approver must enter
+  their credentials below before the withdrawal can be posted. The
+  approver cannot be the same person as the teller.
+</div>
+{% endif %}
+
+<form method="post" novalidate>
+  {{ form.hidden_tag() }}
+
+  <div class="mb-3">
+    {{ form.amount.label(class="form-label") }}
+    {% if approval_required %}
+      {{ form.amount(class="form-control", readonly=true) }}
+      {# Carry the amount across submits without letting the second
+         submit change it. #}
+      <input type="hidden" name="amount" value="{{ form.amount.data }}">
+    {% else %}
+      {{ form.amount(class="form-control") }}
+    {% endif %}
+    {% for e in form.amount.errors %}<div class="text-danger">{{ e }}</div>{% endfor %}
+  </div>
+
+  <div class="mb-3">
+    {{ form.notes.label(class="form-label") }}
+    {{ form.notes(class="form-control") }}
+    {% for e in form.notes.errors %}<div class="text-danger">{{ e }}</div>{% endfor %}
+  </div>
+
+  {% if not approval_required %}
+    <div class="form-check mb-3">
+      {{ form.override_minimum(class="form-check-input") }}
+      {{ form.override_minimum.label(class="form-check-label") }}
+    </div>
+  {% endif %}
+
+  {% if approval_required %}
+    <fieldset class="border rounded p-3 mb-3">
+      <legend class="fs-6">Approver credentials</legend>
+      <div class="mb-3">
+        {{ form.approver_username.label(class="form-label") }}
+        {{ form.approver_username(class="form-control") }}
+        {% for e in form.approver_username.errors %}<div class="text-danger">{{ e }}</div>{% endfor %}
+      </div>
+      <div class="mb-3">
+        {{ form.approver_password.label(class="form-label") }}
+        {{ form.approver_password(class="form-control") }}
+        {% for e in form.approver_password.errors %}<div class="text-danger">{{ e }}</div>{% endfor %}
+      </div>
+      <div class="mb-3">
+        {{ form.approval_reason.label(class="form-label") }}
+        {{ form.approval_reason(class="form-control") }}
+        {% for e in form.approval_reason.errors %}<div class="text-danger">{{ e }}</div>{% endfor %}
+      </div>
+    </fieldset>
+  {% endif %}
+
+  <button class="btn btn-primary" type="submit">{{ form.submit.label.text }}</button>
+  <a class="btn btn-secondary"
+     href="{{ url_for('savings.account_detail', account_id=account.id) }}">Cancel</a>
+</form>
+{% endblock %}

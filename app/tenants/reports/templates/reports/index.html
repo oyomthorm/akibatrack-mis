@@ -1,0 +1,56 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Financial Reports{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <h1 class="mb-3">Financial Reports</h1>
+  <p class="text-muted mb-4">
+    The three financial statements for this SACCO. Each renders HTML by
+    default; append <code>?format=csv</code> for a spreadsheet-friendly
+    export. Comparative columns show the prior period (income statement,
+    cash flow) or prior fiscal year-end (balance sheet).
+  </p>
+
+  <div class="row g-3">
+    <div class="col-md-4">
+      <div class="card h-100">
+        <div class="card-body">
+          <h5 class="card-title">Income Statement</h5>
+          <p class="card-text text-muted small mb-3">
+            What did the SACCO earn over a period?
+          </p>
+          <a href="{{ url_for('reports.income_statement') }}"
+             class="btn btn-sm btn-outline-primary">Open</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card h-100">
+        <div class="card-body">
+          <h5 class="card-title">Balance Sheet</h5>
+          <p class="card-text text-muted small mb-3">
+            What does the SACCO own and owe as of a date?
+          </p>
+          <a href="{{ url_for('reports.balance_sheet') }}"
+             class="btn btn-sm btn-outline-primary">Open</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card h-100">
+        <div class="card-body">
+          <h5 class="card-title">Cash Flow Statement</h5>
+          <p class="card-text text-muted small mb-3">
+            Where did cash come from, and where did it go?
+          </p>
+          <a href="{{ url_for('reports.cash_flow') }}"
+             class="btn btn-sm btn-outline-primary">Open</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

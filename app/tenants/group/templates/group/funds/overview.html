@@ -1,0 +1,35 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+<div class="container py-4">
+  <h1>Funds — Cycle {{ cycle.cycle_number }}</h1>
+  <div class="row mb-4">
+    <div class="col-md-6">
+      <div class="card"><div class="card-body">
+        <h5>Social fund</h5>
+        <div class="fs-3">{{ "%.2f"|format(social) }}</div>
+        {% if has_perm("group.fund.manage") %}
+          <div class="d-flex gap-2 mt-2">
+            <a class="btn btn-sm btn-outline-primary" href="{{ url_for("group.funds_contribute", fund="social") }}">Contribute</a>
+            <a class="btn btn-sm btn-outline-warning" href="{{ url_for("group.funds_disburse", fund="social") }}">Disburse</a>
+            <a class="btn btn-sm btn-outline-secondary" href="{{ url_for("group.funds_refund", fund="social") }}">Refund</a>
+          </div>
+        {% endif %}
+      </div></div>
+    </div>
+    <div class="col-md-6">
+      <div class="card"><div class="card-body">
+        <h5>Welfare fund</h5>
+        <div class="fs-3">{{ "%.2f"|format(welfare) }}</div>
+        {% if has_perm("group.fund.manage") %}
+          <div class="d-flex gap-2 mt-2">
+            <a class="btn btn-sm btn-outline-primary" href="{{ url_for("group.funds_contribute", fund="welfare") }}">Contribute</a>
+            <a class="btn btn-sm btn-outline-warning" href="{{ url_for("group.funds_disburse", fund="welfare") }}">Disburse</a>
+            <a class="btn btn-sm btn-outline-secondary" href="{{ url_for("group.funds_refund", fund="welfare") }}">Refund</a>
+          </div>
+        {% endif %}
+      </div></div>
+    </div>
+  </div>
+  <a class="btn btn-link" href="{{ url_for("group.dashboard") }}">&larr; Dashboard</a>
+</div>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+<div class="container py-4" style="max-width: 720px;">
+  <h1>Loan #{{ loan.id }} — {{ member.first_name if member else "?" }} {{ member.last_name if member else "" }}</h1>
+  <p><span class="badge bg-secondary">{{ loan.status }}</span></p>
+
+  <div class="row mb-4">
+    <div class="col-md-3"><div class="card"><div class="card-body">
+      <div class="text-muted small">Principal</div>
+      <div class="fs-5">{{ "%.2f"|format(loan.principal) }}</div>
+    </div></div></div>
+    <div class="col-md-3"><div class="card"><div class="card-body">
+      <div class="text-muted small">Interest</div>
+      <div class="fs-5">{{ "%.2f"|format(loan.interest_amount) }}</div>
+    </div></div></div>
+    <div class="col-md-3"><div class="card"><div class="card-body">
+      <div class="text-muted small">Balance</div>
+      <div class="fs-5">{{ "%.2f"|format(loan.balance_principal + loan.balance_interest) }}</div>
+    </div></div></div>
+    <div class="col-md-3"><div class="card"><div class="card-body">
+      <div class="text-muted small">Term</div>
+      <div class="fs-5">{{ loan.term_meetings }} meeting(s)</div>
+    </div></div></div>
+  </div>
+
+  {% if loan.status == "pending" and has_perm("group.loan.approve") %}
+    <div class="card mb-3"><div class="card-body">
+      <h5>Approve + disburse</h5>
+      <form method="post" action="{{ url_for("group.loan_approve", loan_id=loan.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="row g-2 align-items-end">
+          <div class="col-md-6">
+            <label class="form-label">Meeting</label>
+            <select class="form-select" name="meeting_id">
+              {% for m in meetings %}
+                <option value="{{ m.id }}">#{{ m.meeting_number }} ({{ m.status }}) — {{ m.scheduled_at }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-3"><button class="btn btn-success">Approve + disburse</button></div>
+        </div>
+      </form>
+    </div></div>
+  {% endif %}
+
+  {% if loan.status == "active" and has_perm("group.loan.disburse") %}
+    <div class="card mb-3"><div class="card-body">
+      <h5>Record repayment</h5>
+      <form method="post" action="{{ url_for("group.loan_repay", loan_id=loan.id) }}" novalidate>
+        {{ repay_form.hidden_tag() }}
+        <div class="row g-2 align-items-end">
+          <div class="col-md-4">{{ repay_form.amount(class="form-control", step="0.01") }}</div>
+          <div class="col-md-3"><button class="btn btn-primary">Record</button></div>
+        </div>
+      </form>
+    </div></div>
+
+    {% if has_perm("group.loan.approve") %}
+      <div class="card mb-3"><div class="card-body">
+        <h5>Write off</h5>
+        <form method="post" action="{{ url_for("group.loan_write_off", loan_id=loan.id) }}" novalidate>
+          {{ writeoff_form.hidden_tag() }}
+          {{ writeoff_form.reason(class="form-control mb-2", rows="2") }}
+          <button class="btn btn-outline-danger">Write off</button>
+        </form>
+      </div></div>
+    {% endif %}
+  {% endif %}
+
+  <a class="btn btn-link" href="{{ url_for("group.loans_list") }}">&larr; All loans</a>
+</div>
+{% endblock %}

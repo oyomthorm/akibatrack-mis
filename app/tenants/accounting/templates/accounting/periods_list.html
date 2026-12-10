@@ -1,0 +1,60 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Accounting periods{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Accounting periods</h1>
+  <a href="{{ url_for('accounting.periods_close') }}"
+     class="btn btn-sm btn-primary">Close a period</a>
+</div>
+
+{% if not periods %}
+  <div class="alert alert-info">
+    No periods have been closed yet. Closing a month locks it (no more
+    entries with posting dates inside). Closing a fiscal year also posts
+    a closing entry that zeroes income and expense accounts into
+    Retained Earnings.
+  </div>
+{% else %}
+  <table class="table table-sm table-hover align-middle">
+    <thead>
+      <tr>
+        <th>Label</th>
+        <th>Type</th>
+        <th>Range</th>
+        <th>Status</th>
+        <th>Closed</th>
+        <th class="text-end">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in periods %}
+        <tr>
+          <td><a href="{{ url_for('accounting.period_detail', period_id=p.id) }}">{{ p.label }}</a></td>
+          <td>{{ p.period_type }}</td>
+          <td class="small text-muted">{{ p.start_date.isoformat() }} &rarr; {{ p.end_date.isoformat() }}</td>
+          <td>
+            {% if p.status == 'closed' %}
+              <span class="badge bg-secondary">Closed</span>
+            {% else %}
+              <span class="badge bg-success">Open</span>
+            {% endif %}
+          </td>
+          <td class="small text-muted">
+            {% if p.closed_at %}{{ p.closed_at.strftime("%d %b %Y %H:%M") }}{% else %}&mdash;{% endif %}
+          </td>
+          <td class="text-end">
+            {% if p.status == 'closed' %}
+              {% if has_perm('period.reopen') %}
+                <a class="btn btn-sm btn-outline-warning"
+                   href="{{ url_for('accounting.period_reopen', period_id=p.id) }}">Reopen</a>
+              {% endif %}
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endif %}
+{% endblock %}

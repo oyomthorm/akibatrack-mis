@@ -1,0 +1,72 @@
+{% extends "layouts/base.html" %}
+{% block title %}
+  {% if mode == 'create' %}New branch{% else %}Edit {{ branch.code }}{% endif %}
+{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4 class="mb-0">
+    {% if mode == 'create' %}New branch{% else %}Edit branch{% endif %}
+  </h4>
+  <a class="btn btn-sm btn-outline-secondary"
+     href="{% if branch %}{{ url_for('organization.detail', branch_id=branch.id) }}{% else %}{{ url_for('organization.list_branches') }}{% endif %}">
+    Cancel
+  </a>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+
+      <div class="row g-3">
+        <div class="col-md-4">
+          {{ form.code.label(class="form-label") }}
+          {{ form.code(class="form-control", autocomplete="off", autofocus=true) }}
+          <div class="form-text">
+            Uppercase letters, digits, and hyphens. 2–20 chars.
+            Example: <code>HQ</code>, <code>MBR-01</code>.
+          </div>
+          {% for e in form.code.errors %}
+            <div class="text-danger small">{{ e }}</div>
+          {% endfor %}
+        </div>
+
+        <div class="col-md-8">
+          {{ form.name.label(class="form-label") }}
+          {{ form.name(class="form-control") }}
+          {% for e in form.name.errors %}
+            <div class="text-danger small">{{ e }}</div>
+          {% endfor %}
+        </div>
+
+        <div class="col-md-8">
+          {{ form.address.label(class="form-label") }}
+          {{ form.address(class="form-control", rows=3) }}
+          {% for e in form.address.errors %}
+            <div class="text-danger small">{{ e }}</div>
+          {% endfor %}
+        </div>
+
+        <div class="col-md-4">
+          {{ form.phone.label(class="form-label") }}
+          {{ form.phone(class="form-control") }}
+          {% for e in form.phone.errors %}
+            <div class="text-danger small">{{ e }}</div>
+          {% endfor %}
+
+          <div class="form-check mt-3">
+            {{ form.active(class="form-check-input") }}
+            {{ form.active.label(class="form-check-label") }}
+          </div>
+        </div>
+      </div>
+
+      <hr class="my-4">
+
+      {{ form.submit(class="btn btn-primary") }}
+    </form>
+  </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,121 @@
+{% extends "layouts/base.html" %}
+{% block title %}Session {{ session.id }}{% endblock %}
+{% block content %}
+<h1>Session {{ session.id }}</h1>
+<dl class="row">
+  <dt class="col-sm-3">Teller</dt><dd class="col-sm-9">{{ session.teller_id }}</dd>
+  <dt class="col-sm-3">Branch</dt><dd class="col-sm-9">{{ session.branch.name if session.branch else session.branch_id }}</dd>
+  <dt class="col-sm-3">Status</dt><dd class="col-sm-9">{{ session.status }}</dd>
+  <dt class="col-sm-3">Opened</dt><dd class="col-sm-9">{{ session.opened_at.isoformat() }}</dd>
+  <dt class="col-sm-3">Opening amount</dt>
+  <dd class="col-sm-9">{{ '%.2f'|format(session.opening_amount) }}</dd>
+  {% if session.closed_at %}
+    <dt class="col-sm-3">Closed</dt><dd class="col-sm-9">{{ session.closed_at.isoformat() }}</dd>
+    <dt class="col-sm-3">Expected closing</dt>
+    <dd class="col-sm-9">{{ '%.2f'|format(session.expected_amount) }}</dd>
+    <dt class="col-sm-3">Closing amount</dt>
+    <dd class="col-sm-9">{{ '%.2f'|format(session.closing_amount) }}</dd>
+    <dt class="col-sm-3">Variance</dt>
+    <dd class="col-sm-9">
+      {{ '%.2f'|format(session.variance) }}
+      {% if session.variance != 0 %}
+        <span class="badge bg-warning text-dark">
+          {{ 'short' if session.variance < 0 else 'over' }}
+        </span>
+      {% endif %}
+    </dd>
+    {% if session.variance_reason %}
+      <dt class="col-sm-3">Reason</dt>
+      <dd class="col-sm-9">{{ session.variance_reason }}</dd>
+    {% endif %}
+    {% if session.variance_approved_by %}
+      <dt class="col-sm-3">Approved by</dt>
+      <dd class="col-sm-9">{{ session.variance_approved_by }}</dd>
+    {% endif %}
+    {% if session.force_close_reason %}
+      <dt class="col-sm-3">Force close reason</dt>
+      <dd class="col-sm-9">{{ session.force_close_reason }}</dd>
+    {% endif %}
+  {% endif %}
+</dl>
+
+{% if session.status == 'open' %}
+  <div class="mb-3">
+    {% if has_perm('cash.session.open') %}
+      <a class="btn btn-success"
+         href="{{ url_for('cash.new_movement', session_id=session.id) }}">Record movement</a>
+    {% endif %}
+  </div>
+
+  <h2 class="h5">Movements</h2>
+  <table class="table table-sm">
+    <thead><tr>
+      <th>Posted</th><th>Kind</th>
+      <th class="text-end">Amount</th>
+      <th>Notes</th>
+    </tr></thead>
+    <tbody>
+    {% for m in session.movements %}
+      <tr>
+        <td>{{ m.posted_at.isoformat() }}</td>
+        <td>{{ m.kind }}</td>
+        <td class="text-end">{{ '%.2f'|format(m.amount) }}</td>
+        <td>{{ m.notes or '' }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="4">No movements yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  {% if has_perm('cash.session.close') %}
+    <h2 class="h5 mt-4">Close</h2>
+    <form method="post"
+          action="{{ url_for('cash.close_session', session_id=session.id) }}">
+      {{ close_form.hidden_tag() }}
+      <div class="mb-3">
+        {{ close_form.closing_amount.label(class="form-label") }}
+        {{ close_form.closing_amount(class="form-control") }}
+      </div>
+      {% with form = close_form %}
+        {% include "cash/denominations.html" %}
+      {% endwith %}
+      <div class="mb-3">
+        {{ close_form.variance_reason.label(class="form-label") }}
+        {{ close_form.variance_reason(class="form-control") }}
+      </div>
+      <fieldset class="border rounded p-3 mb-3">
+        <legend class="fs-6">Approver (only if variance exceeds tolerance)</legend>
+        <div class="mb-3">
+          {{ close_form.approver_username.label(class="form-label") }}
+          {{ close_form.approver_username(class="form-control") }}
+        </div>
+        <div class="mb-3">
+          {{ close_form.approver_password.label(class="form-label") }}
+          {{ close_form.approver_password(class="form-control") }}
+        </div>
+      </fieldset>
+      <button class="btn btn-danger" type="submit"
+              onclick="return confirm('Close this session?');">Close session</button>
+    </form>
+  {% endif %}
+
+  {% if has_perm('cash.variance.override') %}
+    <h2 class="h5 mt-4">Force close</h2>
+    <form method="post"
+          action="{{ url_for('cash.force_close_session', session_id=session.id) }}">
+      {{ force_form.hidden_tag() }}
+      <div class="mb-3">
+        {{ force_form.reason.label(class="form-label") }}
+        {{ force_form.reason(class="form-control") }}
+      </div>
+      <div class="mb-3">
+        {{ force_form.closing_amount.label(class="form-label") }}
+        {{ force_form.closing_amount(class="form-control") }}
+      </div>
+      <button class="btn btn-warning" type="submit"
+              onclick="return confirm('Force-close this session?');">Force close</button>
+    </form>
+  {% endif %}
+{% endif %}
+{% endblock %}

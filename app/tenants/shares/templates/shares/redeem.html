@@ -1,0 +1,69 @@
+{% extends "layouts/base.html" %}
+{% block title %}Redeem shares{% endblock %}
+{% block content %}
+<h1>Redeem shares</h1>
+<dl class="row">
+  <dt class="col-sm-3">Account</dt>
+  <dd class="col-sm-9">{{ account.product.code }} — {{ member_label() | lower }} {{ account.member_id }}</dd>
+  <dt class="col-sm-3">Shares held</dt>
+  <dd class="col-sm-9">{{ account.shares_held }}</dd>
+  <dt class="col-sm-3">Minimum</dt>
+  <dd class="col-sm-9">{{ account.product.minimum_shares }}</dd>
+</dl>
+
+{% if show_override %}
+<div class="alert alert-warning">
+  This redemption would leave the {{ member_label() | lower }} below the minimum holding.
+  An approver must authorise the override below.
+</div>
+{% endif %}
+
+<form method="post" novalidate>
+  {{ form.hidden_tag() }}
+
+  <div class="mb-3">
+    {{ form.shares.label(class="form-label") }}
+    {% if show_override %}
+      {{ form.shares(class="form-control", readonly=true) }}
+      <input type="hidden" name="shares" value="{{ form.shares.data }}">
+    {% else %}
+      {{ form.shares(class="form-control") }}
+    {% endif %}
+    {% for e in form.shares.errors %}<div class="text-danger">{{ e }}</div>{% endfor %}
+  </div>
+
+  <div class="mb-3">
+    {{ form.notes.label(class="form-label") }}
+    {{ form.notes(class="form-control") }}
+  </div>
+
+  {% if show_override %}
+    <fieldset class="border rounded p-3 mb-3">
+      <legend class="fs-6">Override credentials</legend>
+      <div class="mb-3">
+        {{ form.override_username.label(class="form-label") }}
+        {{ form.override_username(class="form-control") }}
+      </div>
+      <div class="mb-3">
+        {{ form.override_password.label(class="form-label") }}
+        {{ form.override_password(class="form-control") }}
+      </div>
+      <div class="mb-3">
+        {{ form.override_reason.label(class="form-label") }}
+        {{ form.override_reason(class="form-control") }}
+      </div>
+    </fieldset>
+  {% endif %}
+
+  <button class="btn btn-primary" type="submit">{{ form.submit.label.text }}</button>
+  <a class="btn btn-secondary"
+     href="{{ url_for('shares.account_detail', account_id=account.id) }}">Cancel</a>
+</form>
+
+{% if allows_override and not show_override %}
+<p class="text-muted mt-3">
+  Below-minimum redemptions can be authorised by a manager with
+  <code>shares.override_minimum</code>.
+</p>
+{% endif %}
+{% endblock %}

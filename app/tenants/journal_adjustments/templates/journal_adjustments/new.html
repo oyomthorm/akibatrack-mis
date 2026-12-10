@@ -1,0 +1,81 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+<div class="container py-4">
+  <h1 class="h3 mb-4">New journal adjustment</h1>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}
+      <div class="alert alert-{{ cat }} alert-dismissible fade show" role="alert">
+        {{ msg }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    {% endfor %}
+  {% endwith %}
+
+  <form method="post" class="col-lg-8">
+    {{ form.hidden_tag() }}
+
+    <div class="row g-3">
+      <div class="col-md-6">
+        {{ form.reference.label(class="form-label") }}
+        {{ form.reference(class="form-control", placeholder="ADJ-2026-03-001") }}
+        {% for err in form.reference.errors %}
+          <div class="text-danger small">{{ err }}</div>
+        {% endfor %}
+      </div>
+      <div class="col-md-3">
+        {{ form.period_year.label(class="form-label") }}
+        {{ form.period_year(class="form-control", value=form.period_year.data or 2026) }}
+        {% for err in form.period_year.errors %}
+          <div class="text-danger small">{{ err }}</div>
+        {% endfor %}
+      </div>
+      <div class="col-md-3">
+        {{ form.period_month.label(class="form-label") }}
+        {{ form.period_month(class="form-control", value=form.period_month.data or 1) }}
+        {% for err in form.period_month.errors %}
+          <div class="text-danger small">{{ err }}</div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="mt-3">
+      {{ form.description.label(class="form-label") }}
+      {{ form.description(class="form-control") }}
+      {% for err in form.description.errors %}
+        <div class="text-danger small">{{ err }}</div>
+      {% endfor %}
+    </div>
+
+    <div class="mt-3">
+      {{ form.reason.label(class="form-label") }}
+      {{ form.reason(class="form-control", rows=3) }}
+      <div class="form-text">
+        The "why" — separate from the description. Answers "why was
+        this adjustment made?" for the audit trail.
+      </div>
+      {% for err in form.reason.errors %}
+        <div class="text-danger small">{{ err }}</div>
+      {% endfor %}
+    </div>
+
+    <div class="mt-3">
+      {{ form.lines.label(class="form-label") }}
+      {{ form.lines(class="form-control font-monospace", rows=6,
+                    placeholder="1010,500.00,0\n4000,0,500.00") }}
+      <div class="form-text">
+        One line per row: <code>code,debit,credit</code>. Sum of debit
+        must equal sum of credit.
+      </div>
+      {% for err in form.lines.errors %}
+        <div class="text-danger small">{{ err }}</div>
+      {% endfor %}
+    </div>
+
+    <div class="mt-4">
+      <button type="submit" class="btn btn-primary">Create draft</button>
+      <a href="{{ url_for('journal_adjustments.index') }}" class="btn btn-link">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

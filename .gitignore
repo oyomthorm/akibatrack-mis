@@ -1,0 +1,136 @@
+# ---------------------------------------------------------------------------
+# Python
+# ---------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+*.egg
+pip-wheel-metadata/
+.installed.cfg
+*.manifest
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+.python-version
+.envrc
+
+# ---------------------------------------------------------------------------
+# Environment & secrets
+# ---------------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+
+# ---------------------------------------------------------------------------
+# Database
+# ---------------------------------------------------------------------------
+*.db
+*.sqlite
+*.sqlite3
+instance/
+
+# ---------------------------------------------------------------------------
+# Testing & coverage
+# ---------------------------------------------------------------------------
+.pytest_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+.tox/
+.nox/
+.mypy_cache/
+.dmypy.json
+.ruff_cache/
+.hypothesis/
+
+# ---------------------------------------------------------------------------
+# Logs
+# ---------------------------------------------------------------------------
+*.log
+logs/
+
+# ---------------------------------------------------------------------------
+# IDE & editors
+# ---------------------------------------------------------------------------
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.project
+.pydevproject
+
+# ---------------------------------------------------------------------------
+# OS
+# ---------------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---------------------------------------------------------------------------
+# Dev scratch (repo root only)
+# ---------------------------------------------------------------------------
+/check.py
+/check_users.py
+/test_login.py
+/bootstrap_blueprints.ps1
+/COMMIT_MSG.txt
+/reset_password.py
+
+instance/member_documents/
+instance/imports/
+pytest_final.txt
+
+pytest_final.txt
+
+# Pytest artefacts
+.pytest-last-run.xml
+
+ops/scripts/archive/
+
+pytest-run.log
+*.bak
+
+# Flutter mobile app (early dev; may be extracted to its own repo later)
+sacco_mobile/
+
+# One-shot debug/patch scripts (do not commit)
+/diagnose_*.py
+/revert_*.py
+/patch_*.py
+/patch.py
+
+!tests/**/test_*.py
+
+
+# pytest run artifact (regenerated each run)
+.pytest-last-run.xml
+*.xml
+
+# pytest diagnostics (transient)
+durations.txt
+watch_*.py
+
+
+# local DB backups
+*.dump
+
+# Word lock files
+~$*
+
+# Word lock files
+~$*
+
+# vsla_mobile: standalone Flutter client, relocate to own repo at Phase D
+# see docs/sessions/2026-11-23_session_76.md and fork strategy section 16
+vsla_mobile/

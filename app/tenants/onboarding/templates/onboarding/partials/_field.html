@@ -1,0 +1,35 @@
+{#
+Renders a single form field with inline validation errors.
+
+Usage:
+  {% with field=form.name %}{% include "onboarding/partials/_field.html" %}{% endwith %}
+
+Renders:
+  - label
+  - input/select with correct classes based on field.errors
+  - optional description text (form-text)
+  - inline error messages
+#}
+<div class="field-group">
+  {{ field.label(class="form-label") }}
+  {% if field.type == "SelectField" %}
+    {{ field(class=("form-select is-invalid" if field.errors else "form-select")) }}
+  {% elif field.type == "BooleanField" %}
+    <div class="form-check">
+      {{ field(class=("form-check-input is-invalid" if field.errors else "form-check-input")) }}
+      {{ field.label(class="form-check-label") }}
+    </div>
+  {% elif field.type == "TextAreaField" %}
+    {{ field(class=("form-control is-invalid" if field.errors else "form-control"), rows=3) }}
+  {% else %}
+    {{ field(class=("form-control is-invalid" if field.errors else "form-control")) }}
+  {% endif %}
+
+  {% if field.description %}
+    <div class="form-text">{{ field.description }}</div>
+  {% endif %}
+
+  {% for e in field.errors %}
+    <div class="invalid-feedback d-block">{{ e }}</div>
+  {% endfor %}
+</div>

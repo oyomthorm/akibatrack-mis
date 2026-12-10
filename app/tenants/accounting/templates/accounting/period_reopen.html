@@ -1,0 +1,34 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Reopen {{ period.label }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Reopen {{ period.label }}</h1>
+  <a href="{{ url_for('accounting.periods_list') }}"
+     class="btn btn-sm btn-outline-secondary">Back to periods</a>
+</div>
+
+<div class="alert alert-warning">
+  Reopening unlocks the period for further postings.
+  {% if period.period_type == 'year' and period.closing_entry_id %}
+    The closing entry #{{ period.closing_entry_id }} will be reversed at the fiscal-year-end date, so the year's P&amp;L is un-transferred.
+  {% elif period.period_type == 'month' %}
+    Months carry no closing entry, so reopening just lifts the date lock.
+  {% endif %}
+</div>
+
+<form method="post" novalidate>
+  {{ form.hidden_tag() }}
+  <div class="mb-3">
+    {{ form.reason.label(class="form-label") }}
+    {{ form.reason(class="form-control", rows=3) }}
+    {% if form.reason.errors %}
+      <div class="text-danger small">{{ form.reason.errors[0] }}</div>
+    {% endif %}
+    <div class="form-text">Minimum 15 characters. Audited with your user id.</div>
+  </div>
+  <button type="submit" class="btn btn-warning">Reopen</button>
+  <a href="{{ url_for('accounting.periods_list') }}" class="btn btn-link">Cancel</a>
+</form>
+{% endblock %}

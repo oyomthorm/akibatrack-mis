@@ -1,0 +1,40 @@
+{% extends "emails/base.html" %}
+{% block content %}
+<h2 style="margin-top:0;">Verify your {{ signup.organization_name }} account</h2>
+
+<p>Hi {{ signup.admin_full_name }},</p>
+
+<p>
+  Thanks for signing up. Click the button below to verify your email
+  and set up your SACCO's account.
+</p>
+
+<p style="text-align:center; margin: 32px 0;">
+  <a href="{{ verify_url }}"
+     style="display:inline-block; background:#0d6efd; color:#fff;
+            padding:12px 24px; border-radius:6px;
+            text-decoration:none; font-weight:600;">
+    Verify and create my account
+  </a>
+</p>
+
+<p style="color:#6c757d; font-size: 13px;">
+  Or paste this link into your browser:<br>
+  <span style="word-break:break-all;">{{ verify_url }}</span>
+</p>
+
+<p style="color:#6c757d; font-size: 13px;">
+  This link expires in {{ ttl_hours }} hours. If you didn't request
+  this, you can safely ignore the email.
+</p>
+
+<p>
+  Once verified, you'll sign in at
+  <strong>{{ signup.slug }}.sacco.ug</strong> with the email and
+  password you chose.
+</p>
+
+<p style="margin-top:32px;">
+  — The SACCO MIS team
+</p>
+{% endblock %}

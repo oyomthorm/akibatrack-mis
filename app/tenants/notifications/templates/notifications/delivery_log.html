@@ -1,0 +1,96 @@
+{% extends "layouts/base.html" %}
+{% block title %}SMS Delivery Log{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">SMS delivery log</h1>
+  <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('notifications.usage') }}">
+    <i class="bi bi-speedometer2"></i> Usage
+  </a>
+</div>
+
+<form method="get" class="card card-body mb-3">
+  <div class="row g-2 align-items-end">
+    <div class="col-auto">
+      <label class="form-label small mb-1">Status</label>
+      <select name="status" class="form-select form-select-sm">
+        <option value="">Any</option>
+        {% for s in statuses %}
+        <option value="{{ s }}" {% if status == s %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-auto">
+      <label class="form-label small mb-1">Template</label>
+      <select name="template_code" class="form-select form-select-sm">
+        <option value="">Any</option>
+        {% for t in template_codes %}
+        <option value="{{ t }}" {% if template_code == t %}selected{% endif %}>{{ t }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-auto">
+      <button type="submit" class="btn btn-sm btn-primary">Filter</button>
+      <a href="{{ url_for('notifications.delivery_log') }}" class="btn btn-sm btn-outline-secondary">Clear</a>
+    </div>
+  </div>
+</form>
+
+{% if pagination.items %}
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-sm mb-0 align-middle">
+      <thead>
+        <tr>
+          <th>Created</th>
+          <th>Template</th>
+          <th>{{ member_label() }}</th>
+          <th>Status</th>
+          <th class="text-end">Attempts</th>
+          <th>Last error</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in pagination.items %}
+        <tr>
+          <td class="text-muted small">{{ row.created_at.strftime("%Y-%m-%d %H:%M") }}</td>
+          <td><code>{{ row.template_code }}</code></td>
+          <td>#{{ row.recipient_member_id or "-" }}</td>
+          <td>
+            {% if row.status == "sent" %}
+              <span class="badge bg-success">{{ row.status }}</span>
+            {% elif row.status == "failed" or row.status == "dead_letter" %}
+              <span class="badge bg-danger">{{ row.status }}</span>
+            {% elif row.status == "pending" or row.status == "sending" %}
+              <span class="badge bg-info text-dark">{{ row.status }}</span>
+            {% else %}
+              <span class="badge bg-secondary">{{ row.status }}</span>
+            {% endif %}
+          </td>
+          <td class="text-end">{{ row.attempt_count }}</td>
+          <td class="small text-muted">{{ (row.last_error or "-")[:60] }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="card-footer d-flex justify-content-between align-items-center">
+    <small class="text-muted">
+      Page {{ pagination.page }} of {{ pagination.pages }} &middot; {{ pagination.total }} total
+    </small>
+    <div>
+      {% if pagination.has_prev %}
+      <a class="btn btn-sm btn-outline-secondary"
+         href="{{ url_for('notifications.delivery_log', page=pagination.prev_num, status=status, template_code=template_code) }}">Previous</a>
+      {% endif %}
+      {% if pagination.has_next %}
+      <a class="btn btn-sm btn-outline-secondary"
+         href="{{ url_for('notifications.delivery_log', page=pagination.next_num, status=status, template_code=template_code) }}">Next</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="alert alert-info">No SMS deliveries match the current filters.</div>
+{% endif %}
+{% endblock %}

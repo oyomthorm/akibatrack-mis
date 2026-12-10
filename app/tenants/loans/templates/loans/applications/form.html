@@ -1,0 +1,81 @@
+{% extends "layouts/base.html" %}
+{% block title %}{{ 'Edit' if application else 'New' }} Loan Application{% endblock %}
+{% block content %}
+<div class="container mt-4" style="max-width: 860px">
+  <h2>{{ 'Edit Application #' ~ application.id if application else 'New Loan Application' }}</h2>
+
+  <div class="row g-4 mt-2">
+    <div class="col-md-7">
+      <form method="post" novalidate>
+        {{ form.hidden_tag() }}
+
+        <div class="mb-3">
+          <label class="form-label">{{ form.member_id.label.text }}</label>
+          {{ form.member_id(class="form-select" + (" is-invalid" if form.member_id.errors else "")) }}
+          {% for e in form.member_id.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">{{ form.product_id.label.text }}</label>
+          {{ form.product_id(class="form-select" + (" is-invalid" if form.product_id.errors else "")) }}
+          {% for e in form.product_id.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+        </div>
+
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">{{ form.requested_amount.label.text }}</label>
+            {{ form.requested_amount(class="form-control" + (" is-invalid" if form.requested_amount.errors else ""),
+                                     step="0.01") }}
+            {% for e in form.requested_amount.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">{{ form.requested_term_months.label.text }}</label>
+            {{ form.requested_term_months(class="form-control" + (" is-invalid" if form.requested_term_months.errors else "")) }}
+            {% for e in form.requested_term_months.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+          </div>
+        </div>
+
+        <div class="mb-3 mt-3">
+          <label class="form-label">{{ form.purpose.label.text }}</label>
+          {{ form.purpose(class="form-control", rows="3") }}
+        </div>
+
+        <div class="mt-4">
+          <button type="submit" class="btn btn-primary">
+            {{ 'Save Changes' if application else 'Create Draft' }}
+          </button>
+          <a href="{{ url_for('loans.applications_list') }}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+      </form>
+    </div>
+
+    <div class="col-md-5">
+      <div class="card">
+        <div class="card-header">Product terms</div>
+        {% if products_hint %}
+          <ul class="list-group list-group-flush">
+            {% for p in products_hint %}
+              <li class="list-group-item">
+                <div class="d-flex justify-content-between">
+                  <strong>{{ p.code }}</strong>
+                  <span class="text-muted small">{{ p.name }}</span>
+                </div>
+                <div class="small text-muted">
+                  {{ '{:,.0f}'.format(p.min_amount) }} – {{ '{:,.0f}'.format(p.max_amount) }} UGX
+                  · {{ p.min_term_months }}–{{ p.max_term_months }} mo
+                  · {{ '%.2f'|format(p.interest_rate) }}%/mo
+                  {% if p.requires_guarantors %}
+                    · {{ p.requires_guarantors }} guarantor{{ 's' if p.requires_guarantors != 1 else '' }} required
+                  {% endif %}
+                </div>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <div class="card-body text-muted">No active loan products.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

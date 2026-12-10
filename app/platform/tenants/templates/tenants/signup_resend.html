@@ -1,0 +1,24 @@
+{% extends "layouts/auth_layout.html" %}
+{% block title %}Resend verification{% endblock %}
+{% block content %}
+<div class="container py-5" style="max-width: 480px;">
+  <div class="card">
+    <div class="card-body">
+      <h4 class="mb-3">Resend verification email</h4>
+      <p class="text-muted small">
+        Enter the email you used when signing up. We'll send a fresh
+        verification link if a pending signup exists.
+      </p>
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="mb-3">
+          <label class="form-label">Email</label>
+          <input type="email" name="email" class="form-control"
+                 placeholder="you@example.com" required>
+        </div>
+        <button class="btn btn-primary w-100">Send a new link</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

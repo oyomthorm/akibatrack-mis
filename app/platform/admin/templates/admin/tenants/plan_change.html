@@ -1,0 +1,38 @@
+{% extends "layouts/base.html" %}
+{% block title %}Change plan for {{ detail.tenant.name }}{% endblock %}
+
+{% block content %}
+<div class="container py-3" style="max-width: 640px;">
+  <h1 class="h3 mb-3">Change plan for {{ detail.tenant.name }}</h1>
+
+  {% if detail.plan %}
+    <p class="text-muted">
+      Current plan: <strong>{{ detail.plan.name }}</strong>
+      ({{ detail.plan.monthly_price }} {{ detail.plan.currency }})
+    </p>
+  {% endif %}
+
+  <form method="post">
+    {{ form.hidden_tag() }}
+    <div class="mb-3">
+      {{ form.plan_code.label(class="form-label") }}
+      {{ form.plan_code(class="form-select") }}
+      {% for e in form.plan_code.errors %}
+        <div class="text-danger small">{{ e }}</div>
+      {% endfor %}
+    </div>
+    <div class="mb-3">
+      {{ form.note.label(class="form-label") }}
+      {{ form.note(class="form-control", rows=3) }}
+      {% for e in form.note.errors %}
+        <div class="text-danger small">{{ e }}</div>
+      {% endfor %}
+    </div>
+    <div class="d-flex gap-2">
+      {{ form.submit(class="btn btn-primary") }}
+      <a href="{{ url_for('platform_admin.tenant_detail', tenant_id=detail.tenant.id) }}"
+         class="btn btn-outline-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

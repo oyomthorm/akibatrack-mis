@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>{% block title %}{% if g.tenant %}{{ g.tenant.name }} — {% endif %}SACCO MIS{% endblock %}</title>
+
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet">
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    rel="stylesheet">
+
+  <style>
+    :root {
+      --app-header-h: 56px;
+      --app-sidebar-w: 240px;
+      --app-bg:        #f6f7f9;
+      --app-surface:   #ffffff;
+      --app-border:    #e5e7eb;
+      --app-border-2:  #f1f2f4;
+      --app-text:      #1f2937;
+      --app-text-mute: #6b7280;
+      --app-accent:    #1d4ed8;
+      --app-accent-bg: #eef2ff;
+      --app-hover:     #f3f4f6;
+      --app-focus:     #93c5fd;
+    }
+
+    /* Phase 5.5 dark mode: our palette only. Bootstrap --bs-* vars
+       flip automatically from data-bs-theme="dark" on <html>. */
+    [data-bs-theme="dark"] {
+      --app-bg:        #0d1117;
+      --app-surface:   #161b22;
+      --app-border:    #30363d;
+      --app-border-2:  #21262d;
+      --app-text:      #c9d1d9;
+      --app-text-mute: #8b949e;
+      --app-accent:    #58a6ff;
+      --app-accent-bg: #1c2744;
+      --app-hover:     #21262d;
+      --app-focus:     #58a6ff;
+    }
+
+    html, body { height: 100%; }
+    body {
+      background: var(--app-bg);
+      color: var(--app-text);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a:focus-visible,
+    button:focus-visible {
+      outline: 2px solid var(--app-focus);
+      outline-offset: 2px;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: #111827;
+      color: #ffffff;
+      padding: 0.5rem 0.75rem;
+      border-radius: 0 0 4px 0;
+      z-index: 1000;
+    }
+    .skip-link:focus { left: 0; }
+
+    .app-header {
+      background: #1f2937;
+      color: #ffffff;
+      height: var(--app-header-h);
+      display: flex;
+      align-items: center;
+      padding: 0 1.25rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+    }
+    .app-header .brand {
+      font-weight: 600;
+      font-size: 1.05rem;
+      color: #ffffff;
+      text-decoration: none;
+      margin-right: 1rem;
+      letter-spacing: 0.005em;
+    }
+    .app-header .brand:hover { color: #e5e7eb; }
+    .app-header .brand .platform-tag {
+      font-size: 0.72rem;
+      font-weight: 500;
+      background: #374151;
+      color: #e5e7eb;
+      border-radius: 4px;
+      padding: 0.1rem 0.4rem;
+      margin-left: 0.5rem;
+      vertical-align: middle;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .app-header .spacer { flex: 1; }
+    .app-header .who {
+      color: #d1d5db;
+      font-size: 0.9rem;
+      margin-right: 1rem;
+      max-width: 220px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .app-shell {
+      display: flex;
+      align-items: stretch;
+      min-height: calc(100vh - var(--app-header-h));
+    }
+
+    .app-sidebar {
+      width: var(--app-sidebar-w);
+      flex: 0 0 var(--app-sidebar-w);
+      background: var(--app-surface);
+      border-right: 1px solid var(--app-border);
+      padding: 0.75rem 0.5rem 1.5rem;
+      overflow-y: auto;
+      max-height: calc(100vh - var(--app-header-h));
+      position: sticky;
+      top: var(--app-header-h);
+    }
+
+    .app-sidebar .nav-section {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--app-text-mute);
+      padding: 1.15rem 0.75rem 0.35rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      border-top: 1px solid var(--app-border-2);
+      margin-top: 0.35rem;
+    }
+    .app-sidebar .nav-section:first-child {
+      border-top: none;
+      margin-top: 0;
+      padding-top: 0.25rem;
+    }
+    .app-sidebar .nav-badge {
+      margin-left: auto;
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 0.1rem 0.4rem;
+      border-radius: 999px;
+      background: var(--app-accent-bg);
+      color: var(--app-accent);
+      line-height: 1.2;
+    }
+    .app-sidebar .nav-badge-critical {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .app-sidebar .nav {
+      list-style: none;
+      padding-left: 0;
+      margin-bottom: 0.35rem;
+    }
+
+    .app-sidebar .nav-link {
+      display: flex;
+      align-items: center;
+      color: var(--app-text);
+      border-radius: 6px;
+      padding: 0.5rem 0.85rem;
+      font-size: 0.92rem;
+      text-decoration: none;
+      border-left: 3px solid transparent;
+      transition: background-color 0.08s ease-in-out, color 0.08s ease-in-out;
+    }
+    .app-sidebar .nav-link i {
+      color: var(--app-text-mute);
+      width: 1.1em;
+      text-align: center;
+      margin-right: 0.6rem;
+      font-size: 0.95em;
+      transition: color 0.08s ease-in-out;
+    }
+    .app-sidebar .nav-link:hover {
+      background: var(--app-hover);
+      color: var(--app-text);
+    }
+    .app-sidebar .nav-link:hover i {
+      color: var(--app-text);
+    }
+    .app-sidebar .nav-link.active {
+      background: var(--app-accent-bg);
+      color: var(--app-accent);
+      font-weight: 500;
+      border-left-color: var(--app-accent);
+    }
+    .app-sidebar .nav-link.active i {
+      color: var(--app-accent);
+    }
+
+    .app-sidebar .nav-link.nav-action {
+      color: var(--app-text-mute);
+      font-size: 0.88rem;
+      padding-left: 1.5rem;
+    }
+    .app-sidebar .nav-link.nav-action:hover {
+      color: var(--app-text);
+      background: var(--app-hover);
+    }
+    .app-sidebar .nav-link.nav-action::before {
+      content: "+";
+      display: inline-block;
+      margin-right: 0.45em;
+      color: var(--app-text-mute);
+      font-weight: 700;
+      opacity: 0.7;
+    }
+    .app-sidebar .nav-link.nav-action.active {
+      background: var(--app-accent-bg);
+      color: var(--app-accent);
+      border-left-color: var(--app-accent);
+    }
+    .app-sidebar .nav-link.nav-action.active::before {
+      color: var(--app-accent);
+      opacity: 1;
+    }
+
+    .app-sidebar .nav-divider {
+      height: 1px;
+      background: var(--app-border-2);
+      margin: 0.65rem 0.75rem;
+    }
+
+    .app-main {
+      flex: 1 1 auto;
+      min-width: 0;
+      padding: 1.5rem 2rem 3rem;
+    }
+    @media (min-width: 1400px) {
+      .app-main { padding-left: 2.5rem; padding-right: 2.5rem; }
+    }
+
+    .flash-messages {
+      margin-bottom: 1rem;
+    }
+    .flash-messages .alert {
+      margin-bottom: 0.5rem;
+    }
+
+    .impersonation-banner {
+      background: #fef3c7;
+      color: #78350f;
+      border-bottom: 1px solid #fcd34d;
+      padding: 0.5rem 1rem;
+      font-size: 0.92rem;
+    }
+
+    @media (max-width: 767.98px) {
+      .app-shell { flex-direction: column; }
+      .app-sidebar {
+        width: auto;
+        flex: 0 0 auto;
+        position: static;
+        max-height: none;
+        border-right: none;
+        border-bottom: 1px solid var(--app-border);
+        display: flex;
+        overflow-x: auto;
+        white-space: nowrap;
+        padding: 0.5rem;
+      }
+      .app-sidebar .nav-section,
+      .app-sidebar .nav-divider { display: none; }
+      .app-sidebar .nav {
+        display: flex;
+        margin-bottom: 0;
+      }
+      .app-sidebar .nav-link {
+        display: inline-flex;
+        margin-right: 0.25rem;
+        border-left: none;
+        border-bottom: 3px solid transparent;
+        padding: 0.4rem 0.7rem;
+      }
+      .app-sidebar .nav-link i {
+        margin-right: 0.35rem;
+      }
+      .app-sidebar .nav-link.active {
+        border-left-color: transparent;
+        border-bottom-color: var(--app-accent);
+      }
+      .app-sidebar .nav-link.nav-action {
+        padding-left: 0.7rem;
+      }
+      .app-main { padding: 1rem; }
+      .app-header .who { display: none; }
+    }
+
+    .print-only { display: none; }
+
+    @media print {
+      body { background: #ffffff; }
+      .app-header,
+      .app-sidebar,
+      .impersonation-banner,
+      .no-print,
+      nav,
+      footer.app-footer {
+        display: none !important;
+      }
+      .app-shell { display: block; min-height: 0; }
+      .app-main { padding: 0; }
+      .flash-messages { display: none; }
+      .print-only { display: block; }
+      a[href]:after { content: ""; }
+    }
+      .avatar-initials {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.75rem;
+      height: 1.75rem;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.20);
+      font-weight: 600;
+      font-size: 0.75rem;
+    }
+  </style>
+
+  {% block head %}{% endblock %}
+
+  <script>
+    (function () {
+      var saved = localStorage.getItem('theme');
+      var theme = saved || (
+        window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+      );
+      document.documentElement.setAttribute('data-bs-theme', theme);
+    })();
+  </script>
+</head>
+<body>
+
+<a class="skip-link" href="#main-content">Skip to content</a>
+
+{% set _imp = impersonation_banner() %}
+{% if _imp %}
+  <div class="impersonation-banner">
+    <strong>Impersonating {{ _imp.tenant.name }}</strong> —
+    {{ _imp.reason }}
+  </div>
+{% endif %}
+
+{% set _is_platform = (
+     current_user.is_authenticated
+     and current_user.role
+     and current_user.role.name == 'platform_admin'
+) %}
+
+<header class="app-header">
+  <a class="brand" href="{% if _is_platform %}{{ url_for('platform_admin.home') }}{% else %}{{ url_for('dashboard.index') }}{% endif %}">
+    {% if _is_platform %}
+      SACCO MIS<span class="platform-tag">Platform</span>
+    {% elif g.tenant %}
+      {{ g.tenant.name }}
+    {% else %}
+      SACCO MIS
+    {% endif %}
+  </a>
+  <span class="spacer"></span>
+  {% if current_user.is_authenticated %}
+    <button id="theme-toggle" class="btn btn-sm btn-outline-light me-2"
+            type="button" aria-label="Toggle theme" title="Toggle theme">
+      <i class="bi bi-moon-stars"></i>
+    </button>
+    <div class="dropdown">
+      <button class="btn btn-sm btn-outline-light dropdown-toggle d-flex align-items-center gap-2"
+              type="button" data-bs-toggle="dropdown" aria-expanded="false">
+        <span class="avatar-initials">{{ current_user.username[:1]|upper }}</span>
+        {{ current_user.username }}
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end">
+        <li><h6 class="dropdown-header">{{ current_user.username }}</h6></li>
+        <li><hr class="dropdown-divider"></li>
+        <li>
+          <a class="dropdown-item" href="{{ url_for('identity.logout') }}">
+            <i class="bi bi-box-arrow-right me-1"></i>Logout
+          </a>
+        </li>
+      </ul>
+    </div>
+  {% endif %}
+</header>
+
+<div class="app-shell">
+
+  {% if _is_platform %}
+
+    {# ================================================================ #}
+    {# Platform admin console sidebar                                    #}
+    {# ================================================================ #}
+    <aside class="app-sidebar sidebar" aria-label="Platform navigation">
+
+      <div class="nav-section"><i class="bi bi-grid me-1"></i>Console</div>
+      <ul class="nav flex-column">
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint == 'platform_admin.home' %}active{% endif %}"
+             {% if request.endpoint == 'platform_admin.home' %}aria-current="page"{% endif %}
+             href="{{ url_for('platform_admin.home') }}">
+            <i class="bi bi-speedometer2"></i>
+            <span>Overview</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="nav-section"><i class="bi bi-buildings me-1"></i>Tenants</div>
+      <ul class="nav flex-column">
+        <li class="nav-item">
+          <a class="nav-link {% if (request.endpoint or '').startswith('platform_tenants.') %}active{% endif %}"
+             href="{{ url_for('platform_tenants.list_tenants') }}">
+            <i class="bi bi-list-ul"></i>
+            <span>All tenants</span>
+          </a>
+        </li>
+        {% if has_perm('platform.anomaly.read') %}
+        <li class="nav-item">
+          <a class="nav-link {% if (request.endpoint or '').startswith('platform_anomalies.') %}active{% endif %}"
+             href="{{ url_for('platform_anomalies.dashboard') }}">
+            <i class="bi bi-shield-exclamation"></i>
+            <span>Anomaly alerts</span>
+          </a>
+        </li>
+        {% endif %}
+      </ul>
+
+      <div class="nav-section"><i class="bi bi-cash-coin me-1"></i>Commercial</div>
+      <ul class="nav flex-column">
+        {% if has_perm('plans.read') %}
+          <li class="nav-item">
+            <a class="nav-link {% if (request.endpoint or '').startswith('plans.') %}active{% endif %}"
+               href="{{ url_for('plans.list_plans') }}">
+              <i class="bi bi-layers"></i>
+              <span>Plans</span>
+            </a>
+          </li>
+        {% endif %}
+        {% if has_perm('billing.read') %}
+          <li class="nav-item">
+            <a class="nav-link {% if (request.endpoint or '').startswith('billing.') %}active{% endif %}"
+               href="{{ url_for('billing.list_invoices') }}">
+              <i class="bi bi-receipt"></i>
+              <span>Billing</span>
+            </a>
+          </li>
+        {% endif %}
+      </ul>
+
+      <div class="nav-section"><i class="bi bi-cpu me-1"></i>System</div>
+      <ul class="nav flex-column">
+        <li class="nav-item">
+          <a class="nav-link" href="{{ url_for('platform_status.public') }}"
+             target="_blank" rel="noopener">
+            <i class="bi bi-activity"></i>
+            <span>Status page</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="nav-divider"></div>
+
+      <div class="nav-section"><i class="bi bi-shield-lock me-1"></i>Account</div>
+      <ul class="nav flex-column">
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint == 'identity.profile' %}active{% endif %}"
+             href="{{ url_for('identity.profile') }}">
+            <i class="bi bi-person-gear"></i>
+            <span>Profile &amp; security</span>
+          </a>
+        </li>
+      </ul>
+
+    </aside>
+
+  {% elif not (request.endpoint or "").startswith('platform_admin.') %}
+
+    {# ================================================================ #}
+    {# Tenant user sidebar                                              #}
+    {# ================================================================ #}
+    <aside class="app-sidebar sidebar" aria-label="Primary">
+
+      {% if edition_in('group') %}
+        {% include "sidebars/sidebar_group.html" %}
+      {% elif edition_in('sacco') %}
+        {% include "sidebars/sidebar_sacco.html" %}
+      {% elif edition_in('hybrid') %}
+        {% include "sidebars/sidebar_sacco.html" %}
+      {% elif edition_in('moneylender') %}
+        {% include "sidebars/sidebar_moneylender.html" %}
+      {% else %}
+        {# Unknown edition -- fail loud in dev. If this fires in prod, add a branch above. #}
+        {% if config.DEBUG %}
+          <div class="alert alert-warning m-3">
+            Unknown edition -- no sidebar configured. Add a branch to layouts/base.html.
+          </div>
+        {% endif %}
+      {% endif %}
+
+      {# ---- Compliance (both editions, tenant-scoped) ---- #}
+      {% if has_perm('regulatory.read') or has_perm('anomaly.read') %}
+      <div class="nav-section"><i class="bi bi-shield-check me-1"></i>Compliance &amp; Risk</div>
+      <ul class="nav flex-column">
+        {% if has_perm('regulatory.read') %}
+        <li class="nav-item">
+          <a class="nav-link
+                    {% if (request.endpoint or '').startswith('regulatory.') %}active{% endif %}"
+             href="{{ url_for('regulatory.index') }}">
+            <i class="bi bi-file-earmark-text"></i>
+            <span>UMRA returns</span>
+          </a>
+        </li>
+        {% endif %}
+        {% if has_perm('anomaly.read') %}
+        <li class="nav-item">
+          <a class="nav-link
+                    {% if (request.endpoint or '').startswith('anomalies.') %}active{% endif %}"
+             href="{{ url_for('anomalies.dashboard') }}">
+            <i class="bi bi-exclamation-triangle"></i>
+            <span>Anomaly alerts</span>
+          </a>
+        </li>
+        {% endif %}
+      </ul>
+      {% endif %}
+
+      {# ---- Notifications (both editions) ---- #}
+      {% if has_perm('notification.view_log') %}
+      <div class="nav-section"><i class="bi bi-envelope-paper me-1"></i>Notifications</div>
+      <ul class="nav flex-column">
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint == 'notifications.delivery_log' %}active{% endif %}"
+             href="{{ url_for('notifications.delivery_log') }}">
+            <i class="bi bi-list-ul"></i>
+            <span>SMS log</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint == 'notifications.usage' %}active{% endif %}"
+             href="{{ url_for('notifications.usage') }}">
+            <i class="bi bi-graph-up"></i>
+            <span>Usage</span>
+          </a>
+        </li>
+        {% if has_perm('notification.manage_opt_in') %}
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint == 'notifications.preferences' %}active{% endif %}"
+             href="{{ url_for('notifications.preferences') }}">
+            <i class="bi bi-sliders"></i>
+            <span>Preferences</span>
+          </a>
+        </li>
+        {% endif %}
+      </ul>
+      {% endif %}
+
+      <div class="nav-divider"></div>
+
+      <div class="nav-section"><i class="bi bi-shield-lock me-1"></i>Account</div>
+      <ul class="nav flex-column">
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint == 'identity.profile' %}active{% endif %}"
+             href="{{ url_for('identity.profile') }}">
+            <i class="bi bi-person-gear"></i>
+            <span>Profile &amp; security</span>
+          </a>
+        </li>
+      </ul>
+
+    </aside>
+  {% endif %}
+
+  <main class="app-main" id="main-content">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-messages">
+          {% for category, message in messages %}
+            {% set _cls = 'danger' if category == 'error' else (category or 'info') %}
+            <div class="alert alert-{{ _cls }} alert-dismissible fade show"
+                 role="alert">
+              {{ message }}
+              <button type="button" class="btn-close"
+                      data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% include "components/flash.html" ignore missing %}
+    {% block content %}{% endblock %}
+  </main>
+
+</div>
+
+<script
+  src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+</script>
+<script src="/static/core/js/app.js"></script>
+{% block scripts %}{% endblock %}
+
+<script>
+  (function () {
+    var html = document.documentElement;
+    function paintIcon() {
+      var btn = document.getElementById('theme-toggle');
+      if (!btn) return;
+      var icon = btn.querySelector('i');
+      if (!icon) return;
+      icon.className = html.getAttribute('data-bs-theme') === 'dark'
+        ? 'bi bi-sun' : 'bi bi-moon-stars';
+    }
+    function wire() {
+      var btn = document.getElementById('theme-toggle');
+      if (!btn) return;
+      paintIcon();
+      btn.addEventListener('click', function () {
+        var next = html.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark';
+        html.setAttribute('data-bs-theme', next);
+        localStorage.setItem('theme', next);
+        paintIcon();
+      });
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', wire);
+    } else {
+      wire();
+    }
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{% extends "layouts/base.html" %}
+{% block title %}Branches{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4 class="mb-0">
+    Branches
+    <small class="text-muted">
+      ({{ rows|length }} total, {{ active_count }} active)
+    </small>
+  </h4>
+  {% if current_user and current_user.has_role('tenant_admin', 'manager') %}
+    <a class="btn btn-primary btn-sm"
+       href="{{ url_for('organization.create') }}">
+      + New branch
+    </a>
+  {% endif %}
+</div>
+
+{% include "organization/_table.html" %}
+
+{% endblock %}

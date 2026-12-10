@@ -1,0 +1,61 @@
+﻿{% extends "layouts/base.html" %}
+{% block title %}{{ plan.name }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+  <h3>{{ plan.name }} <small class="text-muted"><code>{{ plan.code }}</code></small></h3>
+  <a class="btn btn-outline-primary" href="{{ url_for('plans.edit_plan', plan_id=plan.id) }}">Edit</a>
+</div>
+<div class="row">
+  <div class="col-md-6">
+    <h5>Details</h5>
+    <dl class="row">
+      <dt class="col-sm-5">Monthly price</dt><dd class="col-sm-7">{{ plan.monthly_price|ugx }}</dd>
+      <dt class="col-sm-5">Max members</dt><dd class="col-sm-7">{{ plan.max_members }}</dd>
+      <dt class="col-sm-5">Max branches</dt><dd class="col-sm-7">{{ plan.max_branches }}</dd>
+      <dt class="col-sm-5">Max users</dt><dd class="col-sm-7">{{ plan.max_users }}</dd>
+      <dt class="col-sm-5">Public</dt><dd class="col-sm-7">{{ "Yes" if plan.is_public else "No" }}</dd>
+      <dt class="col-sm-5">Active</dt><dd class="col-sm-7">{{ "Yes" if plan.active else "No" }}</dd>
+      <dt class="col-sm-5">Subscribers</dt><dd class="col-sm-7">{{ subscribers }}</dd>
+    </dl>
+  </div>
+  <div class="col-md-6">
+    <h5>Features</h5>
+    <table class="table table-sm">
+      <thead><tr><th>Code</th><th>Enabled</th><th>Limit</th><th></th></tr></thead>
+      <tbody>
+        {% for f in plan.features %}
+        <tr>
+          <td><code>{{ f.code }}</code></td>
+          <td>{{ "Yes" if f.enabled else "No" }}</td>
+          <td>{{ f.limit_value if f.limit_value is not none else "—" }}</td>
+          <td>
+            <form method="post"
+                  action="{{ url_for('plans.remove_feature', plan_id=plan.id, feature_code=f.code) }}"
+                  onsubmit="return confirm('Remove this feature?');">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn btn-sm btn-outline-danger">Remove</button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4" class="text-muted">No features.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <h6 class="mt-3">Add feature</h6>
+    <form method="post" action="{{ url_for('plans.add_feature', plan_id=plan.id) }}" class="row g-2">
+      {{ form.hidden_tag() }}
+      <div class="col-md-4">{{ form.code(class="form-control", placeholder="feature code") }}</div>
+      <div class="col-md-3">{{ form.limit_value(class="form-control", placeholder="limit") }}</div>
+      <div class="col-md-3">{{ form.description(class="form-control", placeholder="description") }}</div>
+      <div class="col-md-2">
+        <div class="form-check mt-2">
+          {{ form.enabled(class="form-check-input") }}
+          {{ form.enabled.label(class="form-check-label") }}
+        </div>
+      </div>
+      <div class="col-12">{{ form.submit(class="btn btn-primary btn-sm") }}</div>
+    </form>
+  </div>
+</div>
+{% endblock %}

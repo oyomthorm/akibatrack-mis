@@ -1,0 +1,45 @@
+{% extends "layouts/base.html" %}
+{% block title %}Governance — Expiry Report{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Term Expiry Report</h2>
+    <a href="{{ url_for('governance.governance_list') }}"
+       class="btn btn-sm btn-outline-secondary">Back to Roster</a>
+  </div>
+
+  <p class="text-muted">
+    Terms ending on or before
+    <strong>{{ cutoff.strftime('%Y-%m-%d') }}</strong> (90-day window).
+  </p>
+
+  {% if rows %}
+    <div class="table-responsive">
+      <table class="table table-striped align-middle">
+        <thead>
+          <tr>
+            <th>Body</th>
+            <th>Position</th>
+            <th>Person</th>
+            <th>Term start</th>
+            <th>Term end</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in rows %}
+            <tr>
+              <td><code>{{ r.body_code }}</code></td>
+              <td>{{ r.position_code }}</td>
+              <td>{{ r.person_username }}</td>
+              <td>{{ r.term_start.strftime('%Y-%m-%d') }}</td>
+              <td>{{ r.term_end.strftime('%Y-%m-%d') if r.term_end else '—' }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="alert alert-success">No terms expiring within 90 days.</div>
+  {% endif %}
+</div>
+{% endblock %}

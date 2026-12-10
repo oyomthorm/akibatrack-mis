@@ -1,0 +1,27 @@
+# SACCO MIS — Python dependencies (partial)
+#
+# STATUS: This file is a starting point, not a full manifest.
+#
+# The project currently has no complete dependency manifest:
+# `pyproject.toml` [project] is metadata-only (no `dependencies =`
+# and no [project.optional-dependencies]). Every install to date has
+# been `pip install <pkg>` inside `.venv`.
+#
+# This file captures the FIRST new dependency added after that
+# convention was set — flask-cors, added in the dev CORS commit
+# (64fd241) for /portal/api/* — so a fresh `pip install -r
+# requirements.txt` at least picks it up.
+#
+# FOLLOW-UP: generate a full manifest from the actual imports
+# (pip-tools, pip freeze with pruning, or a manual audit of
+# flask, sqlalchemy, psycopg, alembic, flask-login,
+# flask-jwt-extended, flask-wtf, flask-limiter, flask-migrate,
+# flask-mail, celery, redis, argon2-cffi, wtforms, pyotp, and the
+# ops/test packages). Tracked in docs/23_handoff.md §8 as a
+# follow-up.
+#
+# ---------------------------------------------------------------------------
+# Currently pinned here
+# ---------------------------------------------------------------------------
+flask-cors>=6.0.0
+freezegun>=1.4.0

@@ -1,0 +1,77 @@
+{% extends "layouts/base.html" %}
+{% block title %}Repayment schedule - loan #{{ loan.id }}{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <h2 class="mb-0">Repayment schedule</h2>
+      <p class="text-muted mb-0 small">Loan #{{ loan.id }}</p>
+    </div>
+    <a href="{{ url_for('loans.loan_detail', loan_id=loan.id) }}"
+       class="btn btn-outline-secondary">Back to loan</a>
+  </div>
+
+  <div class="card mb-3">
+    <div class="card-body">
+      <dl class="row mb-0 small">
+        <dt class="col-sm-3">Principal</dt>
+        <dd class="col-sm-3">{{ '{:,.2f}'.format(loan.principal) }} UGX</dd>
+        <dt class="col-sm-3">Rate / month</dt>
+        <dd class="col-sm-3">{{ '%.3f'|format(loan.interest_rate) }}%</dd>
+        <dt class="col-sm-3">Term</dt>
+        <dd class="col-sm-3">{{ loan.term_months }} month{{ '' if loan.term_months == 1 else 's' }}</dd>
+        <dt class="col-sm-3">Maturity</dt>
+        <dd class="col-sm-3">{{ loan.maturity_date or '-' }}</dd>
+        <dt class="col-sm-3">Status</dt>
+        <dd class="col-sm-3"><span class="badge bg-secondary">{{ loan.status|title }}</span></dd>
+        <dt class="col-sm-3">Total outstanding</dt>
+        <dd class="col-sm-3">
+          <strong>{{ '{:,.2f}'.format(loan.balance_principal + loan.balance_interest + loan.balance_penalty) }} UGX</strong>
+        </dd>
+      </dl>
+    </div>
+  </div>
+
+  {% if loan.schedule %}
+    {% set status_class = {'paid': 'bg-success', 'partial': 'bg-info', 'pending': 'bg-secondary', 'overdue': 'bg-warning', 'waived': 'bg-dark'} %}
+    <div class="table-responsive">
+      <table class="table table-striped align-middle">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Due date</th>
+            <th class="text-end">Principal</th>
+            <th class="text-end">Interest</th>
+            <th class="text-end">Penalty</th>
+            <th class="text-end">Total due</th>
+            <th class="text-end">Paid</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in loan.schedule %}
+            <tr>
+              <td>{{ s.installment_no }}</td>
+              <td>{{ s.due_date }}</td>
+              <td class="text-end">{{ '{:,.2f}'.format(s.principal_due) }}</td>
+              <td class="text-end">{{ '{:,.2f}'.format(s.interest_due) }}</td>
+              <td class="text-end">{{ '{:,.2f}'.format(s.penalty_due) }}</td>
+              <td class="text-end">
+                <strong>{{ '{:,.2f}'.format(s.principal_due + s.interest_due + s.penalty_due) }}</strong>
+              </td>
+              <td class="text-end">{{ '{:,.2f}'.format(s.principal_paid + s.interest_paid + s.penalty_paid) }}</td>
+              <td>
+                <span class="badge {{ status_class.get(s.status, 'bg-secondary') }}">{{ s.status|title }}</span>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="alert alert-info">
+      No repayment schedule exists for this loan. It may not have been disbursed yet.
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

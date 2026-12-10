@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Loan Guarantee Request - SACCO MIS</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f5f5f5; color: #212529;
+      min-height: 100vh; display: flex; align-items: flex-start; justify-content: center;
+      padding: 2rem 1rem;
+    }
+    .card {
+      max-width: 520px; width: 100%;
+      background: #fff; border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      padding: 2rem;
+    }
+    h1 { font-size: 1.4rem; margin: 0 0 0.5rem; }
+    h2 { font-size: 1rem; color: #6c757d; text-transform: uppercase;
+         letter-spacing: 0.05em; margin: 1.5rem 0 0.5rem; }
+    p { line-height: 1.6; margin: 0.75rem 0; }
+    table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+    td { padding: 0.5rem 0; border-bottom: 1px solid #eee; }
+    td:last-child { text-align: right; font-weight: 500; }
+    .amount { font-size: 1.2rem; font-weight: 600; color: #0d6efd; }
+    .actions { display: flex; gap: 0.75rem; margin-top: 1.5rem; }
+    button {
+      flex: 1; padding: 0.85rem 1rem; border-radius: 6px; border: none;
+      font-size: 1rem; font-weight: 500; cursor: pointer;
+    }
+    .accept { background: #198754; color: #fff; }
+    .decline { background: #fff; color: #dc3545; border: 1px solid #dc3545; }
+    .status-good { color: #198754; }
+    .status-bad { color: #dc3545; }
+    .status-warn { color: #fd7e14; }
+    .muted { color: #6c757d; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    {% if decision %}
+      {# POST result #}
+      {% if lookup.outcome in ("fresh", "repeat") %}
+        {% if decision == "accepted" %}
+          <h1 class="status-good">&#10003; Guarantee accepted</h1>
+          <p>Thank you. The applicant has been notified.</p>
+        {% else %}
+          <h1 class="status-bad">Guarantee declined</h1>
+          <p>Your decision has been recorded. The applicant has been notified.</p>
+        {% endif %}
+      {% elif lookup.outcome == "conflict" %}
+        <h1 class="status-warn">Already decided</h1>
+        <p>
+          You already
+          <strong>{{ lookup.token_row.decision }}</strong>
+          this guarantee request. A decision cannot be reversed from this
+          link. Contact the applicant if you need to change your response.
+        </p>
+      {% elif lookup.outcome == "expired" %}
+        <h1 class="status-warn">Link expired</h1>
+        <p>This consent link has expired. Ask the applicant to send a new one.</p>
+      {% endif %}
+
+    {% else %}
+      {# GET view #}
+      {% if lookup.outcome == "fresh" %}
+        <h1>Loan guarantee request</h1>
+        <p class="muted">
+          {% if applicant %}{{ applicant.first_name }} {{ applicant.last_name }}{% else %}A {{ member_label() | lower }}{% endif %}
+          has requested a loan and named you as a guarantor.
+        </p>
+
+        <h2>Details</h2>
+        <table>
+          {% if application %}
+          <tr><td>Loan amount requested</td><td>{{ application.requested_amount }}</td></tr>
+          <tr><td>Term</td><td>{{ application.requested_term_months }} months</td></tr>
+          {% endif %}
+          <tr><td>Your guarantee</td><td class="amount">{{ lookup.guarantor.pledged_amount }}</td></tr>
+        </table>
+
+        <p class="muted">
+          By accepting, you agree to pledge the amount above as collateral
+          for this loan. Your savings are not frozen until the loan is
+          disbursed.
+        </p>
+
+        <div class="actions">
+          <form method="post" action="{{ url_for('portal.guarantor_consent_accept', token=token) }}" style="flex:1;display:flex">
+            <button type="submit" class="accept">Accept</button>
+          </form>
+          <form method="post" action="{{ url_for('portal.guarantor_consent_decline', token=token) }}" style="flex:1;display:flex">
+            <button type="submit" class="decline">Decline</button>
+          </form>
+        </div>
+
+      {% elif lookup.outcome == "used" %}
+        <h1>Already decided</h1>
+        <p>This guarantee request was already
+          <strong>{{ lookup.token_row.decision }}</strong>.
+        </p>
+      {% elif lookup.outcome == "expired" %}
+        <h1 class="status-warn">Link expired</h1>
+        <p>This consent link has expired. Ask the applicant to send a new one.</p>
+      {% endif %}
+    {% endif %}
+
+    <p class="muted" style="margin-top:2rem;border-top:1px solid #eee;padding-top:1rem;">
+      SACCO MIS &mdash; automated message. Do not reply.
+    </p>
+  </div>
+</body>
+</html>

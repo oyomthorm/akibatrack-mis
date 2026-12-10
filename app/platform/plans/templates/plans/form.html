@@ -1,0 +1,27 @@
+﻿{% extends "layouts/base.html" %}
+{% block title %}{{ "Edit" if plan else "New" }} plan{% endblock %}
+{% block content %}
+<h3>{{ "Edit" if plan else "New" }} plan</h3>
+<form method="post" class="row g-3">
+  {{ form.hidden_tag() }}
+  <div class="col-md-4">{{ form.code.label(class="form-label") }} {{ form.code(class="form-control") }}</div>
+  <div class="col-md-8">{{ form.name.label(class="form-label") }} {{ form.name(class="form-control") }}</div>
+  <div class="col-12">{{ form.description.label(class="form-label") }} {{ form.description(class="form-control", rows=2) }}</div>
+  <div class="col-md-3">{{ form.monthly_price.label(class="form-label") }} {{ form.monthly_price(class="form-control") }}</div>
+  <div class="col-md-3">{{ form.currency.label(class="form-label") }} {{ form.currency(class="form-control") }}</div>
+  <div class="col-md-2">{{ form.max_members.label(class="form-label") }} {{ form.max_members(class="form-control") }}</div>
+  <div class="col-md-2">{{ form.max_branches.label(class="form-label") }} {{ form.max_branches(class="form-control") }}</div>
+  <div class="col-md-2">{{ form.max_users.label(class="form-label") }} {{ form.max_users(class="form-control") }}</div>
+  <div class="col-md-2">{{ form.sort_order.label(class="form-label") }} {{ form.sort_order(class="form-control") }}</div>
+  <div class="col-md-2 d-flex align-items-end">
+    <div class="form-check">{{ form.is_public(class="form-check-input") }} {{ form.is_public.label(class="form-check-label") }}</div>
+  </div>
+  <div class="col-md-2 d-flex align-items-end">
+    <div class="form-check">{{ form.active(class="form-check-input") }} {{ form.active.label(class="form-check-label") }}</div>
+  </div>
+  <div class="col-12">
+    {{ form.submit(class="btn btn-primary") }}
+    <a href="{{ url_for('plans.list_plans') }}" class="btn btn-secondary">Cancel</a>
+  </div>
+</form>
+{% endblock %}

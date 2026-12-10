@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html><body style="font-family: sans-serif;">
+<div style="max-width: 600px; margin: auto;">
+{% block content %}{% endblock %}
+<hr>
+<p style="color: #666; font-size: 12px;">
+  {% if g.tenant %}{{ g.tenant.name }}{% else %}SACCO MIS{% endif %}
+</p>
+</div>
+</body></html>

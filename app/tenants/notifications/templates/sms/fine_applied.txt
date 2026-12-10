@@ -1,0 +1,1 @@
+Hi {{ first_name }}, a fine of UGX {{ amount }} was applied on {{ date }}. Reason: {{ reason }}.

@@ -1,0 +1,65 @@
+{# Feature flags table. Extracted so HTMX can later swap just this
+   table without a full page reload. #}
+<div class="table-responsive">
+  <table class="table table-sm align-middle">
+    <thead class="table-light">
+      <tr>
+        <th>Feature</th>
+        <th>Description</th>
+        <th>Minimum plan</th>
+        <th class="text-end">State</th>
+        <th class="text-end">Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+        <tr>
+          <td>
+            <strong>{{ row.label }}</strong>
+            <div class="text-muted small"><code>{{ row.name }}</code></div>
+          </td>
+          <td>
+            <small>{{ row.description }}</small>
+          </td>
+          <td>
+            {% if row.minimum_plan %}
+              <span class="badge bg-secondary-subtle text-secondary-emphasis">
+                {{ row.minimum_plan }}
+              </span>
+            {% else %}
+              <span class="text-muted small">—</span>
+            {% endif %}
+          </td>
+          <td class="text-end">
+            {% if row.enabled %}
+              <span class="badge bg-success-subtle text-success-emphasis">
+                Enabled
+              </span>
+            {% else %}
+              <span class="badge bg-secondary-subtle text-secondary-emphasis">
+                Disabled
+              </span>
+            {% endif %}
+          </td>
+          <td class="text-end">
+            {% if row.manageable %}
+              <form method="post"
+                    action="{{ url_for('features.toggle', flag=row.name) }}"
+                    class="d-inline">
+                {{ toggle_form.hidden_tag() }}
+                <input type="hidden" name="enabled"
+                       value="{{ 'false' if row.enabled else 'true' }}">
+                <button class="btn btn-sm
+                               {% if row.enabled %}btn-outline-warning{% else %}btn-outline-success{% endif %}">
+                  {{ 'Disable' if row.enabled else 'Enable' }}
+                </button>
+              </form>
+            {% else %}
+              <span class="text-muted small">Plan-gated</span>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

@@ -1,0 +1,72 @@
+{% extends "onboarding/base.html" %}
+{% block title %}Step 1 · Organisation{% endblock %}
+
+{% block content %}
+{% with step=step %}{% include "onboarding/partials/_steps.html" %}{% endwith %}
+
+<div class="card-wizard">
+  <div class="card-body">
+    <h2 class="wizard-title">Tell us about your SACCO</h2>
+    <p class="wizard-subtitle">This takes less than a minute.</p>
+
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+
+      {% with field=form.name %}{% include "onboarding/partials/_field.html" %}{% endwith %}
+
+      {% with field=form.slug %}{% include "onboarding/partials/_field.html" %}{% endwith %}
+      <div class="form-text mb-3" style="margin-top:-.6rem;">
+        Your login will be at
+        <code id="slug-preview">{{ form.slug.data or 'your-sacco' }}.sacco.ug</code>
+      </div>
+
+      {% with field=form.edition %}{% include "onboarding/partials/_field.html" %}{% endwith %}
+
+      <details class="mb-3">
+        <summary class="text-primary small fw-semibold" style="cursor:pointer;">
+          Optional registration details
+        </summary>
+        <div class="pt-3">
+          {% with field=form.legal_name %}{% include "onboarding/partials/_field.html" %}{% endwith %}
+          {% with field=form.umra_license_no %}{% include "onboarding/partials/_field.html" %}{% endwith %}
+          {% with field=form.tin %}{% include "onboarding/partials/_field.html" %}{% endwith %}
+        </div>
+      </details>
+
+      <div class="d-grid gap-2 mt-4">
+        {{ form.submit(class="btn btn-primary") }}
+        <a href="{{ url_for('onboarding.landing') }}" class="btn btn-link text-muted">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Live slug preview
+  (function(){
+    var slugInput = document.querySelector('input[name="slug"]');
+    var preview = document.getElementById('slug-preview');
+    if (!slugInput || !preview) return;
+
+    function update() {
+      var v = (slugInput.value || '').toLowerCase()
+        .replace(/[^a-z0-9-]/g, '-')
+        .replace(/-{2,}/g, '-')
+        .replace(/^-|-$/g, '')
+        .slice(0, 40);
+      preview.textContent = (v || 'your-sacco') + '.sacco.ug';
+    }
+    slugInput.addEventListener('input', update);
+    slugInput.addEventListener('blur', function(){
+      slugInput.value = slugInput.value.toLowerCase()
+        .replace(/[^a-z0-9-]/g, '-')
+        .replace(/-{2,}/g, '-')
+        .replace(/^-|-$/g, '');
+      update();
+    });
+    update();
+  })();
+</script>
+{% endblock %}

@@ -1,0 +1,17 @@
+{# Admin console sub-navigation. Included by every admin page. #}
+<nav class="admin-subnav mb-4">
+  <ul class="nav nav-pills">
+    <li class="nav-item">
+      <a class="nav-link {% if request.endpoint == 'platform_admin.home' %}active{% endif %}"
+         href="{{ url_for('platform_admin.home') }}">Overview</a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link {% if request.endpoint and request.endpoint.startswith('platform_admin.tenant') %}active{% endif %}"
+         href="{{ url_for('platform_admin.tenants_list') }}">Tenants</a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link {% if request.endpoint and request.endpoint.startswith('platform_admin.user') %}active{% endif %}"
+         href="{{ url_for('platform_admin.users_list') }}">Platform staff</a>
+    </li>
+  </ul>
+</nav>

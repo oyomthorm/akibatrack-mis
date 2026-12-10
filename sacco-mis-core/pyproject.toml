@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sacco-mis-core"
+version = "0.1.0"
+description = "Extracted Flask-based core for Jamii Sacco MIS (Phase C, ADR-0061)"
+requires-python = ">=3.12"
+license = { text = "Proprietary" }
+dependencies = [
+    "blinker>=1.6",
+    "flask>=3.0",
+    "flask-limiter>=3.7",
+    "flask-sqlalchemy>=3.1",
+    "sqlalchemy>=2.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["sacco_mis_core*"]

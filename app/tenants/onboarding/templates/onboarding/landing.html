@@ -1,0 +1,83 @@
+{% extends "onboarding/base.html" %}
+{% block title %}Create your SACCO account{% endblock %}
+
+{% block content %}
+<div class="card-wizard mb-4">
+  <div class="card-body">
+    <h1 class="wizard-title">Run your SACCO from your phone.</h1>
+    <p class="wizard-subtitle">
+      Members, savings, loans, meetings, share-outs — all in one place.
+      Works on any phone. Live in 5 minutes.
+    </p>
+
+    <div class="d-grid gap-2 mb-4">
+      <a href="{{ url_for('onboarding.step1') }}" class="btn btn-primary btn-lg">
+        Create your account <i class="bi bi-arrow-right ms-1"></i>
+      </a>
+      <a href="{{ url_for('identity.login') }}" class="btn btn-outline-secondary">
+        Already have an account? Sign in
+      </a>
+    </div>
+
+    <hr class="my-4">
+    <div class="row g-3">
+      <div class="col-12 col-sm-6">
+        <div class="d-flex gap-3">
+          <i class="bi bi-shield-check fs-3 text-primary"></i>
+          <div>
+            <div class="fw-semibold">Secure by default</div>
+            <div class="text-muted small">Row-level isolation, encrypted PII, hash-chained audit log.</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-sm-6">
+        <div class="d-flex gap-3">
+          <i class="bi bi-phone fs-3 text-primary"></i>
+          <div>
+            <div class="fw-semibold">Works on any phone</div>
+            <div class="text-muted small">Designed for 2G and cheap Androids.</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-sm-6">
+        <div class="d-flex gap-3">
+          <i class="bi bi-phone-vibrate fs-3 text-primary"></i>
+          <div>
+            <div class="fw-semibold">MTN MoMo & Airtel</div>
+            <div class="text-muted small">Deposits and loan collections directly.</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-sm-6">
+        <div class="d-flex gap-3">
+          <i class="bi bi-file-earmark-text fs-3 text-primary"></i>
+          <div>
+            <div class="fw-semibold">UMRA-ready reports</div>
+            <div class="text-muted small">Quarterly returns produced in seconds.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card-wizard">
+  <div class="card-body">
+    <h2 class="h6 text-uppercase text-muted mb-3">Free to start</h2>
+    <ul class="list-unstyled mb-0">
+      <li class="d-flex align-items-start gap-2 mb-2">
+        <i class="bi bi-check-circle-fill text-success mt-1"></i>
+        <div><strong>Up to 50 members</strong> on the Free plan.</div>
+      </li>
+      <li class="d-flex align-items-start gap-2 mb-2">
+        <i class="bi bi-check-circle-fill text-success mt-1"></i>
+        <div><strong>Unlimited transactions</strong>, no per-member charge.</div>
+      </li>
+      <li class="d-flex align-items-start gap-2">
+        <i class="bi bi-check-circle-fill text-success mt-1"></i>
+        <div><strong>Upgrade any time</strong> as you grow.</div>
+      </li>
+    </ul>
+  </div>
+</div>
+{% endblock %}

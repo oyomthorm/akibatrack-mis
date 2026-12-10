@@ -1,0 +1,33 @@
+{% extends "onboarding/base.html" %}
+{% block title %}Check your email{% endblock %}
+
+{% block content %}
+<div class="card-wizard">
+  <div class="card-body text-center py-4">
+    <div class="mb-3">
+      <i class="bi bi-envelope-check text-primary" style="font-size:3rem;"></i>
+    </div>
+    <h2 class="wizard-title">Check your email</h2>
+    <p class="wizard-subtitle">
+      We sent a verification link to
+      {% if email %}<strong>{{ email }}</strong>{% else %}your inbox{% endif %}.
+      Click the link to activate your SACCO workspace.
+    </p>
+
+    <div class="alert alert-light border text-start small">
+      <div class="fw-semibold mb-1">Didn't receive it?</div>
+      <ul class="mb-0 ps-3">
+        <li>Check your spam or promotions folder.</li>
+        <li>The link expires in 24 hours.</li>
+        <li>You can close this page — your progress is saved.</li>
+      </ul>
+    </div>
+
+    <div class="d-grid gap-2 mt-3">
+      <a href="{{ url_for('onboarding.landing') }}" class="btn btn-outline-secondary">
+        Back to start
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

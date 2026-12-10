@@ -1,0 +1,104 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_DB: sacco_test
+          POSTGRES_USER: sacco
+          POSTGRES_PASSWORD: sacco
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U sacco"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+      redis:
+        image: redis:7
+        ports: ["6379:6379"]
+
+    env:
+      FLASK_ENV: test
+      TEST_DATABASE_URL: postgresql+psycopg://sacco:sacco@localhost:5432/sacco_test
+      DATABASE_URL: postgresql+psycopg://sacco:sacco@localhost:5432/sacco_test
+      REDIS_URL: redis://localhost:6379/0
+      CELERY_BROKER_URL: redis://localhost:6379/1
+      CELERY_RESULT_BACKEND: redis://localhost:6379/2
+      SECRET_KEY: test-secret
+      JWT_SECRET_KEY: test-jwt
+      ENCRYPTION_KEY: test-enc
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements/dev.txt
+
+      - name: Lint (ruff check)
+        run: ruff check app tests
+
+      - name: Format check (ruff format)
+        run: ruff format --check app tests
+
+      - name: Security scan (bandit)
+        run: bandit -r app -ll -q
+
+      - name: Dependency audit (pip-audit)
+        run: pip-audit || true
+
+      - name: Enable Postgres extensions
+        run: |
+          PGPASSWORD=sacco psql -h localhost -U sacco -d sacco_test \
+            -c "CREATE EXTENSION IF NOT EXISTS pgcrypto; CREATE EXTENSION IF NOT EXISTS pg_trgm;"
+
+      - name: Apply migrations
+        run: |
+          export FLASK_APP=wsgi.py
+          flask db upgrade
+
+      - name: Run tests with coverage
+        run: |
+          pytest -q \
+            --cov=app \
+            --cov-report=term-missing \
+            --cov-report=xml \
+            --cov-fail-under=70
+
+      - name: Upload coverage to Codecov (optional)
+        if: always()
+        uses: codecov/codecov-action@v4
+        continue-on-error: true
+        with:
+          files: ./coverage.xml
+          fail_ci_if_error: false
+
+  image:
+    needs: quality
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build image
+        run: docker build -f ops/docker/Dockerfile -t sacco-mis:${{ github.sha }} .
+
+      - name: Trivy scan
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: sacco-mis:${{ github.sha }}
+          severity: "CRITICAL,HIGH"
+          exit-code: "0"

@@ -1,0 +1,46 @@
+{% extends "layouts/base.html" %}
+{% block title %}Review application #{{ application.id }}{% endblock %}
+{% block content %}
+<div class="container mt-4" style="max-width: 860px">
+  <h2>Review application #{{ application.id }}</h2>
+
+  <div class="card mt-3">
+    <div class="card-body">
+      <dl class="row mb-0">
+        <dt class="col-sm-3">Requested amount</dt>
+        <dd class="col-sm-9">{{ '{:,.2f}'.format(application.requested_amount) }} UGX</dd>
+        <dt class="col-sm-3">Term</dt>
+        <dd class="col-sm-9">{{ application.requested_term_months }} months</dd>
+        <dt class="col-sm-3">Snapshot threshold</dt>
+        <dd class="col-sm-9">
+          {% if application.threshold_at_submission %}
+            {{ '{:,.2f}'.format(application.threshold_at_submission|float) }} UGX
+          {% else %}—{% endif %}
+        </dd>
+        <dt class="col-sm-3">Tier</dt>
+        <dd class="col-sm-9">
+          {% if application.threshold_at_submission and application.requested_amount <= application.threshold_at_submission %}
+            <span class="badge bg-success">Small</span>
+          {% else %}
+            <span class="badge bg-warning text-dark">Large</span>
+          {% endif %}
+        </dd>
+      </dl>
+    </div>
+  </div>
+
+  <form method="post" novalidate class="mt-3">
+    {{ form.hidden_tag() }}
+    <div class="mb-3">
+      <label class="form-label">{{ form.review_notes.label.text }}</label>
+      {{ form.review_notes(class="form-control", rows="4") }}
+      {% for e in form.review_notes.errors %}
+        <div class="text-danger small">{{ e }}</div>
+      {% endfor %}
+    </div>
+    <button type="submit" class="btn btn-primary">Start review</button>
+    <a href="{{ url_for('loans.application_detail', application_id=application.id) }}"
+       class="btn btn-outline-secondary">Cancel</a>
+  </form>
+</div>
+{% endblock %}

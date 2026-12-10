@@ -1,0 +1,22 @@
+{% extends "layouts/base.html" %}
+{% block title %}Support access not enabled{% endblock %}
+
+{% block content %}
+<div class="container py-3" style="max-width: 640px;">
+  <h1 class="h3 mb-3">Support access not enabled</h1>
+
+  <div class="alert alert-info">
+    <p class="mb-2">
+      <strong>{{ tenant.name }}</strong> has not enabled support access.
+    </p>
+    <p class="mb-0">
+      Ask a tenant administrator to enable
+      <em>support access</em> in their profile settings.
+      Once enabled, you will be able to request an impersonation session.
+    </p>
+  </div>
+
+  <a href="{{ url_for('platform_admin.tenant_detail', tenant_id=tenant.id) }}"
+     class="btn btn-outline-secondary">Back to tenant</a>
+</div>
+{% endblock %}

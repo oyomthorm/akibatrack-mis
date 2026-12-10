@@ -1,0 +1,62 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+<div class="container-fluid py-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Journal adjustments</h1>
+    {% if can_prepare %}
+      <a href="{{ url_for('journal_adjustments.new') }}" class="btn btn-primary">
+        New adjustment
+      </a>
+    {% endif %}
+  </div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}
+      <div class="alert alert-{{ cat }} alert-dismissible fade show" role="alert">
+        {{ msg }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    {% endfor %}
+  {% endwith %}
+
+  {% if adjustments %}
+  <div class="table-responsive">
+    <table class="table table-sm table-hover align-middle">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Reference</th>
+          <th>Description</th>
+          <th>Period</th>
+          <th class="text-end">DR / CR</th>
+          <th>Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in adjustments %}
+        <tr>
+          <td>{{ a.id }}</td>
+          <td>{{ a.reference }}</td>
+          <td>{{ a.description }}</td>
+          <td>{{ "%04d-%02d" % (a.period_year, a.period_month) }}</td>
+          <td class="text-end">{{ a.total_debit }} / {{ a.total_credit }}</td>
+          <td>
+            <span class="badge {{ status_badges.get(a.status, 'bg-secondary') }}">
+              {{ status_labels.get(a.status, a.status) }}
+            </span>
+          </td>
+          <td>
+            <a href="{{ url_for('journal_adjustments.detail', adjustment_id=a.id) }}"
+               class="btn btn-sm btn-outline-primary">Open</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <p class="text-muted">No journal adjustments yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

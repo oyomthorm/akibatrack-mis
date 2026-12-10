@@ -1,0 +1,36 @@
+{% extends "onboarding/base.html" %}
+{% block title %}Welcome aboard{% endblock %}
+
+{% block content %}
+<div class="card-wizard">
+  <div class="card-body text-center py-4">
+    <div class="mb-3">
+      <i class="bi bi-check-circle-fill text-success" style="font-size:3rem;"></i>
+    </div>
+    <h2 class="wizard-title">You're all set.</h2>
+    <p class="wizard-subtitle">
+      Your SACCO workspace has been created. Sign in to get started.
+    </p>
+
+    {% if slug %}
+    <div class="alert alert-light border">
+      <div class="text-muted small mb-1">Your login URL</div>
+      <div class="fw-semibold">
+        <code>{{ slug }}.sacco.ug</code>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="d-grid gap-2 mt-3">
+      <a href="{{ url_for('identity.login') }}" class="btn btn-primary btn-lg">
+        Sign in <i class="bi bi-arrow-right ms-1"></i>
+      </a>
+    </div>
+
+    <div class="form-text text-center mt-3">
+      We sent a confirmation email. Follow the link inside to verify
+      your account.
+    </div>
+  </div>
+</div>
+{% endblock %}

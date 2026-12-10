@@ -1,0 +1,118 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Import preview{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-3">Import preview</h1>
+
+<div class="row g-3 mb-3">
+  <div class="col-sm-4">
+    <div class="card text-center">
+      <div class="card-body">
+        <div class="h3 mb-0">{{ preview.total_rows }}</div>
+        <div class="text-muted small">rows read</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-4">
+    <div class="card text-center">
+      <div class="card-body">
+        <div class="h3 mb-0 text-success">{{ preview.valid_rows }}</div>
+        <div class="text-muted small">will be imported</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-4">
+    <div class="card text-center">
+      <div class="card-body">
+        <div class="h3 mb-0 {% if preview.error_rows %}text-danger{% else %}text-muted{% endif %}">
+          {{ preview.error_rows }}
+        </div>
+        <div class="text-muted small">rows with errors</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if preview.error_rows %}
+  <div class="card mb-3">
+    <div class="card-header text-danger">Errors</div>
+    <div class="card-body p-0">
+      <table class="table table-sm mb-0">
+        <thead>
+          <tr>
+            <th style="width:6rem;">Row</th>
+            <th>Reason</th>
+            <th>Detail</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for e in preview.errors %}
+            <tr>
+              <td>{{ e.row_number }}</td>
+              <td><code>{{ e.reason }}</code></td>
+              <td class="text-muted small">{{ e.detail }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="card-footer text-muted small">
+      Showing up to 200 errors. Rows with errors are skipped;
+      valid rows are still imported.
+    </div>
+  </div>
+{% endif %}
+
+{% if preview.sample %}
+  <div class="card mb-3">
+    <div class="card-header">
+      Sample (first {{ preview.sample|length }} valid rows)
+    </div>
+    <div class="card-body p-0">
+      <table class="table table-sm mb-0">
+        <thead>
+          <tr>
+            <th style="width:6rem;">Row</th>
+            <th>Name</th>
+            <th>Phone</th>
+            <th>Date of birth</th>
+            <th>NIN</th>
+            <th>Branch</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in preview.sample %}
+            <tr>
+              <td>{{ r.row_number }}</td>
+              <td>
+                {{ r.data.first_name }}
+                {{ r.data.middle_name or "" }}
+                {{ r.data.last_name }}
+              </td>
+              <td>{{ r.data.phone }}</td>
+              <td>{{ r.data.date_of_birth }}</td>
+              <td><code>{{ r.data.nin or "—" }}</code></td>
+              <td>{{ r.data.branch_code or "—" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endif %}
+
+<form method="post"
+      action="{{ url_for('members.import_members_commit',
+                         token=token) }}"
+      onsubmit="this.querySelector('button').disabled=true;">
+  <input type="hidden" name="csrf_token"
+         value="{{ csrf_token() }}">
+  <button class="btn btn-primary"
+          {% if preview.valid_rows == 0 %}disabled{% endif %}>
+    Import {{ preview.valid_rows }} {{ member_label() | lower }}{{ "s" if preview.valid_rows != 1 else "" }}
+  </button>
+  <a class="btn btn-outline-secondary"
+     href="{{ url_for('members.import_members') }}">Cancel</a>
+</form>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "layouts/base.html" %}
+{% block title %}Governance — Conflicts{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Segregation-of-Duties Conflicts</h2>
+    <a href="{{ url_for('governance.governance_list') }}"
+       class="btn btn-sm btn-outline-secondary">Back to Roster</a>
+  </div>
+
+  <div class="alert alert-info">
+    <strong>v1 (Phase 10.3a Session 2):</strong> Soft SoD flags
+    (loan delinquency, declared relationships, chairperson term-limit
+    overruns) require an audit-event mechanism that is deferred to a
+    later phase. The four <em>structural</em> rules (Board≠Supervisory,
+    Chair≠Treasurer, Treasurer≠teller, Vetting≠candidate) are enforced
+    at appointment time and appear here once a violation is detected
+    by an override-requiring workflow. No conflicts to display today.
+  </div>
+
+  {% if conflicts %}
+    <ul class="list-group">
+      {% for c in conflicts %}
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+          <span>{{ c.description }}</span>
+          {% if has_perm('governance.override_sod') %}
+            <form method="post"
+                  action="{{ url_for('governance.governance_dismiss_conflict', conflict_id=c.id) }}"
+                  style="display:inline">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-sm btn-outline-warning">
+                Dismiss
+              </button>
+            </form>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+</div>
+{% endblock %}

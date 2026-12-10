@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>{% block title %}{{ member_label() }} Portal{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --app-header-h: 56px;
+      --app-sidebar-w: 240px;
+      --app-bg:        #f6f7f9;
+      --app-surface:   #ffffff;
+      --app-border:    #e5e7eb;
+      --app-border-2:  #f1f2f4;
+      --app-text:      #1f2937;
+      --app-text-mute: #6b7280;
+      --app-accent:    #1d4ed8;
+      --app-accent-bg: #eef2ff;
+      --app-hover:     #f3f4f6;
+      --app-focus:     #93c5fd;
+    }
+    [data-bs-theme="dark"] {
+      --app-bg:        #0d1117;
+      --app-surface:   #161b22;
+      --app-border:    #30363d;
+      --app-border-2:  #21262d;
+      --app-text:      #c9d1d9;
+      --app-text-mute: #8b949e;
+      --app-accent:    #58a6ff;
+      --app-accent-bg: #1c2744;
+      --app-hover:     #21262d;
+      --app-focus:     #58a6ff;
+    }
+
+    html, body { height: 100%; }
+    body {
+      background: var(--app-bg);
+      color: var(--app-text);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+    a:focus-visible, button:focus-visible {
+      outline: 2px solid var(--app-focus);
+      outline-offset: 2px;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: #111827;
+      color: #ffffff;
+      padding: 0.5rem 0.75rem;
+      border-radius: 0 0 4px 0;
+      z-index: 1000;
+    }
+    .skip-link:focus { left: 0; }
+
+    /* ---- Portal header ---- */
+    .portal-header {
+      background: var(--app-surface);
+      border-bottom: 1px solid var(--app-border);
+      height: var(--app-header-h);
+      display: flex;
+      align-items: center;
+      padding: 0 1.25rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .portal-header .brand {
+      font-weight: 600;
+      font-size: 1.05rem;
+      color: var(--app-text);
+      text-decoration: none;
+    }
+    .portal-header .brand i {
+      color: var(--app-accent);
+      margin-right: 0.4rem;
+    }
+    .portal-header .spacer { flex: 1; }
+    .portal-header .who {
+      font-size: 0.9rem;
+      margin-right: 1rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 40vw;
+    }
+    .portal-header .who strong {
+      color: var(--app-text);
+      font-weight: 500;
+    }
+    .portal-header .who .member-no {
+      color: var(--app-text-mute);
+      font-size: 0.85em;
+      margin-left: 0.25rem;
+    }
+
+    /* ---- Shell + sidebar ---- */
+    .app-shell {
+      display: flex;
+      align-items: stretch;
+      min-height: calc(100vh - var(--app-header-h));
+    }
+    .app-sidebar {
+      width: var(--app-sidebar-w);
+      flex: 0 0 var(--app-sidebar-w);
+      background: var(--app-surface);
+      border-right: 1px solid var(--app-border);
+      padding: 0.75rem 0.5rem 1.5rem;
+      overflow-y: auto;
+      max-height: calc(100vh - var(--app-header-h));
+      position: sticky;
+      top: var(--app-header-h);
+    }
+    .app-sidebar .nav-section {
+      font-size: 0.70rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--app-text-mute);
+      padding: 1.15rem 0.75rem 0.35rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .app-sidebar .nav-section:first-child { padding-top: 0.25rem; }
+    .app-sidebar .nav {
+      list-style: none;
+      padding-left: 0;
+      margin-bottom: 0.35rem;
+    }
+    .app-sidebar .nav-link {
+      display: flex;
+      align-items: center;
+      color: var(--app-text);
+      border-radius: 6px;
+      padding: 0.5rem 0.85rem;
+      font-size: 0.92rem;
+      text-decoration: none;
+      border-left: 3px solid transparent;
+      transition: background-color 0.08s ease-in-out, color 0.08s ease-in-out;
+    }
+    .app-sidebar .nav-link i {
+      color: var(--app-text-mute);
+      width: 1.1em;
+      text-align: center;
+      margin-right: 0.6rem;
+      font-size: 0.95em;
+      transition: color 0.08s ease-in-out;
+    }
+    .app-sidebar .nav-link:hover {
+      background: var(--app-hover);
+      color: var(--app-text);
+    }
+    .app-sidebar .nav-link:hover i { color: var(--app-text); }
+    .app-sidebar .nav-link.active {
+      background: var(--app-accent-bg);
+      color: var(--app-accent);
+      font-weight: 500;
+      border-left-color: var(--app-accent);
+    }
+    .app-sidebar .nav-link.active i { color: var(--app-accent); }
+
+    /* ---- Main ---- */
+    .app-main {
+      flex: 1 1 auto;
+      min-width: 0;
+      padding: 1.5rem 2rem 3rem;
+    }
+    @media (min-width: 1400px) {
+      .app-main { padding-left: 2.5rem; padding-right: 2.5rem; }
+    }
+
+    .flash-messages { margin-bottom: 1rem; }
+    .flash-messages .alert { margin-bottom: 0.5rem; }
+
+    /* ---- Mobile: header compact, sidebar becomes horizontal strip ---- */
+    @media (max-width: 767.98px) {
+      .portal-header .who .member-no { display: none; }
+      .portal-header .who { max-width: 30vw; }
+      .app-shell { flex-direction: column; }
+      .app-sidebar {
+        width: auto;
+        flex: 0 0 auto;
+        position: static;
+        max-height: none;
+        border-right: none;
+        border-bottom: 1px solid var(--app-border);
+        display: flex;
+        overflow-x: auto;
+        white-space: nowrap;
+        padding: 0.5rem;
+      }
+      .app-sidebar .nav-section { display: none; }
+      .app-sidebar .nav {
+        display: flex;
+        margin-bottom: 0;
+      }
+      .app-sidebar .nav-link {
+        display: inline-flex;
+        margin-right: 0.25rem;
+        border-left: none;
+        border-bottom: 3px solid transparent;
+        padding: 0.4rem 0.7rem;
+      }
+      .app-sidebar .nav-link i { margin-right: 0.35rem; }
+      .app-sidebar .nav-link.active {
+        border-left-color: transparent;
+        border-bottom-color: var(--app-accent);
+      }
+      .app-main { padding: 1rem; }
+    }
+
+    @media print {
+      .portal-header, .app-sidebar, .flash-messages { display: none !important; }
+      .app-shell { display: block; }
+      .app-main { padding: 0; }
+    }
+  </style>
+
+  {% block head %}{% endblock %}
+
+  <script>
+    (function () {
+      var saved = localStorage.getItem('theme');
+      var theme = saved || (
+        window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+      );
+      document.documentElement.setAttribute('data-bs-theme', theme);
+    })();
+  </script>
+  <link rel="manifest" href="/portal/manifest.json">
+  <link rel="apple-touch-icon" href="/portal/static/icon-192.png">
+</head>
+<body>
+
+<a class="skip-link" href="#main-content">Skip to content</a>
+
+<header class="portal-header">
+  <a class="brand" href="{{ url_for('portal.dashboard') }}">
+    <i class="bi bi-person-badge"></i> {{ member_label() }} Portal
+  </a>
+  <span class="spacer"></span>
+  {% if current_member %}
+    <span class="who">
+      <strong>{{ current_member.first_name }} {{ current_member.last_name }}</strong>
+      <span class="member-no">· {{ current_member.member_no }}</span>
+    </span>
+    <form method="post" action="{{ url_for('portal.logout') }}" class="d-inline">
+      <button class="btn btn-sm btn-outline-secondary" type="submit">
+        <i class="bi bi-box-arrow-right"></i>
+        <span class="d-none d-sm-inline">Sign out</span>
+      </button>
+    </form>
+  {% endif %}
+</header>
+
+<div class="app-shell">
+  {% if current_member %}
+    <aside class="app-sidebar" aria-label="{{ member_label() }} navigation">
+      <div class="nav-section"><i class="bi bi-grid me-1"></i>Menu</div>
+      <ul class="nav flex-column">
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint == 'portal.dashboard' %}active{% endif %}"
+             {% if request.endpoint == 'portal.dashboard' %}aria-current="page"{% endif %}
+             href="{{ url_for('portal.dashboard') }}">
+            <i class="bi bi-house"></i><span>Dashboard</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint == 'portal.savings' %}active{% endif %}"
+             href="{{ url_for('portal.savings') }}">
+            <i class="bi bi-piggy-bank"></i><span>Savings</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint == 'portal.shares' %}active{% endif %}"
+             href="{{ url_for('portal.shares') }}">
+            <i class="bi bi-pie-chart"></i><span>Shares</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if (request.endpoint or '').startswith('portal.loan') %}active{% endif %}"
+             href="{{ url_for('portal.loans') }}">
+            <i class="bi bi-cash-coin"></i><span>Loans</span>
+          </a>
+        </li>
+      </ul>
+    </aside>
+  {% endif %}
+
+  <main class="app-main" id="main-content">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-messages">
+          {% for category, message in messages %}
+            {% set _cls = 'danger' if category == 'error' else (category or 'info') %}
+            <div class="alert alert-{{ _cls }} alert-dismissible fade show" role="alert">
+              {{ message }}
+              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+{% block scripts %}{% endblock %}
+<script src="/portal/static/portal-pwa.js" defer></script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('/portal/sw.js', { scope: '/portal/' })
+      .catch(function (err) { console.warn('SW registration failed:', err); });
+  });
+}
+</script>
+</body>
+</html>

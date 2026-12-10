@@ -1,0 +1,34 @@
+name: Security scan
+on:
+  schedule: [{ cron: "0 3 * * 1" }]
+  workflow_dispatch:
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install pip-audit bandit
+      - run: pip-audit -r requirements/base.txt
+      - run: bandit -r app -ll
+
+      - name: Install syft
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/anchore/syft/main/install.sh | sh -s -- -b /usr/local/bin
+      - name: SBOM freshness check
+        run: |
+          syft dir:. -o cyclonedx-json=sbom-current.cdx.json
+          latest=$(ls -1 sbom/*.cdx.json 2>/dev/null | sort -V | tail -1)
+          if [ -z "$latest" ]; then
+            echo "::warning::No committed SBOM yet"
+            exit 0
+          fi
+          jq -S '.components[] | select(.type=="library") | "\(.name)@\(.version)"' sbom-current.cdx.json | sort > cur.txt
+          jq -S '.components[] | select(.type=="library") | "\(.name)@\(.version)"' "$latest" | sort > old.txt
+          if diff -q cur.txt old.txt > /dev/null; then
+            echo "SBOM matches latest release"
+          else
+            echo "::warning::SBOM drift detected"
+            diff old.txt cur.txt | head -20 || true
+          fi

@@ -1,0 +1,123 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+<div class="container py-4" style="max-width: 900px;">
+  <div class="d-flex justify-content-between align-items-start mb-3">
+    <div>
+      <h1 class="h3 mb-0">
+        {{ account.bank_name }}
+        {% if account.branch_name %}<small class="text-muted"> &middot; {{ account.branch_name }}</small>{% endif %}
+        {% if account.active %}<span class="badge bg-success">Active</span>
+        {% else %}<span class="badge bg-secondary">Inactive</span>{% endif %}
+      </h1>
+      <div class="text-muted">Acct {{ account.account_number }}</div>
+    </div>
+    <div>
+      <a href="{{ url_for('bank.accounts_list') }}" class="btn btn-sm btn-outline-secondary">
+        &larr; All accounts
+      </a>
+      {% if has_perm('bank.accounts.manage') %}
+        <a href="{{ url_for('bank.accounts_edit', account_id=account.id) }}"
+           class="btn btn-sm btn-outline-primary">Edit</a>
+        {% if account.active %}
+          <form method="post"
+                action="{{ url_for('bank.accounts_deactivate', account_id=account.id) }}"
+                class="d-inline"
+                onsubmit="return confirm('Deactivate this account?');">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-sm btn-outline-danger">Deactivate</button>
+          </form>
+        {% else %}
+          <form method="post"
+                action="{{ url_for('bank.accounts_reactivate', account_id=account.id) }}"
+                class="d-inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-sm btn-outline-success">Reactivate</button>
+          </form>
+        {% endif %}
+      {% endif %}
+    </div>
+  </div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}
+      <div class="alert alert-{{ cat }} alert-dismissible fade show" role="alert">
+        {{ msg }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    {% endfor %}
+  {% endwith %}
+
+  {% if account.bank_name == 'Bank - Main' and account.account_number == 'TBD' %}
+    <div class="alert alert-warning">
+      <strong>Placeholder.</strong> This account was created automatically
+      during the Phase 5 upgrade. Please
+      <a href="{{ url_for('bank.accounts_edit', account_id=account.id) }}">edit</a>
+      the bank name and account number to match your real bank.
+    </div>
+  {% endif %}
+
+  <div class="row g-3 mb-4">
+    <div class="col-md-6">
+      <div class="card">
+        <div class="card-body">
+          <h6 class="card-subtitle mb-2 text-muted">Current balance (cache)</h6>
+          <p class="h4 mb-0">{{ "{:,.2f}".format(account.current_balance) }} {{ account.currency }}</p>
+          {% if account.current_balance_date %}
+            <small class="text-muted">as of {{ account.current_balance_date }}</small>
+          {% endif %}
+          <div class="form-text mt-2">Denormalised from the last reconciliation. The GL is authoritative.</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="card">
+        <div class="card-body">
+          <h6 class="card-subtitle mb-2 text-muted">GL account</h6>
+          {% if gl %}
+            <p class="h5 mb-0"><code>{{ gl.code }}</code> {{ gl.name }}</p>
+            <small class="text-muted">{{ gl.type|capitalize }}</small>
+          {% else %}
+            <p class="text-muted mb-0">(GL account missing)</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h5 class="mb-2">Details</h5>
+  <table class="table table-sm">
+    <tbody>
+      <tr><th style="width: 220px;">Account name</th><td>{{ account.account_name }}</td></tr>
+      <tr><th>Account number</th><td>{{ account.account_number }}</td></tr>
+      <tr><th>Account type</th><td>{{ account.account_type|capitalize }}</td></tr>
+      <tr><th>Currency</th><td>{{ account.currency }}</td></tr>
+      <tr><th>Opening balance</th>
+          <td>{{ "{:,.2f}".format(account.opening_balance) }}
+              {% if account.opening_balance_date %}<small class="text-muted">as of {{ account.opening_balance_date }}</small>{% endif %}
+          </td></tr>
+      {% if account.notes %}
+        <tr><th>Notes</th><td>{{ account.notes }}</td></tr>
+      {% endif %}
+    </tbody>
+  </table>
+
+  <h5 class="mt-4 mb-2">Last reconciliation</h5>
+  {% if last_reconciliation %}
+    <p>
+      {{ last_reconciliation.statement_period_start }} &rarr;
+      {{ last_reconciliation.statement_period_end }}
+      &middot;
+      <span class="badge {{ 'bg-success' if last_reconciliation.status == 'completed' else 'bg-warning text-dark' }}">
+        {{ last_reconciliation.status }}
+      </span>
+      &middot;
+      GL closing {{ "{:,.2f}".format(last_reconciliation.gl_closing_balance) }}
+      {% if last_reconciliation.difference != 0 %}
+        &middot; difference {{ "{:,.2f}".format(last_reconciliation.difference) }}
+      {% endif %}
+    </p>
+  {% else %}
+    <p class="text-muted">No reconciliations yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

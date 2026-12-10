@@ -1,0 +1,1 @@
+{{ group_name }}: share-out computed. Your payout is UGX {{ payout }}. Distribution details at the next meeting.

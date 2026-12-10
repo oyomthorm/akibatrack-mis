@@ -1,0 +1,98 @@
+{% extends "layouts/base.html" %}
+{% block title %}{{ 'Edit' if is_edit else 'New' }} platform staff{% endblock %}
+
+{% block content %}
+<div class="container py-3" style="max-width: 640px;">
+  <h1 class="h3 mb-3">
+    {{ 'Edit' if is_edit else 'New' }} platform staff account
+  </h1>
+
+  <form method="post">
+    {{ form.hidden_tag() }}
+
+    <div class="mb-3">
+      {{ form.full_name.label(class="form-label") }}
+      {{ form.full_name(class="form-control") }}
+      {% for e in form.full_name.errors %}
+        <div class="text-danger small">{{ e }}</div>
+      {% endfor %}
+    </div>
+
+    <div class="mb-3">
+      {{ form.username.label(class="form-label") }}
+      {{ form.username(class="form-control",
+                       readonly=is_edit,
+                       disabled=is_edit) }}
+      {% if is_edit %}
+        {# Readonly + disabled means it doesn't submit; add a hidden mirror. #}
+        <input type="hidden" name="username" value="{{ form.username.data }}">
+        <div class="form-text">Username cannot be changed after creation.</div>
+      {% endif %}
+      {% for e in form.username.errors %}
+        <div class="text-danger small">{{ e }}</div>
+      {% endfor %}
+    </div>
+
+    <div class="mb-3">
+      {{ form.email.label(class="form-label") }}
+      {{ form.email(class="form-control") }}
+      {% for e in form.email.errors %}
+        <div class="text-danger small">{{ e }}</div>
+      {% endfor %}
+    </div>
+
+    <div class="mb-3">
+      {{ form.password.label(class="form-label") }}
+      {{ form.password(class="form-control") }}
+      <div class="form-text">{{ form.password.description }}</div>
+      {% for e in form.password.errors %}
+        <div class="text-danger small">{{ e }}</div>
+      {% endfor %}
+    </div>
+
+    <div class="mb-3">
+      {{ form.password_confirm.label(class="form-label") }}
+      {{ form.password_confirm(class="form-control") }}
+      {% for e in form.password_confirm.errors %}
+        <div class="text-danger small">{{ e }}</div>
+      {% endfor %}
+    </div>
+
+    <div class="form-check mb-3">
+      {{ form.active(class="form-check-input") }}
+      {{ form.active.label(class="form-check-label") }}
+      <div class="form-text">{{ form.active.description }}</div>
+    </div>
+
+    <div class="d-flex gap-2">
+      {{ form.submit(class="btn btn-primary") }}
+      <a href="{{ url_for('platform_admin.users_list') }}"
+         class="btn btn-outline-secondary">Cancel</a>
+    </div>
+  </form>
+
+  {% if is_edit and user %}
+    <hr class="my-4">
+    <h2 class="h5 mb-3">Danger zone</h2>
+    {% if user.active %}
+      <form method="post"
+            action="{{ url_for('platform_admin.user_deactivate', user_id=user.id) }}"
+            onsubmit="return confirm('Deactivate this account?');">
+        {# CSRF via a fresh form. Flask-WTF isn't used here; add token manually. #}
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-outline-danger">
+          Deactivate account
+        </button>
+      </form>
+    {% else %}
+      <form method="post"
+            action="{{ url_for('platform_admin.user_reactivate', user_id=user.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-outline-success">
+          Reactivate account
+        </button>
+      </form>
+    {% endif %}
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends "onboarding/base.html" %}
+{% block title %}Step 3 · Review{% endblock %}
+
+{% block content %}
+{% with step=step %}{% include "onboarding/partials/_steps.html" %}{% endwith %}
+
+<div class="card-wizard">
+  <div class="card-body">
+    <h2 class="wizard-title">Review and create</h2>
+    <p class="wizard-subtitle">
+      Check the details below. You can go back and edit any step.
+    </p>
+
+    <div class="mb-4">
+      <div class="d-flex justify-content-between align-items-start border-bottom py-2">
+        <div>
+          <div class="text-muted small">Organisation</div>
+          <div class="fw-semibold">{{ wizard.name }}</div>
+          <div class="text-muted small">{{ wizard.slug }}.sacco.ug</div>
+        </div>
+        <a class="small text-primary" href="{{ url_for('onboarding.step1') }}">Edit</a>
+      </div>
+
+      <div class="d-flex justify-content-between align-items-start border-bottom py-2">
+        <div>
+          <div class="text-muted small">Edition</div>
+          <div class="fw-semibold text-capitalize">{{ wizard.edition }}</div>
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-between align-items-start border-bottom py-2">
+        <div>
+          <div class="text-muted small">Admin</div>
+          <div class="fw-semibold">{{ wizard.admin_full_name or '—' }}</div>
+          <div class="text-muted small">{{ wizard.admin_email }}</div>
+        </div>
+        <a class="small text-primary" href="{{ url_for('onboarding.step2') }}">Edit</a>
+      </div>
+    </div>
+
+    <form method="post" novalidate id="confirm-form">
+      {{ form.hidden_tag() }}
+
+      {% with field=form.plan_code %}{% include "onboarding/partials/_field.html" %}{% endwith %}
+
+      <div class="field-group">
+        <label for="password" class="form-label">Confirm your password</label>
+        <input type="password" class="form-control" id="password" name="password"
+               autocomplete="new-password" required minlength="8">
+        <div class="form-text">Re-enter the password from step 2 to confirm.</div>
+      </div>
+
+      {% if config.TURNSTILE_SITE_KEY %}
+      <div class="cf-turnstile" data-sitekey="{{ config.TURNSTILE_SITE_KEY }}"></div>
+      {% endif %}
+
+      <div class="d-grid gap-2 mt-4">
+        {{ form.confirm(class="btn btn-primary btn-lg") }}
+        <a href="{{ url_for('onboarding.step2') }}" class="btn btn-link text-muted">
+          <i class="bi bi-arrow-left"></i> Back
+        </a>
+      </div>
+
+      <div class="form-text text-center mt-3">
+        Creating your account will not charge you. You are on the
+        <strong>{{ (plan_map[form.plan_code.data].name) if form.plan_code.data in plan_map else 'Free' }}</strong> plan.
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if config.TURNSTILE_SITE_KEY %}
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+{% endif %}
+{% endblock %}

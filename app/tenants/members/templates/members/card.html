@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Membership card — {{ member.member_no }}</title>
+  <style>
+    @page { size: 85mm 54mm; margin: 0; }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+      margin: 0;
+      padding: 8mm;
+      background: #f3f4f6;
+    }
+    @media print {
+      body { padding: 0; background: #ffffff; }
+      .screen-bar { display: none; }
+    }
+
+    .screen-bar {
+      text-align: center;
+      margin-bottom: 8mm;
+    }
+
+    .card {
+      width: 85mm;
+      height: 54mm;
+      border-radius: 3mm;
+      padding: 4mm;
+      background: linear-gradient(135deg, #1f2937, #374151);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      page-break-inside: avoid;
+    }
+
+    .card .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 2mm;
+    }
+    .card .top .who {
+      flex: 1;
+      min-width: 0;
+    }
+    .card .top .photo {
+      width: 16mm;
+      height: 20mm;
+      border-radius: 1mm;
+      background: rgba(255,255,255,0.15);
+      object-fit: cover;
+      flex: 0 0 auto;
+    }
+    .card .top .photo-placeholder {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 7pt;
+      color: rgba(255,255,255,0.6);
+      text-align: center;
+      line-height: 1.1;
+    }
+
+    .card .sacco {
+      font-size: 8pt;
+      text-transform: uppercase;
+      letter-spacing: 0.5pt;
+      opacity: 0.85;
+    }
+    .card .name {
+      font-size: 11pt;
+      font-weight: 600;
+      margin-top: 1mm;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .card .number {
+      font-family: "Consolas", monospace;
+      font-size: 9pt;
+      margin-top: 0.5mm;
+      letter-spacing: 0.5pt;
+    }
+
+    .card .bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+    .card .bottom .meta {
+      font-size: 6.5pt;
+      opacity: 0.75;
+      line-height: 1.3;
+    }
+    .card .qr {
+      width: 14mm;
+      height: 14mm;
+      background: #ffffff;
+      padding: 1mm;
+      border-radius: 1mm;
+    }
+    .card .qr svg { display: block; width: 100%; height: 100%; }
+  </style>
+</head>
+<body>
+
+<div class="screen-bar">
+  <a href="{{ url_for('members.detail_member',
+                      member_id=member.id) }}">
+    Back
+  </a>
+  &middot;
+  <button onclick="window.print()">Print</button>
+</div>
+
+<div class="card">
+  <div class="top">
+    <div class="who">
+      <div class="sacco">
+        {{ tenant.name if tenant else "SACCO MIS" }}
+      </div>
+      <div class="name">{{ member.full_name }}</div>
+      <div class="number">{{ member.member_no }}</div>
+    </div>
+
+    {% if photo %}
+      <img class="photo"
+           src="{{ url_for('members.document_content',
+                            member_id=member.id,
+                            doc_id=photo.id) }}"
+           alt="">
+    {% else %}
+      <div class="photo photo-placeholder">
+        photo<br>not on file
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="bottom">
+    <div class="meta">
+      Issued {{ generated_at.strftime("%d %b %Y") }}<br>
+      {% if tenant and tenant.umra_license_no %}
+        UMRA {{ tenant.umra_license_no }}
+      {% endif %}
+    </div>
+
+    {% if qr_svg %}
+      <div class="qr">{{ qr_svg|safe }}</div>
+    {% endif %}
+  </div>
+</div>
+
+</body>
+</html>

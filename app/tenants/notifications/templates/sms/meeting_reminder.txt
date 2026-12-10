@@ -1,0 +1,1 @@
+{{ group_name }}: meeting {{ meeting_date }} at {{ meeting_time }}. Bring your savings. Reply STOP to opt out.

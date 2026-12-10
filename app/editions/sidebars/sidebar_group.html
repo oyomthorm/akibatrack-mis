@@ -1,0 +1,86 @@
+{# Sidebar content for group (VSLA) edition. Extracted from layouts/base.html ({96}, 2026-11-11). Content is verbatim -- do not edit without re-verifying byte-identical output per edition. #}
+
+      {# Group edition selected by tenant.edition, not by a
+         permission proxy. A group-edition user without group.read
+         still sees the VSLA branch; a sacco user with stray
+         group.read still sees the SACCO branch. #}
+      {# ---- GROUP EDITION (VSLA) ---- #}
+
+        <div class="nav-section"><i class="bi bi-speedometer2 me-1"></i>Overview</div>
+        <ul class="nav flex-column">
+          <li class="nav-item">
+            <a class="nav-link {% if request.endpoint == 'group.dashboard' %}active{% endif %}"
+               href="{{ url_for('group.dashboard') }}">
+              <i class="bi bi-speedometer2"></i>
+              <span>VSLA Dashboard</span>
+            </a>
+          </li>
+        </ul>
+
+        <div class="nav-section"><i class="bi bi-diagram-3 me-1"></i>Operations</div>
+        <ul class="nav flex-column">
+          <li class="nav-item">
+            <a class="nav-link {% if request.endpoint == 'group.cycles_list' %}active{% endif %}"
+               href="{{ url_for('group.cycles_list') }}">
+              <i class="bi bi-calendar3"></i>
+              <span>Cycles</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if request.endpoint == 'group.loans_list' %}active{% endif %}"
+               href="{{ url_for('group.loans_list') }}">
+              <i class="bi bi-cash-coin"></i>
+              <span>Loans</span>
+            </a>
+          </li>
+          {% if has_perm('group.fine.waive') %}
+          <li class="nav-item">
+            <a class="nav-link {% if request.endpoint == 'group.fines_applied_list' %}active{% endif %}"
+               href="{{ url_for('group.fines_applied_list') }}">
+              <i class="bi bi-exclamation-triangle"></i>
+              <span>Fines</span>
+            </a>
+          </li>
+          {% endif %}
+          {% if has_perm('group.fine.manage') %}
+          <li class="nav-item">
+            <a class="nav-link {% if request.endpoint == 'group.fines_catalog' %}active{% endif %}"
+               href="{{ url_for('group.fines_catalog') }}">
+              <i class="bi bi-list-check"></i>
+              <span>Fine catalog</span>
+            </a>
+          </li>
+          {% endif %}
+          {% if has_perm('group.fund.manage') %}
+          <li class="nav-item">
+            <a class="nav-link {% if request.endpoint == 'group.funds_overview' %}active{% endif %}"
+               href="{{ url_for('group.funds_overview') }}">
+              <i class="bi bi-piggy-bank"></i>
+              <span>Funds</span>
+            </a>
+          </li>
+          {% endif %}
+          {% if has_perm('group.shareout.execute') %}
+          <li class="nav-item">
+            <a class="nav-link {% if request.endpoint == 'group.shareout_overview' %}active{% endif %}"
+               href="{{ url_for('group.shareout_overview') }}">
+              <i class="bi bi-cash-stack"></i>
+              <span>Share-out</span>
+            </a>
+          </li>
+          {% endif %}
+        </ul>
+
+        {% if has_perm('member.read') %}
+        <div class="nav-section"><i class="bi bi-people me-1"></i>{{ member_label_plural() }}</div>
+        <ul class="nav flex-column">
+          <li class="nav-item">
+            <a class="nav-link {% if request.endpoint == 'members.list_members' %}active{% endif %}"
+               href="{{ url_for('members.list_members') }}">
+              <i class="bi bi-people"></i>
+              <span>{{ member_label_plural() }}</span>
+            </a>
+          </li>
+        </ul>
+        {% endif %}
+

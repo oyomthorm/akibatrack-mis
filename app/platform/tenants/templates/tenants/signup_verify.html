@@ -1,0 +1,56 @@
+{% extends "layouts/auth_layout.html" %}
+{% block title %}Verify your account{% endblock %}
+{% block content %}
+<div class="container py-5" style="max-width: 560px;">
+  {% if success is sameas true %}
+    <div class="card">
+      <div class="card-body text-center">
+        <h3 class="mb-3">✅ You're in!</h3>
+        <p class="mb-3">
+          <strong>{{ tenant.name }}</strong> is ready.
+        </p>
+        <p class="text-muted small mb-4">
+          Sign in at your subdomain:
+        </p>
+        <a href="{{ login_url }}" class="btn btn-primary w-100 mb-3">
+          Go to {{ tenant.slug }}.sacco.ug
+        </a>
+        <p class="small text-muted mb-0">
+          Bookmark this URL. Your admin account uses the email and
+          password you chose during signup.
+        </p>
+      </div>
+    </div>
+  {% elif success is sameas false %}
+    <div class="card">
+      <div class="card-body text-center">
+        <h3 class="mb-3">Verification failed</h3>
+        <p class="text-danger mb-4">{{ error }}</p>
+        {% if error_code in ('expired', 'invalid_token', 'cancelled') %}
+          <p>Please sign up again.</p>
+          <a href="{{ url_for('platform_tenants.signup') }}"
+             class="btn btn-primary w-100">Start over</a>
+        {% endif %}
+      </div>
+    </div>
+  {% else %}
+    <div class="card">
+      <div class="card-body text-center">
+        <h3 class="mb-3">Check your email</h3>
+        <p class="mb-3">
+          We've sent a verification link to
+          <strong>{{ email }}</strong>.
+        </p>
+        <p class="text-muted small mb-4">
+          The link expires in 24 hours. Check your spam folder if it
+          doesn't arrive within a few minutes.
+        </p>
+        <a href="{{ url_for('platform_tenants.signup_resend') }}"
+           class="btn btn-outline-secondary w-100">
+          Didn't receive it? Resend.
+        </a>
+      </div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

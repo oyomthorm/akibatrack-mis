@@ -1,0 +1,71 @@
+{% extends "layouts/base.html" %}
+{% block title %}Erase {{ member_label() }} PII - {{ member.member_no }}{% endblock %}
+{% block content %}
+<h1>Erase {{ member_label() }} PII</h1>
+
+<div class="alert alert-warning">
+  <strong>This action is irreversible.</strong>
+  The {{ member_label() | lower }}'s PII will be pseudonymized and sealed in escrow for the
+  statutory retention period (S.I. 51/2020 Reg 33(1), 10 years).
+</div>
+
+{% if approval_required %}
+<div class="alert alert-info">
+  <strong>A second approver is required.</strong>
+  DSR erasure is a critical-path operation requiring two distinct users
+  (ADR-0058 D4). The approver must be a different person from the
+  erasure initiator and must hold <code>members.pii.erase</code>.
+</div>
+{% endif %}
+
+<p>
+  {{ member_label() }}:
+  <strong>{{ member.member_no }} - {{ member.first_name }} {{ member.last_name }}</strong>
+</p>
+
+<form method="post" action="{{ url_for('members.dsr_erase_execute', member_id=member.id) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  {% if approval_required %}
+    {# Step 2: reason + confirm are fixed from step 1; only approver submits. #}
+    <div class="form-group">
+      <label>Business reason:</label>
+      <p class="form-control-plaintext">{{ reason }}</p>
+      <input type="hidden" name="reason" value="{{ reason }}">
+    </div>
+    <input type="hidden" name="confirm" value="ERASE">
+
+    <fieldset class="border rounded p-3 mb-3">
+      <legend class="fs-6">Approver credentials</legend>
+      <div class="form-group mb-2">
+        <label for="approver_username">Approver username:</label>
+        <input type="text" id="approver_username" name="approver_username"
+               class="form-control" required autocomplete="off">
+      </div>
+      <div class="form-group mb-2">
+        <label for="approver_password">Approver password:</label>
+        <input type="password" id="approver_password" name="approver_password"
+               class="form-control" required autocomplete="off">
+      </div>
+    </fieldset>
+
+    <button type="submit" class="btn btn-danger">Approve &amp; erase PII</button>
+  {% else %}
+    <div class="form-group">
+      <label for="reason">Business reason (required):</label>
+      <textarea id="reason" name="reason" rows="3" class="form-control"
+                required>{{ reason|default('') }}</textarea>
+    </div>
+
+    <div class="form-group">
+      <label for="confirm">Type <code>ERASE</code> to confirm:</label>
+      <input type="text" id="confirm" name="confirm" class="form-control"
+             required pattern="ERASE">
+    </div>
+
+    <button type="submit" class="btn btn-danger">Continue to approver</button>
+  {% endif %}
+
+  <a href="{{ url_for('members.detail_member', member_id=member.id) }}" class="btn">Cancel</a>
+</form>
+{% endblock %}

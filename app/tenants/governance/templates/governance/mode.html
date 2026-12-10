@@ -1,0 +1,64 @@
+{% extends "layouts/base.html" %}
+{% block title %}SOD Operating Mode{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>SOD Operating Mode</h2>
+    <a href="{{ url_for('governance.governance_list') }}"
+       class="btn btn-sm btn-outline-secondary">Back to Governance</a>
+  </div>
+
+  <div class="card mb-3">
+    <div class="card-body">
+      <h5 class="card-title">Current mode</h5>
+      <p class="mb-2">
+        <span class="badge {% if is_full %}bg-primary{% else %}bg-secondary{% endif %}">
+          {{ current_mode }}
+        </span>
+      </p>
+      <p class="mb-1">
+        Privileged users: <strong>{{ privileged_count }}</strong>
+        &middot; graduation threshold: <strong>{{ trigger }}</strong>
+      </p>
+      {% if is_eligible %}
+        <p class="text-success mb-0">
+          This tenant meets the graduation threshold.
+        </p>
+      {% else %}
+        <p class="text-muted mb-0">
+          Below graduation threshold &mdash; remains LIMITED until eligible.
+        </p>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if has_perm('governance.manage') %}
+  <div class="card">
+    <div class="card-body">
+      <h5 class="card-title">Change mode</h5>
+      <form method="post" action="{{ url_for('governance.mode_change') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-check">
+          <input class="form-check-input" type="radio"
+                 name="mode" value="LIMITED" id="mode-limited"
+                 {% if current_mode == 'LIMITED' %}checked{% endif %}>
+          <label class="form-check-label" for="mode-limited">
+            <strong>LIMITED</strong> &mdash; critical-path operations
+            require two distinct users.
+          </label>
+        </div>
+        <div class="form-check mb-3">
+          <input class="form-check-input" type="radio"
+                 name="mode" value="FULL" id="mode-full"
+                 {% if current_mode == 'FULL' %}checked{% endif %}>
+          <label class="form-check-label" for="mode-full">
+            <strong>FULL</strong> &mdash; normal operations.
+          </label>
+        </div>
+        <button type="submit" class="btn btn-primary">Apply</button>
+      </form>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

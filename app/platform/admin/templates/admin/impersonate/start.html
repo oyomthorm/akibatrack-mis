@@ -1,0 +1,41 @@
+{% extends "layouts/base.html" %}
+{% block title %}Impersonate {{ tenant.name }}{% endblock %}
+
+{% block content %}
+<div class="container py-3" style="max-width: 640px;">
+  <h1 class="h3 mb-3">Impersonate {{ tenant.name }}</h1>
+
+  <div class="alert alert-warning">
+    <strong>You are about to act as a user of this tenant.</strong>
+    <ul class="mb-0 mt-2">
+      <li>Every action will be logged with your name as the actor.</li>
+      <li>The tenant will see the reason below on request.</li>
+      <li>The session ends after 30 minutes of inactivity.</li>
+      <li>You cannot change platform-wide settings while impersonating.</li>
+    </ul>
+  </div>
+
+  <form method="post">
+    {{ form.hidden_tag() }}
+    <div class="mb-3">
+      {{ form.reason.label(class="form-label") }}
+      {{ form.reason(class="form-control", rows=4) }}
+      {% for e in form.reason.errors %}
+        <div class="text-danger small">{{ e }}</div>
+      {% endfor %}
+    </div>
+    <div class="form-check mb-3">
+      {{ form.confirm_consent(class="form-check-input") }}
+      {{ form.confirm_consent.label(class="form-check-label") }}
+      {% for e in form.confirm_consent.errors %}
+        <div class="text-danger small">{{ e }}</div>
+      {% endfor %}
+    </div>
+    <div class="d-flex gap-2">
+      {{ form.submit(class="btn btn-warning") }}
+      <a href="{{ url_for('platform_admin.tenant_detail', tenant_id=tenant.id) }}"
+         class="btn btn-outline-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "layouts/base.html" %}
+{% block title %}Invoices{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+  <h3>Invoices</h3>
+  <form class="d-flex" method="get">
+    <select name="status" class="form-select form-select-sm me-2">
+      <option value="">All</option>
+      {% for s in ["draft","issued","paid","overdue","void"] %}
+        <option value="{{ s }}" {% if status==s %}selected{% endif %}>{{ s }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn btn-sm btn-outline-secondary">Filter</button>
+  </form>
+</div>
+<table class="table table-hover align-middle">
+  <thead>
+    <tr>
+      <th>Number</th><th>Period</th><th>Total</th><th>Paid</th>
+      <th>Status</th><th></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for inv in invoices %}
+    <tr>
+      <td><code>{{ inv.invoice_number }}</code></td>
+      <td>{{ inv.period_start.date() }} &rarr; {{ inv.period_end.date() }}</td>
+      <td>{{ inv.total|ugx }}</td>
+      <td>{{ inv.amount_paid|ugx }}</td>
+      <td>
+        {% set cls = {"draft":"secondary","issued":"info","paid":"success",
+                      "overdue":"danger","void":"dark"}[inv.status] %}
+        <span class="badge bg-{{ cls }}">{{ inv.status }}</span>
+      </td>
+      <td><a class="btn btn-sm btn-outline-primary"
+             href="{{ url_for('billing.view_invoice', invoice_id=inv.id) }}">View</a></td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6" class="text-muted">No invoices.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

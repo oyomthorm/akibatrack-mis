@@ -1,0 +1,85 @@
+{% extends "portal/base.html" %}
+{% block title %}Apply for loan — {{ member_label() }} Portal{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0"><i class="bi bi-file-earmark-plus"></i> Apply for a loan</h1>
+  <a href="{{ url_for('portal.loans') }}" class="small">
+    <i class="bi bi-arrow-left"></i> Back to loans
+  </a>
+</div>
+
+<div class="row g-3">
+  <div class="col-md-7">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <form method="post" novalidate data-pwa-form="loan">
+          {{ form.hidden_tag() }}
+
+          <div class="mb-3">
+            {{ form.product_id.label(class="form-label") }}
+            {{ form.product_id(class="form-select") }}
+            {% for e in form.product_id.errors %}
+              <div class="text-danger small mt-1">{{ e }}</div>
+            {% endfor %}
+          </div>
+
+          <div class="mb-3">
+            {{ form.requested_amount.label(class="form-label") }}
+            {{ form.requested_amount(class="form-control", placeholder="e.g. 50000") }}
+            {% for e in form.requested_amount.errors %}
+              <div class="text-danger small mt-1">{{ e }}</div>
+            {% endfor %}
+          </div>
+
+          <div class="mb-3">
+            {{ form.requested_term_months.label(class="form-label") }}
+            {{ form.requested_term_months(class="form-control", placeholder="e.g. 6") }}
+            {% for e in form.requested_term_months.errors %}
+              <div class="text-danger small mt-1">{{ e }}</div>
+            {% endfor %}
+          </div>
+
+          <div class="mb-3">
+            {{ form.purpose.label(class="form-label") }}
+            {{ form.purpose(class="form-control", rows=3, placeholder="What will the loan be used for?") }}
+            {% for e in form.purpose.errors %}
+              <div class="text-danger small mt-1">{{ e }}</div>
+            {% endfor %}
+          </div>
+
+          <button type="submit" class="btn btn-primary">
+            <i class="bi bi-check2"></i> Submit application
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-5">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h6 class="text-uppercase text-muted small mb-3">
+          <i class="bi bi-info-circle"></i> Product limits
+        </h6>
+        <p class="small text-muted mb-2">
+          Request amounts and terms must fit the product you choose:
+        </p>
+        {% for p in products %}
+        <div class="mb-2 small">
+          <strong>{{ p.name }}</strong> (<code>{{ p.code }}</code>)<br>
+          Amount: {{ "%.0f"|format(p.min_amount) }} &mdash; {{ "%.0f"|format(p.max_amount) }} UGX<br>
+          Term: {{ p.min_term_months }} &mdash; {{ p.max_term_months }} months
+        </div>
+        {% endfor %}
+        <hr class="my-2">
+        <p class="small text-muted mb-0">
+          <i class="bi bi-info-circle"></i>
+          Your application will be saved as a <strong>draft</strong>. The
+          branch will contact you to complete the guarantor step before
+          reviewing your request.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "layouts/base.html" %}
+{% block title %}Write off loan #{{ loan.id }}{% endblock %}
+{% block content %}
+<div class="container mt-4" style="max-width: 700px">
+  <h2>Write off loan #{{ loan.id }}</h2>
+
+  <div class="alert alert-warning mt-3">
+    <strong>Write-off is irreversible.</strong> The outstanding balance will
+    be cleared and the loan status will be set to closed.
+  </div>
+
+  <div class="card mt-3">
+    <div class="card-body">
+      <dl class="row mb-0">
+        <dt class="col-sm-4">Current status</dt>
+        <dd class="col-sm-8"><span class="badge bg-secondary">{{ loan.status|title }}</span></dd>
+        <dt class="col-sm-4">Outstanding principal</dt>
+        <dd class="col-sm-8">{{ '{:,.2f}'.format(loan.balance_principal) }} UGX</dd>
+        <dt class="col-sm-4">Outstanding interest</dt>
+        <dd class="col-sm-8">{{ '{:,.2f}'.format(loan.balance_interest) }} UGX</dd>
+        <dt class="col-sm-4">Outstanding penalty</dt>
+        <dd class="col-sm-8">{{ '{:,.2f}'.format(loan.balance_penalty) }} UGX</dd>
+        <dt class="col-sm-4">Total outstanding</dt>
+        <dd class="col-sm-8">
+          <strong>{{ '{:,.2f}'.format(loan.balance_principal + loan.balance_interest + loan.balance_penalty) }} UGX</strong>
+        </dd>
+      </dl>
+    </div>
+  </div>
+
+  <form method="post" novalidate class="mt-3">
+    {{ form.hidden_tag() }}
+    <div class="mb-3">
+      <label class="form-label">{{ form.reason.label.text }}</label>
+      {{ form.reason(class="form-control" + (" is-invalid" if form.reason.errors else ""), rows="4") }}
+      {% for e in form.reason.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+    </div>
+    <div class="mt-4">
+      {{ form.submit(class="btn btn-danger") }}
+      <a href="{{ url_for('loans.loan_detail', loan_id=loan.id) }}"
+         class="btn btn-outline-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

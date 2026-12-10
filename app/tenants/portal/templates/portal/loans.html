@@ -1,0 +1,186 @@
+{% extends "portal/base.html" %}
+{% block title %}Loans — {{ member_label() }} Portal{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div class="d-flex align-items-center gap-2">
+    <h1 class="h4 mb-0"><i class="bi bi-cash-coin"></i> Loans</h1>
+    <span id="pwa-queue-badge" class="badge bg-warning text-dark" hidden>0 queued</span>
+  </div>
+  <div class="d-flex align-items-center gap-2">
+    <button id="pwa-retry-btn" type="button" class="btn btn-outline-secondary btn-sm" hidden disabled>
+      <i class="bi bi-arrow-clockwise"></i> Retry queued
+    </button>
+    <a href="{{ url_for('portal.loan_apply') }}" class="btn btn-primary btn-sm">
+      <i class="bi bi-plus-lg"></i> Apply for a loan
+    </a>
+  </div>
+</div>
+<div id="pwa-offline-banner" class="alert alert-warning small py-2 mb-3" hidden>
+  <i class="bi bi-wifi-off"></i>
+  You are offline. Applications you submit will be saved and sent when you reconnect.
+</div>
+
+{# Applications section #}
+<h2 class="h6 text-uppercase text-muted mt-4 mb-2">Applications</h2>
+{% if not applications %}
+  <p class="text-muted small">No applications yet.</p>
+{% else %}
+<div class="card shadow-sm mb-2">
+  <table class="table table-sm mb-0">
+    <thead class="table-light">
+      <tr>
+        <th>#</th>
+        <th class="text-end">Amount</th>
+        <th>Term</th>
+        <th>Status</th>
+        <th>Created</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for app in applications %}
+      <tr>
+        <td>
+          <a href="{{ url_for('portal.loan_application_detail', app_id=app.id) }}">#{{ app.id }}</a>
+        </td>
+        <td class="text-end">{{ app.requested_amount }}</td>
+        <td>{{ app.requested_term_months }} mo</td>
+        <td>
+          <span class="badge bg-{{
+            'secondary' if app.status == 'draft'
+            else 'info' if app.status == 'submitted'
+            else 'warning' if app.status == 'under_review'
+            else 'success' if app.status == 'approved'
+            else 'danger' if app.status == 'rejected'
+            else 'dark'
+          }}">{{ app.status }}</span>
+        </td>
+        <td>{{ app.created_at.strftime("%Y-%m-%d") if app.created_at else "—" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% set has_draft = (applications | selectattr("status", "equalto", "draft") | list | length) > 0 %}
+{% if has_draft %}
+<div class="alert alert-info small py-2">
+  <i class="bi bi-info-circle"></i>
+  Your draft application is not yet visible to staff. The branch will
+  contact you to complete the guarantor step and submit on your behalf.
+</div>
+{% endif %}
+{% endif %}
+
+{# Loans section #}
+<h2 class="h6 text-uppercase text-muted mt-4 mb-2">Loans</h2>
+{% if not loans %}
+  <p class="text-muted small">No disbursed loans yet.</p>
+{% else %}
+<div class="card shadow-sm">
+  <table class="table table-sm table-hover mb-0">
+    <thead class="table-light">
+      <tr>
+        <th>#</th>
+        <th class="text-end">Principal</th>
+        <th class="text-end">Outstanding</th>
+        <th>Status</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for l in loans %}
+      <tr>
+        <td>{{ l.id }}</td>
+        <td class="text-end">{{ l.principal }}</td>
+        <td class="text-end">
+          {{ (l.balance_principal or 0) + (l.balance_interest or 0) + (l.balance_penalty or 0) }}
+        </td>
+        <td>
+          <span class="badge bg-{{
+            'success' if l.status == 'active'
+            else 'warning' if l.status == 'in_arrears'
+            else 'secondary' if l.status == 'pending_disbursement'
+            else 'dark'
+          }}">{{ l.status }}</span>
+        </td>
+        <td><a href="{{ url_for('portal.loan_detail', loan_id=l.id) }}" class="small">Details</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+<script>
+// Phase 8.5d: offline banner + queue badge + manual retry.
+// Reads window.SaccoPWA (loaded via deferred script in base.html).
+// Runs init() on DOMContentLoaded because block-scripts is placed
+// BEFORE the deferred portal-pwa.js load in base.html; deferred
+// scripts run before DOMContentLoaded, so window.SaccoPWA is
+// guaranteed present by the time init() fires.
+(function () {
+  'use strict';
+
+  function refresh() {
+    if (!window.SaccoPWA) return;
+    var badge = document.getElementById('pwa-queue-badge');
+    var retryBtn = document.getElementById('pwa-retry-btn');
+    if (!badge || !retryBtn) return;
+    window.SaccoPWA.listQueue().then(function (all) {
+      var pending = (all || []).filter(function (it) {
+        return it && it.status === 'pending';
+      }).length;
+      if (pending > 0) {
+        badge.textContent = pending + ' queued';
+        badge.hidden = false;
+        retryBtn.hidden = false;
+        retryBtn.disabled = !navigator.onLine;
+      } else {
+        badge.hidden = true;
+        retryBtn.hidden = true;
+      }
+    }).catch(function () {
+      // Badge is decorative -- IndexedDB open failure should not
+      // break the loans page. swallow.
+    });
+  }
+
+  function updateOnlineState() {
+    var banner = document.getElementById('pwa-offline-banner');
+    var retryBtn = document.getElementById('pwa-retry-btn');
+    if (banner) banner.hidden = navigator.onLine;
+    if (retryBtn) retryBtn.disabled = !navigator.onLine;
+  }
+
+  function init() {
+    if (!window.SaccoPWA) return;
+    var retryBtn = document.getElementById('pwa-retry-btn');
+    if (retryBtn) {
+      retryBtn.addEventListener('click', function () {
+        retryBtn.disabled = true;
+        window.SaccoPWA.drain().then(function () {
+          refresh();
+          updateOnlineState();
+        }, function () {
+          refresh();
+          updateOnlineState();
+        });
+      });
+    }
+    window.addEventListener('online', function () {
+      updateOnlineState();
+      refresh();
+    });
+    window.addEventListener('offline', updateOnlineState);
+    updateOnlineState();
+    refresh();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+{% endblock %}

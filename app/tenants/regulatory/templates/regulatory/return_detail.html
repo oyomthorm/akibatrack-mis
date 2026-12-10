@@ -1,0 +1,110 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Return {{ return_.id }} - {{ return_.definition.code if return_.definition else 'unknown' }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-start mb-3">
+    <div>
+      <h1 class="mb-1">
+        {% if return_.definition %}
+          <code>{{ return_.definition.code }}</code> &mdash; {{ return_.definition.name }}
+        {% else %}
+          Return #{{ return_.id }}
+        {% endif %}
+      </h1>
+      <p class="text-muted mb-0">
+        Period {{ return_.period_start.strftime('%d %b %Y') }}
+        &ndash;
+        {{ return_.period_end.strftime('%d %b %Y') }}
+        &middot; revision {{ return_.revision }}
+      </p>
+    </div>
+    <a href="{{ url_for('regulatory.index') }}" class="btn btn-outline-secondary">Back</a>
+  </div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+      <div class="alert alert-{{ category if category in ('success','danger','warning','info') else 'info' }}">{{ message }}</div>
+    {% endfor %}
+  {% endwith %}
+
+  <div class="mb-4">
+    <strong>Status:</strong> {{ return_.status }}
+    {% if return_.is_stale %}<span class="badge bg-warning text-dark ms-2">stale</span>{% endif %}
+    {% if return_.superseded_by_return_id %}<span class="badge bg-secondary ms-2">superseded</span>{% endif %}
+    {% if return_.approved_at %}<span class="text-muted ms-2">approved {{ return_.approved_at.strftime('%Y-%m-%d') }}</span>{% endif %}
+  </div>
+
+  <div class="mb-4">
+    {% if return_.status == 'draft' %}
+      <form method="post" action="{{ url_for('regulatory.ready_for_review_return', return_id=return_.id) }}" class="d-inline">
+        <button type="submit" class="btn btn-primary">Mark ready for review</button>
+      </form>
+    {% elif return_.status == 'ready_for_review' and can_approve %}
+      <form method="post" action="{{ url_for('regulatory.approve_return', return_id=return_.id) }}" class="d-inline">
+        <button type="submit" class="btn btn-success">Approve</button>
+      </form>
+    {% elif return_.status == 'approved' and can_approve %}
+      <form method="post" action="{{ url_for('regulatory.submit_return', return_id=return_.id) }}" class="d-inline">
+        <button type="submit" class="btn btn-primary">Submit to UMRA</button>
+      </form>
+    {% elif return_.status == 'submitted' and can_approve %}
+      <form method="post" action="{{ url_for('regulatory.acknowledge_return', return_id=return_.id) }}" class="d-inline d-flex gap-2 align-items-center">
+        <input type="text" name="ack_ref" placeholder="UMRA reference (optional)" class="form-control form-control-sm" style="width: 260px;">
+        <button type="submit" class="btn btn-success">Acknowledge</button>
+      </form>
+    {% else %}
+      <span class="text-muted">No actions available at this status.</span>
+    {% endif %}
+  </div>
+
+  <h4 class="mb-3">Body</h4>
+  {% if return_.body %}
+    <div class="table-responsive mb-4">
+      <table class="table table-sm">
+        <thead><tr><th>Field</th><th>Value</th></tr></thead>
+        <tbody>
+          {% for k, v in return_.body.items()|sort %}
+            <tr><td><code>{{ k }}</code></td><td>{{ v }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="alert alert-secondary mb-4">No body generated yet.</div>
+  {% endif %}
+
+  <h4 class="mb-3">Submission history</h4>
+  {% if submissions %}
+    <div class="table-responsive">
+      <table class="table table-sm">
+        <thead>
+          <tr>
+            <th>Submitted</th>
+            <th>By</th>
+            <th>Approved by</th>
+            <th>Ack ref</th>
+            <th>Rejected</th>
+            <th>Revision</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in submissions %}
+            <tr>
+              <td>{{ s.submitted_at.strftime('%Y-%m-%d %H:%M') }}</td>
+              <td>{{ s.submitted_by }}</td>
+              <td>{{ s.approved_by }}</td>
+              <td>{% if s.acknowledgement_ref %}<code>{{ s.acknowledgement_ref }}</code>{% else %}<span class="text-muted">&mdash;</span>{% endif %}</td>
+              <td>{% if s.rejection_reason %}<span class="text-danger">{{ s.rejection_reason }}</span>{% else %}<span class="text-muted">&mdash;</span>{% endif %}</td>
+              <td>{{ s.revision_at_submission }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="alert alert-info">No submissions yet.</div>
+  {% endif %}
+</div>
+{% endblock %}

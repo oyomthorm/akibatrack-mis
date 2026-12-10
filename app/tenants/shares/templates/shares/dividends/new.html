@@ -1,0 +1,39 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+<h1>Declare dividend</h1>
+
+<form method="post" class="form">
+  {{ form.hidden_tag() }}
+
+  <div class="form-row">
+    {{ form.declared_on.label }}
+    {{ form.declared_on() }}
+    {% for e in form.declared_on.errors %}<span class="err">{{ e }}</span>{% endfor %}
+  </div>
+
+  <div class="form-row">
+    {{ form.ex_date.label }}
+    {{ form.ex_date() }}
+    <small class="muted">
+      Holdings are measured at the end of this date. Must not be in
+      the future; must be on or after the declared-on date.
+    </small>
+    {% for e in form.ex_date.errors %}<span class="err">{{ e }}</span>{% endfor %}
+  </div>
+
+  <div class="form-row">
+    {{ form.total_amount.label }}
+    {{ form.total_amount() }}
+    {% for e in form.total_amount.errors %}<span class="err">{{ e }}</span>{% endfor %}
+  </div>
+
+  <div class="form-row">
+    {{ form.notes.label }}
+    {{ form.notes(rows=3) }}
+  </div>
+
+  <button type="submit" class="btn btn-primary">
+    {{ form.submit.label.text }}
+  </button>
+</form>
+{% endblock %}

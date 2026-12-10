@@ -1,0 +1,39 @@
+{% extends "layouts/base.html" %}
+{% block title %}Recovery codes{% endblock %}
+{% block content %}
+
+<div class="alert alert-warning">
+  <strong>Save these codes now.</strong>
+  They will not be shown again. If you lose access to your
+  authenticator, you will need one of these codes to sign in.
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <h5 class="card-title">Your recovery codes</h5>
+
+    <div class="row g-2 mt-2">
+      {% for code in codes %}
+        <div class="col-6">
+          <code class="d-block p-2 bg-light border rounded text-center">
+            {{ code }}
+          </code>
+        </div>
+      {% endfor %}
+    </div>
+
+    <hr class="my-4">
+
+    <p class="small text-muted">
+      Store these in a password manager, print them, or write them
+      down. Do not keep them in the same place as your password.
+    </p>
+
+    <a class="btn btn-primary"
+       href="{{ url_for('dashboard.index') }}">
+      I have saved my codes
+    </a>
+  </div>
+</div>
+
+{% endblock %}

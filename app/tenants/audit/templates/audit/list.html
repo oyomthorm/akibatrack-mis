@@ -1,0 +1,139 @@
+{% extends "layouts/base.html" %}
+{% block title %}Audit log{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4 class="mb-0">Audit log</h4>
+  <a class="btn btn-sm btn-outline-secondary"
+     href="{{ url_for('audit.verify') }}">
+    Verify hash chain
+  </a>
+</div>
+
+{# ------------------------------------------------------------------ #}
+{# Filters #}
+{# ------------------------------------------------------------------ #}
+<form method="get" class="row g-2 align-items-end mb-3">
+  <div class="col-sm-3 col-md-2">
+    <label class="form-label small mb-1">From</label>
+    <input type="date" name="date_from" class="form-control form-control-sm"
+           value="{{ date_from.strftime('%Y-%m-%d') }}">
+  </div>
+  <div class="col-sm-3 col-md-2">
+    <label class="form-label small mb-1">To</label>
+    <input type="date" name="date_to" class="form-control form-control-sm"
+           value="{{ date_to.strftime('%Y-%m-%d') }}">
+  </div>
+  <div class="col-sm-3 col-md-2">
+    <label class="form-label small mb-1">Entity</label>
+    <select name="entity" class="form-select form-select-sm">
+      {% for code, label in form.entity.choices %}
+        <option value="{{ code }}" {% if entity == code %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-sm-3 col-md-2">
+    <label class="form-label small mb-1">Action</label>
+    <select name="action" class="form-select form-select-sm">
+      {% for code, label in form.action.choices %}
+        <option value="{{ code }}" {% if action == code %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-sm-6 col-md-2">
+    <label class="form-label small mb-1">User ID</label>
+    <input type="text" name="user_id" class="form-control form-control-sm"
+           value="{{ user_id if user_id else '' }}">
+  </div>
+  <div class="col-sm-6 col-md-2">
+    <button class="btn btn-primary btn-sm w-100">Filter</button>
+  </div>
+</form>
+
+{# ------------------------------------------------------------------ #}
+{# Result count #}
+{# ------------------------------------------------------------------ #}
+<p class="text-muted small mb-2">
+  {{ result.total }} entr{{ 'y' if result.total == 1 else 'ies' }} matched
+  {%- if result.pages > 1 %}, page {{ result.page }} of {{ result.pages }}{% endif %}.
+</p>
+
+{# ------------------------------------------------------------------ #}
+{# Table #}
+{# ------------------------------------------------------------------ #}
+<div class="table-responsive">
+  <table class="table table-sm table-hover align-middle">
+    <thead class="table-light">
+      <tr>
+        <th>When</th>
+        <th>User</th>
+        <th>Action</th>
+        <th>Entity</th>
+        <th>Entity ID</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for r in result.entries %}
+        <tr>
+          <td class="text-nowrap">
+            <small>{{ r.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</small>
+          </td>
+          <td>
+            <small>
+              {% if r.user_id %}#{{ r.user_id }}{% else %}&mdash;{% endif %}
+            </small>
+          </td>
+          <td><span class="badge bg-secondary">{{ r.action }}</span></td>
+          <td><code>{{ r.entity }}</code></td>
+          <td>{{ r.entity_id if r.entity_id is not none else '' }}</td>
+          <td class="text-end">
+            <a class="btn btn-sm btn-outline-secondary"
+               href="{{ url_for('audit.detail', entry_id=r.id) }}">View</a>
+          </td>
+        </tr>
+      {% else %}
+        <tr>
+          <td colspan="6" class="text-center text-muted py-4">
+            No audit rows in this range.
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{# ------------------------------------------------------------------ #}
+{# Pagination #}
+{# ------------------------------------------------------------------ #}
+{% if result.pages > 1 %}
+<nav>
+  <ul class="pagination pagination-sm">
+    <li class="page-item {% if not result.has_prev %}disabled{% endif %}">
+      <a class="page-link"
+         href="{{ url_for('audit.index',
+                          page=result.page - 1,
+                          date_from=date_from.strftime('%Y-%m-%d'),
+                          date_to=date_to.strftime('%Y-%m-%d'),
+                          entity=entity, action=action, user_id=user_id) }}">
+        Previous
+      </a>
+    </li>
+    <li class="page-item disabled">
+      <span class="page-link">{{ result.page }} / {{ result.pages }}</span>
+    </li>
+    <li class="page-item {% if not result.has_next %}disabled{% endif %}">
+      <a class="page-link"
+         href="{{ url_for('audit.index',
+                          page=result.page + 1,
+                          date_from=date_from.strftime('%Y-%m-%d'),
+                          date_to=date_to.strftime('%Y-%m-%d'),
+                          entity=entity, action=action, user_id=user_id) }}">
+        Next
+      </a>
+    </li>
+  </ul>
+</nav>
+{% endif %}
+
+{% endblock %}

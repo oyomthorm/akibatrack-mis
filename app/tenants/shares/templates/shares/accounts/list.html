@@ -1,0 +1,43 @@
+{% extends "layouts/base.html" %}
+{% block title %}Share accounts{% endblock %}
+{% block content %}
+<h1>Share accounts</h1>
+<form method="get" class="row g-2 mb-3">
+  <div class="col-auto">
+    <label class="form-label">{{ member_label() }} ID</label>
+    <input class="form-control" name="member_id" value="{{ filter_member_id or '' }}">
+  </div>
+  <div class="col-auto align-self-end">
+    <button class="btn btn-secondary" type="submit">Filter</button>
+  </div>
+</form>
+<table class="table">
+  <thead><tr>
+    <th>{{ member_label() }}</th><th>Product</th>
+    <th class="text-end">Shares</th>
+    <th>Status</th><th></th>
+  </tr></thead>
+  <tbody>
+  {% for a in accounts %}
+    <tr>
+      <td>{{ a.member_id }}</td>
+      <td>{{ a.product.code }}</td>
+      <td class="text-end">{{ a.shares_held }}</td>
+      <td>
+        {% if below_minimum[a.id] %}
+          <span class="badge bg-warning text-dark">Below minimum</span>
+        {% else %}
+          <span class="badge bg-success">OK</span>
+        {% endif %}
+      </td>
+      <td>
+        <a class="btn btn-sm btn-secondary"
+           href="{{ url_for('shares.account_detail', account_id=a.id) }}">Open</a>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5">No share accounts yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

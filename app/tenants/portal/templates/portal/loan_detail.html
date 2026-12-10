@@ -1,0 +1,59 @@
+{% extends "portal/base.html" %}
+{% block title %}Loan #{{ loan.id }} — {{ member_label() }} Portal{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0">Loan #{{ loan.id }}</h1>
+  <a href="{{ url_for('portal.loans') }}" class="small">
+    <i class="bi bi-arrow-left"></i> Back to loans
+  </a>
+</div>
+
+<div class="row g-3">
+  <div class="col-md-6">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h6 class="text-muted text-uppercase small">Principal</h6>
+        <div class="h4 mb-0">{{ loan.principal }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h6 class="text-muted text-uppercase small">Status</h6>
+        <div class="h4 mb-0">
+          <span class="badge bg-{{
+            'success' if loan.status == 'active'
+            else 'warning' if loan.status == 'in_arrears'
+            else 'secondary' if loan.status == 'pending_disbursement'
+            else 'dark'
+          }}">{{ loan.status }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card shadow-sm mt-3">
+  <div class="card-body">
+    <h6 class="text-muted text-uppercase small mb-3">Outstanding balance</h6>
+    <table class="table table-sm mb-0">
+      <tr><td>Principal</td><td class="text-end">{{ loan.balance_principal }}</td></tr>
+      <tr><td>Interest</td><td class="text-end">{{ loan.balance_interest }}</td></tr>
+      <tr><td>Penalty</td><td class="text-end">{{ loan.balance_penalty }}</td></tr>
+      <tr class="border-top">
+        <td class="fw-bold">Total</td>
+        <td class="text-end fw-bold">
+          {{ (loan.balance_principal or 0) + (loan.balance_interest or 0) + (loan.balance_penalty or 0) }}
+        </td>
+      </tr>
+    </table>
+  </div>
+</div>
+
+{% if loan.disbursed_at %}
+<p class="text-muted small mt-3">
+  Disbursed on {{ loan.disbursed_at.strftime("%Y-%m-%d") }}
+</p>
+{% endif %}
+{% endblock %}

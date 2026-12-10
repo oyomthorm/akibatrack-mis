@@ -1,0 +1,66 @@
+{% extends "layouts/base.html" %}
+{% block title %}Loan Products{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Loan Products</h2>
+    {% if has_perm('loans.product.manage') %}
+      <a href="{{ url_for('loans.product_create') }}" class="btn btn-primary">
+        New Product
+      </a>
+    {% endif %}
+  </div>
+
+  {% if products %}
+    <div class="table-responsive">
+      <table class="table table-striped align-middle">
+        <thead>
+          <tr>
+            <th>Code</th>
+            <th>Name</th>
+            <th>Method</th>
+            <th class="text-end">Rate /mo</th>
+            <th class="text-end">Range</th>
+            <th class="text-end">Term</th>
+            <th>Status</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in products %}
+            <tr>
+              <td><code>{{ p.code }}</code></td>
+              <td>{{ p.name }}</td>
+              <td>{{ p.interest_method|replace('_', ' ')|title }}</td>
+              <td class="text-end">{{ '%.2f'|format(p.interest_rate) }}%</td>
+              <td class="text-end">
+                {{ '{:,.0f}'.format(p.min_amount) }} –
+                {{ '{:,.0f}'.format(p.max_amount) }}
+              </td>
+              <td class="text-end">{{ p.min_term_months }}–{{ p.max_term_months }} mo</td>
+              <td>
+                {% if p.active %}
+                  <span class="badge bg-success">Active</span>
+                {% else %}
+                  <span class="badge bg-secondary">Inactive</span>
+                {% endif %}
+              </td>
+              <td class="text-end">
+                <a href="{{ url_for('loans.product_detail', product_id=p.id) }}"
+                   class="btn btn-sm btn-outline-secondary">View</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="alert alert-info">
+      No loan products defined yet.
+      {% if has_perm('loans.product.manage') %}
+        <a href="{{ url_for('loans.product_create') }}">Create the first one</a>.
+      {% endif %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

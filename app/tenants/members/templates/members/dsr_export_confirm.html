@@ -1,0 +1,44 @@
+{% extends "layouts/base.html" %}
+{% block title %}Export {{ member_label() }} Data - {{ member.member_no }}{% endblock %}
+{% block content %}
+<h1>Export {{ member_label() }} Data</h1>
+
+<div class="alert alert-info">
+  <strong>Data Protection Act 2019 access response.</strong>
+  This generates a JSON payload containing all PII and financial records
+  held for the {{ member_label() | lower }}. Deliver via secure channel.
+</div>
+
+<div class="alert alert-warning">
+  <strong>A second approver is required.</strong>
+  DSR export is a critical-path operation requiring two distinct users
+  (ADR-0058 D4). The approver must be a different person from the
+  request initiator and must hold <code>members.pii.export</code>.
+</div>
+
+<p>
+  {{ member_label() }}:
+  <strong>{{ member.member_no }} - {{ member.first_name }} {{ member.last_name }}</strong>
+</p>
+
+<form method="post" action="{{ url_for('members.dsr_export', member_id=member.id) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <fieldset class="border rounded p-3 mb-3">
+    <legend class="fs-6">Approver credentials</legend>
+    <div class="form-group mb-2">
+      <label for="approver_username">Approver username:</label>
+      <input type="text" id="approver_username" name="approver_username"
+             class="form-control" required autocomplete="off">
+    </div>
+    <div class="form-group mb-2">
+      <label for="approver_password">Approver password:</label>
+      <input type="password" id="approver_password" name="approver_password"
+             class="form-control" required autocomplete="off">
+    </div>
+  </fieldset>
+
+  <button type="submit" class="btn btn-primary">Approve &amp; export</button>
+  <a href="{{ url_for('members.detail_member', member_id=member.id) }}" class="btn">Cancel</a>
+</form>
+{% endblock %}

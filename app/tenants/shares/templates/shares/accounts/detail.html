@@ -1,0 +1,45 @@
+{% extends "layouts/base.html" %}
+{% block title %}Share account {{ account.id }}{% endblock %}
+{% block content %}
+<h1>Share account</h1>
+<dl class="row">
+  <dt class="col-sm-3">{{ member_label() }}</dt>
+  <dd class="col-sm-9">{{ account.member_id }}</dd>
+  <dt class="col-sm-3">Product</dt>
+  <dd class="col-sm-9">{{ account.product.code }} — {{ account.product.name }}</dd>
+  <dt class="col-sm-3">Par value</dt>
+  <dd class="col-sm-9">{{ '%.2f'|format(account.product.par_value) }} UGX</dd>
+  <dt class="col-sm-3">Shares held</dt>
+  <dd class="col-sm-9">
+    {{ account.shares_held }}
+    {% if below_minimum %}
+      <span class="badge bg-warning text-dark">
+        Below minimum ({{ account.shares_held }} / {{ account.product.minimum_shares }})
+      </span>
+    {% endif %}
+  </dd>
+  <dt class="col-sm-3">Value</dt>
+  <dd class="col-sm-9">
+    {{ '%.2f'|format(account.shares_held * account.product.par_value) }} UGX
+  </dd>
+  <dt class="col-sm-3">Opened</dt>
+  <dd class="col-sm-9">{{ account.opened_at.isoformat() }}</dd>
+</dl>
+{% if account.shares_held > 0
+      and account.shares_held >= (account.product.minimum_shares or 0) %}
+  <a class="btn"
+     href="{{ url_for('shares.certificate', account_id=account.id) }}">
+    Share certificate
+  </a>
+{% endif %}
+{% if has_perm('shares.transact') %}
+  <div class="mb-3">
+    <a class="btn btn-success"
+       href="{{ url_for('shares.purchase', account_id=account.id) }}">Buy shares</a>
+    <a class="btn btn-warning"
+       href="{{ url_for('shares.redeem', account_id=account.id) }}">Redeem</a>
+    <a class="btn btn-info"
+       href="{{ url_for('shares.transfer', account_id=account.id) }}">Transfer</a>
+  </div>
+{% endif %}
+{% endblock %}

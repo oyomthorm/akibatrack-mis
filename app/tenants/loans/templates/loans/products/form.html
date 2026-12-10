@@ -1,0 +1,84 @@
+{% extends "layouts/base.html" %}
+{% block title %}{{ 'Edit' if product else 'New' }} Loan Product{% endblock %}
+{% block content %}
+<div class="container mt-4" style="max-width: 720px">
+  <h2>{{ 'Edit' if product else 'New' }} Loan Product</h2>
+
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+
+    <div class="row g-3">
+      <div class="col-md-4">
+        <label class="form-label">{{ form.code.label.text }}</label>
+        {{ form.code(class="form-control" + (" is-invalid" if form.code.errors else ""),
+                     readonly=product is not none) }}
+        {% for e in form.code.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+      </div>
+      <div class="col-md-8">
+        <label class="form-label">{{ form.name.label.text }}</label>
+        {{ form.name(class="form-control" + (" is-invalid" if form.name.errors else "")) }}
+        {% for e in form.name.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label">{{ form.interest_method.label.text }}</label>
+        {{ form.interest_method(class="form-select") }}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">{{ form.interest_rate.label.text }}</label>
+        {{ form.interest_rate(class="form-control", step="0.01") }}
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label">{{ form.min_amount.label.text }}</label>
+        {{ form.min_amount(class="form-control", step="0.01") }}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">{{ form.max_amount.label.text }}</label>
+        {{ form.max_amount(class="form-control", step="0.01") }}
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label">{{ form.min_term_months.label.text }}</label>
+        {{ form.min_term_months(class="form-control") }}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">{{ form.max_term_months.label.text }}</label>
+        {{ form.max_term_months(class="form-control") }}
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label">{{ form.max_savings_multiple.label.text }}</label>
+        {{ form.max_savings_multiple(class="form-control", step="0.01") }}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">{{ form.requires_guarantors.label.text }}</label>
+        {{ form.requires_guarantors(class="form-control") }}
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label">{{ form.penalty_rate_per_day.label.text }}</label>
+        {{ form.penalty_rate_per_day(class="form-control", step="0.01") }}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">{{ form.schedule_frequency.label.text }}</label>
+        {{ form.schedule_frequency(class="form-select") }}
+      </div>
+
+      <div class="col-12">
+        <div class="form-check">
+          {{ form.active(class="form-check-input") }}
+          <label class="form-check-label">{{ form.active.label.text }}</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-4">
+      <button type="submit" class="btn btn-primary">
+        {{ 'Save Changes' if product else 'Create Product' }}
+      </button>
+      <a href="{{ url_for('loans.products_list') }}" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

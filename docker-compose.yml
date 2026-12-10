@@ -1,0 +1,75 @@
+services:
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: sacco
+      POSTGRES_USER: sacco
+      POSTGRES_PASSWORD: sacco
+    ports: ["5432:5432"]
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sacco -d sacco"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7
+    ports: ["6379:6379"]
+
+  web:
+    build:
+      context: .
+      dockerfile: ops/docker/Dockerfile
+    environment:
+      FLASK_ENV: dev
+      DATABASE_URL: postgresql+psycopg://sacco:sacco@db:5432/sacco
+      REDIS_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: redis://redis:6379/1
+      CELERY_RESULT_BACKEND: redis://redis:6379/2
+      SECRET_KEY: dev-secret-change-me
+      JWT_SECRET_KEY: dev-jwt-change-me
+      ENCRYPTION_KEY: dev-enc-key-change-me
+      BASE_DOMAIN: localhost
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    ports: ["8000:8000"]
+    command: ["sh", "-c", "flask db upgrade && gunicorn -c gunicorn.conf.py wsgi:app"]
+
+  worker:
+    build:
+      context: .
+      dockerfile: ops/docker/Dockerfile.worker
+    environment:
+      FLASK_ENV: dev
+      DATABASE_URL: postgresql+psycopg://sacco:sacco@db:5432/sacco
+      REDIS_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: redis://redis:6379/1
+      CELERY_RESULT_BACKEND: redis://redis:6379/2
+      SECRET_KEY: dev-secret-change-me
+      JWT_SECRET_KEY: dev-jwt-change-me
+      ENCRYPTION_KEY: dev-enc-key-change-me
+    depends_on: [db, redis]
+    command: ["celery", "-A", "app.extensions.celery", "worker", "-l", "info", "-Q", "default,batch,notify,reports,payments"]
+
+  beat:
+    build:
+      context: .
+      dockerfile: ops/docker/Dockerfile.worker
+    environment:
+      FLASK_ENV: dev
+      DATABASE_URL: postgresql+psycopg://sacco:sacco@db:5432/sacco
+      REDIS_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: redis://redis:6379/1
+      CELERY_RESULT_BACKEND: redis://redis:6379/2
+      SECRET_KEY: dev-secret-change-me
+      JWT_SECRET_KEY: dev-jwt-change-me
+      ENCRYPTION_KEY: dev-enc-key-change-me
+    depends_on: [db, redis]
+    command: ["celery", "-A", "app.extensions.celery", "beat", "-l", "info"]
+
+volumes:
+  pgdata:

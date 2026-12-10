@@ -1,0 +1,29 @@
+{% extends "layouts/auth_layout.html" %}
+{% block title %}2FA enrolment required{% endblock %}
+{% block content %}
+<div class="card shadow-sm">
+  <div class="card-body">
+    <h4 class="card-title mb-3">2FA enrolment required</h4>
+
+    <p>
+      Your role requires two-factor authentication. You must enrol
+      before continuing.
+    </p>
+
+    <p class="text-muted small">
+      You will need an authenticator app (Google Authenticator,
+      Authy, 1Password, or similar) on your phone.
+    </p>
+
+    <a class="btn btn-primary w-100"
+       href="{{ url_for('identity.two_factor_enroll') }}">
+      Enrol now
+    </a>
+
+    <hr class="my-3">
+    <a class="small" href="{{ url_for('identity.logout') }}">
+      Sign in as a different user
+    </a>
+  </div>
+</div>
+{% endblock %}

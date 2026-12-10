@@ -1,0 +1,40 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>Loans — Cycle {{ cycle.cycle_number }}</h1>
+    {% if has_perm("group.loan.approve") %}
+      <a class="btn btn-primary" href="{{ url_for("group.loan_new") }}">
+        <i class="bi bi-plus-lg"></i> New loan
+      </a>
+    {% endif %}
+  </div>
+  {% if loans %}
+    <table class="table table-striped align-middle">
+      <thead>
+        <tr><th>#</th><th>{{ member_label() }}</th><th>Principal</th><th>Interest</th>
+            <th>Term</th><th>Balance</th><th>Status</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for l in loans %}
+          {% set m = members.get(l.member_id) %}
+          <tr>
+            <td>{{ l.id }}</td>
+            <td>{{ m.first_name }} {{ m.last_name if m else "?" }}</td>
+            <td>{{ "%.2f"|format(l.principal) }}</td>
+            <td>{{ "%.2f"|format(l.interest_amount) }}</td>
+            <td>{{ l.term_meetings }}</td>
+            <td>{{ "%.2f"|format(l.balance_principal) }} + {{ "%.2f"|format(l.balance_interest) }}</td>
+            <td><span class="badge bg-secondary">{{ l.status }}</span></td>
+            <td><a class="btn btn-sm btn-outline-primary"
+                   href="{{ url_for("group.loan_detail", loan_id=l.id) }}">View</a></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="text-muted">No loans in this cycle yet.</p>
+  {% endif %}
+  <a class="btn btn-link" href="{{ url_for("group.dashboard") }}">&larr; Dashboard</a>
+</div>
+{% endblock %}

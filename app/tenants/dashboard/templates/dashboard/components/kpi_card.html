@@ -1,0 +1,29 @@
+{#- Reusable KPI card component (Phase 5.5).
+   Expects via {% with %}:
+     icon    bi-* class, e.g. 'bi-piggy-bank'
+     label   short title
+     value   numeric value (Decimal / int)
+     format  'currency' | 'int' (default: currency)
+     accent  bootstrap accent, e.g. 'primary' (default: primary)
+-#}
+<div class="col-6 col-md-3">
+  <div class="card h-100 border-0 shadow-sm border-start border-4 border-{{ accent | default('primary') }}">
+    <div class="card-body">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="text-muted small text-uppercase mb-1">{{ label }}</div>
+          <div class="h4 mt-1 mb-0">
+            {%- if (format | default('currency')) == 'currency' -%}
+              {{ '{:,.2f}'.format(value) }} <small class="text-muted fs-6">UGX</small>
+            {%- elif format == 'int' -%}
+              {{ '{:,}'.format(value) }}
+            {%- else -%}
+              {{ value }}
+            {%- endif -%}
+          </div>
+        </div>
+        <i class="bi {{ icon }} fs-3 text-{{ accent | default('primary') }} opacity-50"></i>
+      </div>
+    </div>
+  </div>
+</div>

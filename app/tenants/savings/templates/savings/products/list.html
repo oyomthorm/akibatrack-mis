@@ -1,0 +1,32 @@
+{% extends "layouts/base.html" %}
+{% block title %}Savings products{% endblock %}
+{% block content %}
+<h1>Savings products</h1>
+{% if has_perm('savings.product.manage') %}
+  <a class="btn btn-primary" href="{{ url_for('savings.new_product') }}">New product</a>
+{% endif %}
+<table class="table">
+  <thead>
+    <tr>
+      <th>Code</th><th>Name</th><th>Method</th>
+      <th class="text-end">Rate</th>
+      <th class="text-end">Min balance</th>
+      <th>Active</th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for p in products %}
+    <tr>
+      <td><a href="{{ url_for('savings.product_detail', product_id=p.id) }}">{{ p.code }}</a></td>
+      <td>{{ p.name }}</td>
+      <td>{{ p.interest_method }}</td>
+      <td class="text-end">{{ '%.2f'|format(p.interest_rate) }}%</td>
+      <td class="text-end">{{ '%.2f'|format(p.minimum_balance) }}</td>
+      <td>{{ 'Yes' if p.active else 'No' }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6">No products yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,16 @@
+{# Partial: denomination grid. Assumes `form` exposes the nine
+   `d_*` fields from ``_DenominationsMixin``. #}
+<fieldset class="border rounded p-3 mb-3">
+  <legend class="fs-6">Denominations</legend>
+  <div class="row g-2">
+  {% for fname in ["d_50000", "d_20000", "d_10000", "d_5000",
+                   "d_2000", "d_1000", "d_500", "d_200", "d_100"] %}
+    {% set field = form[fname] %}
+    <div class="col-6 col-md-4 col-lg-3">
+      <label class="form-label">{{ field.label.text }}</label>
+      {{ field(class="form-control", type="number", min="0") }}
+      {% for e in field.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+    </div>
+  {% endfor %}
+  </div>
+</fieldset>

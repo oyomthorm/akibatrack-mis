@@ -1,0 +1,28 @@
+{% extends "layouts/base.html" %}
+{% block title %}{{ 'Edit' if product else 'New' }} savings product{% endblock %}
+{% block content %}
+<h1>{{ 'Edit' if product else 'New' }} savings product</h1>
+<form method="post" novalidate>
+  {{ form.hidden_tag() }}
+  {% for field in [form.code, form.name, form.description,
+                   form.interest_method, form.interest_rate,
+                   form.minimum_balance, form.monthly_fee,
+                   form.term_months, form.active] %}
+    <div class="mb-3">
+      {{ field.label(class="form-label") }}
+      {% if product and field.name == 'code' %}
+        {{ field(class="form-control", readonly=true) }}
+      {% else %}
+        {{ field(class="form-control") }}
+      {% endif %}
+      {% if field.description %}<small class="form-text">{{ field.description }}</small>{% endif %}
+      {% for e in field.errors %}<div class="text-danger">{{ e }}</div>{% endfor %}
+    </div>
+  {% endfor %}
+  <button class="btn btn-primary" type="submit">{{ form.submit.label.text }}</button>
+  <a class="btn btn-secondary"
+     href="{{ url_for('savings.product_detail', product_id=product.id) if product else url_for('savings.list_products') }}">
+    Cancel
+  </a>
+</form>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+<div class="container py-4" style="max-width: 720px;">
+  <h1>New cycle</h1>
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+    <div class="mb-3">
+      {{ form.label.label(class="form-label") }}
+      {{ form.label(class="form-control" + (" is-invalid" if form.label.errors else "")) }}
+      {% for e in form.label.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+    </div>
+    <div class="row">
+      <div class="col-md-6 mb-3">
+        {{ form.start_date.label(class="form-label") }}
+        {{ form.start_date(class="form-control" + (" is-invalid" if form.start_date.errors else "")) }}
+        {% for e in form.start_date.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+      </div>
+      <div class="col-md-6 mb-3">
+        {{ form.end_date.label(class="form-label") }}
+        {{ form.end_date(class="form-control" + (" is-invalid" if form.end_date.errors else "")) }}
+        {% for e in form.end_date.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-4 mb-3">
+        {{ form.share_price.label(class="form-label") }}
+        {{ form.share_price(class="form-control" + (" is-invalid" if form.share_price.errors else ""), step="0.01") }}
+        {% for e in form.share_price.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+      </div>
+      <div class="col-md-4 mb-3">
+        {{ form.opening_cash.label(class="form-label") }}
+        {{ form.opening_cash(class="form-control", step="0.01") }}
+      </div>
+      <div class="col-md-4 mb-3">
+        {{ form.default_interest_rate.label(class="form-label") }}
+        {{ form.default_interest_rate(class="form-control", step="0.0001") }}
+      </div>
+    </div>
+    <div class="d-flex justify-content-between">
+      <a class="btn btn-outline-secondary" href="{{ url_for("group.cycles_list") }}">Cancel</a>
+      {{ form.submit(class="btn btn-primary") }}
+    </div>
+  </form>
+</div>
+{% endblock %}

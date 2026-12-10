@@ -1,0 +1,47 @@
+{% extends "layouts/base.html" %}
+{% block title %}Governance — Appoint{% endblock %}
+{% block content %}
+<div class="container mt-4" style="max-width: 700px">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Appoint to Governance Body</h2>
+    <a href="{{ url_for('governance.governance_list') }}"
+       class="btn btn-sm btn-outline-secondary">Back to Roster</a>
+  </div>
+
+  <form method="post" novalidate class="mt-3">
+    {{ form.hidden_tag() }}
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label">{{ form.body_code.label.text }}</label>
+        {{ form.body_code(class="form-select" + (" is-invalid" if form.body_code.errors else "")) }}
+        {% for e in form.body_code.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">{{ form.position_code.label.text }}</label>
+        {{ form.position_code(class="form-select" + (" is-invalid" if form.position_code.errors else "")) }}
+        {% for e in form.position_code.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+      </div>
+      <div class="col-12">
+        <label class="form-label">{{ form.person_user_id.label.text }}</label>
+        {{ form.person_user_id(class="form-select" + (" is-invalid" if form.person_user_id.errors else "")) }}
+        {% for e in form.person_user_id.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">{{ form.term_start.label.text }}</label>
+        {{ form.term_start(class="form-control" + (" is-invalid" if form.term_start.errors else ""), type="date") }}
+        {% for e in form.term_start.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">{{ form.term_end.label.text }}</label>
+        {{ form.term_end(class="form-control" + (" is-invalid" if form.term_end.errors else ""), type="date") }}
+        {% for e in form.term_end.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+      </div>
+    </div>
+    <div class="mt-4">
+      {{ form.submit(class="btn btn-success") }}
+      <a href="{{ url_for('governance.governance_list') }}"
+         class="btn btn-outline-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

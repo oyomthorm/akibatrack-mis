@@ -1,0 +1,26 @@
+{% extends "layouts/base.html" %}
+{% block title %}Transfer shares{% endblock %}
+{% block content %}
+<h1>Transfer shares</h1>
+<dl class="row">
+  <dt class="col-sm-3">From account</dt>
+  <dd class="col-sm-9">{{ account.product.code }} — {{ member_label() | lower }} {{ account.member_id }}</dd>
+  <dt class="col-sm-3">Shares held</dt>
+  <dd class="col-sm-9">{{ account.shares_held }}</dd>
+  <dt class="col-sm-3">Minimum</dt>
+  <dd class="col-sm-9">{{ account.product.minimum_shares }}</dd>
+</dl>
+<form method="post" novalidate>
+  {{ form.hidden_tag() }}
+  {% for field in [form.destination_member_id, form.shares, form.notes] %}
+    <div class="mb-3">
+      {{ field.label(class="form-label") }}
+      {{ field(class="form-control") }}
+      {% for e in field.errors %}<div class="text-danger">{{ e }}</div>{% endfor %}
+    </div>
+  {% endfor %}
+  <button class="btn btn-primary" type="submit">{{ form.submit.label.text }}</button>
+  <a class="btn btn-secondary"
+     href="{{ url_for('shares.account_detail', account_id=account.id) }}">Cancel</a>
+</form>
+{% endblock %}

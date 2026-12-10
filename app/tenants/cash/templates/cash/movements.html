@@ -1,0 +1,26 @@
+{% extends "layouts/base.html" %}
+{% block title %}Record movement{% endblock %}
+{% block content %}
+<h1>Record movement</h1>
+<p class="text-muted">
+  Session {{ session.id }} — {{ session.teller_id }} — opened
+  {{ session.opened_at.isoformat() }}
+</p>
+<form method="post" novalidate>
+  {{ form.hidden_tag() }}
+  {% for field in [form.kind, form.amount, form.notes] %}
+    <div class="mb-3">
+      {{ field.label(class="form-label") }}
+      {% if field.name == 'kind' %}
+        {{ field(class="form-select") }}
+      {% else %}
+        {{ field(class="form-control") }}
+      {% endif %}
+      {% for e in field.errors %}<div class="text-danger">{{ e }}</div>{% endfor %}
+    </div>
+  {% endfor %}
+  <button class="btn btn-primary" type="submit">{{ form.submit.label.text }}</button>
+  <a class="btn btn-secondary"
+     href="{{ url_for('cash.session_detail', session_id=session.id) }}">Cancel</a>
+</form>
+{% endblock %}

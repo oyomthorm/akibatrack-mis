@@ -1,0 +1,52 @@
+{% extends "layouts/base.html" %}
+{% block title %}{{ 'Edit' if product else 'New' }} share product{% endblock %}
+{% block content %}
+<h1>{{ 'Edit' if product else 'New' }} share product</h1>
+<form method="post" novalidate>
+  {{ form.hidden_tag() }}
+
+  <div class="mb-3">
+    {{ form.code.label(class="form-label") }}
+    {% if product %}
+      {{ form.code(class="form-control", readonly=true) }}
+    {% else %}
+      {{ form.code(class="form-control") }}
+    {% endif %}
+    {% for e in form.code.errors %}<div class="text-danger">{{ e }}</div>{% endfor %}
+  </div>
+
+  {% for field in [form.name, form.description, form.minimum_shares,
+                   form.active] %}
+    <div class="mb-3">
+      {{ field.label(class="form-label") }}
+      {{ field(class="form-control") }}
+      {% if field.description %}<small class="form-text">{{ field.description }}</small>{% endif %}
+      {% for e in field.errors %}<div class="text-danger">{{ e }}</div>{% endfor %}
+    </div>
+  {% endfor %}
+
+  <div class="mb-3">
+    {{ form.par_value.label(class="form-label") }}
+    {% if product %}
+      <input class="form-control" value="{{ '%.2f'|format(product.par_value) }}" readonly>
+      <small class="form-text">Par value is immutable after creation.</small>
+    {% else %}
+      {{ form.par_value(class="form-control") }}
+    {% endif %}
+    {% for e in form.par_value.errors %}<div class="text-danger">{{ e }}</div>{% endfor %}
+  </div>
+
+  <button class="btn btn-primary" type="submit">{{ form.submit.label.text }}</button>
+  <a class="btn btn-secondary" href="{{ url_for('shares.list_products') }}">Cancel</a>
+</form>
+
+{% if product and has_perm('shares.product.manage') %}
+  <form method="post" class="mt-3"
+        action="{{ url_for('shares.' ~ ('deactivate_product' if product.active else 'activate_product'), product_id=product.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn btn-warning" type="submit">
+      {{ 'Deactivate' if product.active else 'Activate' }}
+    </button>
+  </form>
+{% endif %}
+{% endblock %}

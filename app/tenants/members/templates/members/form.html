@@ -1,0 +1,92 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}
+  {{ "New member" if mode == "new" else "Edit " ~ member.full_name }}
+{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-3">
+  {{ "New member" if mode == "new" else "Edit member" }}
+</h1>
+
+<form method="post" novalidate>
+  {{ form.hidden_tag() }}
+
+  <div class="row g-3">
+    <div class="col-md-4">
+      {{ form.first_name.label(class="form-label") }}
+      {{ form.first_name(class="form-control" +
+                         (" is-invalid" if form.first_name.errors else "")) }}
+      {% for e in form.first_name.errors %}
+        <div class="invalid-feedback">{{ e }}</div>
+      {% endfor %}
+    </div>
+    <div class="col-md-4">
+      {{ form.middle_name.label(class="form-label") }}
+      {{ form.middle_name(class="form-control") }}
+    </div>
+    <div class="col-md-4">
+      {{ form.last_name.label(class="form-label") }}
+      {{ form.last_name(class="form-control" +
+                        (" is-invalid" if form.last_name.errors else "")) }}
+      {% for e in form.last_name.errors %}
+        <div class="invalid-feedback">{{ e }}</div>
+      {% endfor %}
+    </div>
+
+    <div class="col-md-4">
+      {{ form.date_of_birth.label(class="form-label") }}
+      {{ form.date_of_birth(class="form-control" +
+                            (" is-invalid" if form.date_of_birth.errors else "")) }}
+      {% for e in form.date_of_birth.errors %}
+        <div class="invalid-feedback">{{ e }}</div>
+      {% endfor %}
+    </div>
+    <div class="col-md-4">
+      {{ form.gender.label(class="form-label") }}
+      {{ form.gender(class="form-select") }}
+    </div>
+    <div class="col-md-4">
+      {{ form.nin.label(class="form-label") }}
+      {{ form.nin(class="form-control" +
+                  (" is-invalid" if form.nin.errors else "")) }}
+      {% if form.nin.description %}
+        <div class="form-text">{{ form.nin.description }}</div>
+      {% endif %}
+      {% for e in form.nin.errors %}
+        <div class="invalid-feedback">{{ e }}</div>
+      {% endfor %}
+    </div>
+
+    <div class="col-md-4">
+      {{ form.phone.label(class="form-label") }}
+      {{ form.phone(class="form-control" +
+                    (" is-invalid" if form.phone.errors else "")) }}
+      {% if form.phone.description %}
+        <div class="form-text">{{ form.phone.description }}</div>
+      {% endif %}
+      {% for e in form.phone.errors %}
+        <div class="invalid-feedback">{{ e }}</div>
+      {% endfor %}
+    </div>
+    <div class="col-md-4">
+      {{ form.email.label(class="form-label") }}
+      {{ form.email(class="form-control" +
+                    (" is-invalid" if form.email.errors else "")) }}
+      {% for e in form.email.errors %}
+        <div class="invalid-feedback">{{ e }}</div>
+      {% endfor %}
+    </div>
+    <div class="col-md-4">
+      {{ form.address.label(class="form-label") }}
+      {{ form.address(class="form-control") }}
+    </div>
+  </div>
+
+  <div class="mt-4">
+    {{ form.submit(class="btn btn-primary") }}
+    <a class="btn btn-outline-secondary"
+       href="{{ url_for('members.list_members') }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

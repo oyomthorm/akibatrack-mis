@@ -1,0 +1,137 @@
+{% extends "layouts/base.html" %}
+{% block title %}{{ product.name }}{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>{{ product.name }} <small class="text-muted"><code>{{ product.code }}</code></small></h2>
+    <div>
+      {% if has_perm('loans.product.manage') %}
+        <a href="{{ url_for('loans.product_edit', product_id=product.id) }}"
+           class="btn btn-outline-secondary">Edit</a>
+      {% endif %}
+      {% if loan.status in ('active', 'in_arrears') and has_perm('loans.repay') %}
+      <a href="{{ url_for('loans.repay_loan', loan_id=loan.id) }}"
+        class="btn btn-outline-success">Repay</a>
+      {% endif %}
+      <a href="{{ url_for('loans.products_list') }}" class="btn btn-outline-secondary">Back</a>
+    </div>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-md-6">
+      <div class="card">
+        <div class="card-header">Terms</div>
+        <ul class="list-group list-group-flush">
+          <li class="list-group-item d-flex justify-content-between">
+            <span>Interest method</span>
+            <strong>{{ product.interest_method|replace('_', ' ')|title }}</strong>
+          </li>
+          <li class="list-group-item d-flex justify-content-between">
+            <span>Rate (monthly)</span>
+            <strong>{{ '%.2f'|format(product.interest_rate) }}%</strong>
+          </li>
+          <li class="list-group-item d-flex justify-content-between">
+            <span>Amount range</span>
+            <strong>{{ '{:,.0f}'.format(product.min_amount) }} – {{ '{:,.0f}'.format(product.max_amount) }}</strong>
+          </li>
+          <li class="list-group-item d-flex justify-content-between">
+            <span>Term range</span>
+            <strong>{{ product.min_term_months }}–{{ product.max_term_months }} months</strong>
+          </li>
+          <li class="list-group-item d-flex justify-content-between">
+            <span>Schedule</span>
+            <strong>{{ product.schedule_frequency|title }}</strong>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="col-md-6">
+      <div class="card">
+        <div class="card-header">Controls</div>
+        <ul class="list-group list-group-flush">
+          <li class="list-group-item d-flex justify-content-between">
+            <span>Max savings multiple</span>
+            <strong>{{ '%.2f'|format(product.max_savings_multiple) }}×</strong>
+          </li>
+          <li class="list-group-item d-flex justify-content-between">
+            <span>Guarantors required</span>
+            <strong>{{ product.requires_guarantors }}</strong>
+          </li>
+          <li class="list-group-item d-flex justify-content-between">
+            <span>Penalty (per day)</span>
+            <strong>
+              {% if product.penalty_rate_per_day %}
+                {{ '%.2f'|format(product.penalty_rate_per_day) }}%
+              {% else %}—{% endif %}
+            </strong>
+          </li>
+          <li class="list-group-item d-flex justify-content-between">
+            <span>Status</span>
+            {% if product.active %}
+              <span class="badge bg-success">Active</span>
+            {% else %}
+              <span class="badge bg-secondary">Inactive</span>
+            {% endif %}
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header">Fees ({{ product.fees|length }})</div>
+        {% if product.fees %}
+          <table class="table table-sm mb-0">
+            <thead>
+              <tr>
+                <th>Code</th>
+                <th>Name</th>
+                <th>Basis</th>
+                <th class="text-end">Rate</th>
+                <th>Timing</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for f in product.fees %}
+                <tr>
+                  <td><code>{{ f.code }}</code></td>
+                  <td>{{ f.name }}</td>
+                  <td>{{ f.basis|replace('_', ' ')|title }}</td>
+                  <td class="text-end">{{ '%.2f'|format(f.rate) }}</td>
+                  <td>{{ f.timing|replace('_', ' ')|title }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        {% else %}
+          <div class="card-body text-muted">
+            No fees defined for this product.
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header">Rate history ({{ product.rates|length }})</div>
+        {% if product.rates %}
+          <table class="table table-sm mb-0">
+            <thead><tr><th>Effective from</th><th class="text-end">Rate</th></tr></thead>
+            <tbody>
+              {% for r in product.rates %}
+                <tr>
+                  <td>{{ r.effective_from }}</td>
+                  <td class="text-end">{{ '%.2f'|format(r.rate) }}%</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        {% else %}
+          <div class="card-body text-muted">No rate history.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

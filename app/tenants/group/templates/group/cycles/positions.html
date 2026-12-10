@@ -1,0 +1,27 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+<div class="container py-4" style="max-width: 720px;">
+  <h1>Positions — Cycle {{ cycle.cycle_number }}</h1>
+  <p class="text-muted">All three positions must be filled before the cycle can start.</p>
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+    <div class="mb-3">
+      {{ form.chair_id.label(class="form-label") }}
+      {{ form.chair_id(class="form-select") }}
+    </div>
+    <div class="mb-3">
+      {{ form.secretary_id.label(class="form-label") }}
+      {{ form.secretary_id(class="form-select") }}
+    </div>
+    <div class="mb-3">
+      {{ form.treasurer_id.label(class="form-label") }}
+      {{ form.treasurer_id(class="form-select") }}
+    </div>
+    <div class="d-flex justify-content-between">
+      <a class="btn btn-outline-secondary"
+         href="{{ url_for("group.cycle_detail", cycle_id=cycle.id) }}">Cancel</a>
+      {{ form.submit(class="btn btn-primary") }}
+    </div>
+  </form>
+</div>
+{% endblock %}

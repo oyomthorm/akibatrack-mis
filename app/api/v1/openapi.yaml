@@ -1,0 +1,971 @@
+openapi: 3.1.0
+
+info:
+  title: SACCO MIS API
+  version: v1
+  description: |
+    REST API for mobile apps, USSD gateway, partner integrations, and
+    automation.
+
+    Phase 8.3 (REST API v1) endpoint surface complete 2026-10-27.
+    Endpoints: auth (login/refresh/logout), members, savings, shares,
+    loans, reports (par/portfolio). Financial statements and loan
+    product CRUD remain web-only in v1 -- see the Reports and Loans tag
+    descriptions.
+
+    Contract prose: app/api/v1/README.md
+    Design decisions: docs/adr/0050-phase8-portal-ussd-api.md
+
+servers:
+  - url: https://{tenant}.sacco.ug/api/v1
+    description: Production (subdomain-routed)
+    variables:
+      tenant:
+        default: acme
+        description: Tenant slug
+  - url: http://localhost:5000/api/v1
+    description: Local development
+
+tags:
+  - name: Health
+    description: Liveness and readiness probes.
+  - name: Auth
+    description: Login, refresh, logout.
+  - name: Members
+    description: Member records. PII masking per docs/08_security.md.
+  - name: Savings
+    description: Savings accounts, deposits, withdrawals.
+  - name: Shares
+    description: Share accounts, purchases.
+  - name: Loans
+    description: |
+      Loan applications and repayments. Loan product CRUD, review,
+      approve, disburse, write-off, restructuring are web-only in v1.
+  - name: Reports
+    description: |
+      Portfolio at risk and loan portfolio aggregations. Financial
+      statements (income, balance sheet, cash flow) are web-only;
+      not part of /api/v1 in Phase 8.3.
+
+security:
+  - bearerAuth: []
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: |
+        15-minute access token issued by POST /auth/login. Claims:
+        sub, tenant_id, role, jti, ver. Refresh token is 30-day,
+        single-use with rotation. Revocation via jti blocklist (Redis)
+        plus token_version on User. See ADR-0050 section 2.2.
+
+  headers:
+    X-Request-ID:
+      description: Matches the server log entry for this request.
+      schema: {type: string, format: uuid}
+    X-RateLimit-Limit:
+      description: Requests permitted per minute for this scope.
+      schema: {type: integer}
+    X-RateLimit-Remaining:
+      description: Requests remaining in the current window.
+      schema: {type: integer}
+    X-RateLimit-Reset:
+      description: Unix timestamp when the current window resets.
+      schema: {type: integer}
+    Retry-After:
+      description: Seconds to wait before retry. Only on 429.
+      schema: {type: integer}
+
+  parameters:
+    Idempotency-Key:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema: {type: string}
+      description: |
+        Client-generated unique key. Replay of the same key within 7d
+        returns 409 idempotency_conflict; the client then fetches the
+        canonical resource. Required on every POST that creates a
+        resource (member, deposit, withdrawal, share purchase, loan
+        application, repayment). ADR-0050 section 6.4.
+    XTenant:
+      name: X-Tenant
+      in: header
+      required: true
+      schema: {type: string}
+      description: |
+        Tenant slug. Pre-auth tenant resolution for /auth/login. Not
+        needed once a token is present (tenant_id travels in the JWT).
+    Page:
+      name: page
+      in: query
+      schema: {type: integer, minimum: 1, default: 1}
+    PerPage:
+      name: per_page
+      in: query
+      schema: {type: integer, minimum: 1, maximum: 200, default: 25}
+    AsOf:
+      name: as_of
+      in: query
+      schema: {type: string, format: date}
+      description: Report as-of date. Defaults to today.
+
+  responses:
+    Unauthorized:
+      description: Missing or invalid token.
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/Error"}
+    Forbidden:
+      description: Authenticated but not permitted.
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/Error"}
+    NotFound:
+      description: Resource does not exist (or is in another tenant).
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/Error"}
+    Conflict:
+      description: Replay of an Idempotency-Key already processed.
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/Error"}
+    ValidationError:
+      description: Request body failed validation.
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/Error"}
+    RateLimited:
+      description: Too many requests.
+      headers:
+        Retry-After:
+          $ref: "#/components/headers/Retry-After"
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/Error"}
+
+  schemas:
+    Error:
+      type: object
+      description: |
+        Uniform error envelope. Every non-2xx response uses this shape.
+        Clients switch on `code` (stable string). `message` is
+        human-readable and may change. `details` is present only for
+        validation errors. `request_id` matches the X-Request-ID
+        response header and the server log entry.
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message, request_id]
+          properties:
+            code:
+              type: string
+              example: validation_error
+            message:
+              type: string
+              example: Request body failed validation.
+            details:
+              type: array
+              items:
+                type: object
+                required: [field, code, message]
+                properties:
+                  field: {type: string, example: phone}
+                  code: {type: string, example: invalid_format}
+                  message: {type: string, example: Phone number must be 10 digits.}
+            request_id: {type: string, format: uuid}
+
+    Pagination:
+      type: object
+      description: |
+        Page-based pagination metadata for list endpoints
+        (ADR-0050 R9.1). List responses wrap items in
+        {items: [...], pagination: {...}}.
+      required: [page, per_page, total, pages, next, prev]
+      properties:
+        page: {type: integer, minimum: 1}
+        per_page: {type: integer, minimum: 1, maximum: 200}
+        total: {type: integer}
+        pages: {type: integer}
+        next: {type: [string, "null"]}
+        prev: {type: [string, "null"]}
+
+    PaginationEnvelope:
+      type: object
+      required: [items, pagination]
+      properties:
+        items: {type: array, items: {}}
+        pagination: {$ref: "#/components/schemas/Pagination"}
+
+    PingResponse:
+      type: object
+      required: [status, api]
+      properties:
+        status: {type: string, const: ok}
+        api: {type: string, const: v1}
+
+    LoginRequest:
+      type: object
+      required: [username, password]
+      properties:
+        username: {type: string}
+        password: {type: string, format: password}
+
+    UserSummary:
+      type: object
+      required: [id, username, role, tenant_id]
+      properties:
+        id: {type: integer}
+        username: {type: string}
+        role: {type: string}
+        tenant_id: {type: integer, nullable: true}
+
+    LoginResponse:
+      type: object
+      required: [access_token, refresh_token, expires_in, user]
+      properties:
+        access_token: {type: string}
+        refresh_token: {type: string}
+        expires_in: {type: integer, example: 900}
+        user: {$ref: "#/components/schemas/UserSummary"}
+
+    RefreshResponse:
+      type: object
+      required: [access_token, refresh_token, expires_in]
+      properties:
+        access_token: {type: string}
+        refresh_token: {type: string}
+        expires_in: {type: integer, example: 900}
+
+    Member:
+      type: object
+      required: [id, member_no, first_name, last_name, date_of_birth,
+                 gender, branch_id, status, nin, phone]
+      properties:
+        id: {type: integer}
+        member_no: {type: string, example: MBR-2026-000001}
+        first_name: {type: string}
+        middle_name: {type: string, nullable: true}
+        last_name: {type: string}
+        date_of_birth: {type: string, format: date}
+        gender: {type: string}
+        email: {type: string, nullable: true}
+        address: {type: string, nullable: true}
+        branch_id: {type: integer}
+        status:
+          type: string
+          enum: [draft, pending_kyc, active, suspended, exited, deceased]
+        joined_at: {type: string, format: date-time, nullable: true}
+        nin:
+          type: string
+          nullable: true
+          description: |
+            Full NIN for tenant_admin / manager / accountant. Masked
+            for other roles. See docs/08_security.md:268-271.
+        phone:
+          type: string
+          description: |
+            Full phone for tenant_admin / manager / accountant.
+            Masked for other roles.
+
+    MemberCreateRequest:
+      type: object
+      required: [first_name, last_name, phone, date_of_birth, gender]
+      properties:
+        first_name: {type: string}
+        middle_name: {type: string}
+        last_name: {type: string}
+        date_of_birth: {type: string, format: date}
+        gender: {type: string}
+        phone: {type: string}
+        email: {type: string}
+        address: {type: string}
+        nin: {type: string}
+        branch_id:
+          type: integer
+          description: Defaults to the first active branch if omitted.
+
+    MemberUpdateRequest:
+      type: object
+      required: [first_name, last_name]
+      description: |
+        Requires first_name AND last_name per MemberService.update --
+        not truly partial. Additional fields update only when present.
+      properties:
+        first_name: {type: string}
+        middle_name: {type: string}
+        last_name: {type: string}
+        date_of_birth: {type: string, format: date}
+        gender: {type: string}
+        email: {type: string}
+        address: {type: string}
+
+    SavingsAccount:
+      type: object
+      properties:
+        id: {type: integer}
+        account_no: {type: string}
+        member_id: {type: integer}
+        product_id: {type: integer}
+        balance: {type: string, example: "1250.00"}
+        status: {type: string, enum: [active, closed, dormant]}
+        opened_at: {type: string, format: date-time, nullable: true}
+        closed_at: {type: string, format: date-time, nullable: true}
+
+    SavingsTransaction:
+      type: object
+      properties:
+        id: {type: integer}
+        account_id: {type: integer}
+        kind: {type: string, enum: [deposit, withdrawal, interest, fee, adjustment]}
+        amount: {type: string}
+        balance_after: {type: string}
+        posted_at: {type: string, format: date-time, nullable: true}
+        posted_by_user_id: {type: integer, nullable: true}
+        approved_by_user_id: {type: integer, nullable: true}
+        approval_reason: {type: string, nullable: true}
+        notes: {type: string, nullable: true}
+
+    SavingsDepositRequest:
+      type: object
+      required: [account_id, amount]
+      properties:
+        account_id: {type: integer}
+        amount: {type: string, description: Positive decimal, 2dp.}
+        notes: {type: string}
+
+    SavingsWithdrawalRequest:
+      type: object
+      required: [account_id, amount]
+      properties:
+        account_id: {type: integer}
+        amount: {type: string}
+        approver_username:
+          type: string
+          description: |
+            Required when amount > TenantConfig.settings.maker_checker_threshold.
+            Approver must be a different user holding savings.approve.
+        approver_password: {type: string, format: password}
+        approval_reason: {type: string}
+        notes: {type: string}
+
+    ShareAccount:
+      type: object
+      properties:
+        id: {type: integer}
+        member_id: {type: integer}
+        product_id: {type: integer}
+        shares_held: {type: integer}
+        opened_at: {type: string, format: date-time, nullable: true}
+
+    ShareTransaction:
+      type: object
+      properties:
+        id: {type: integer}
+        account_id: {type: integer}
+        kind: {type: string, enum: [purchase, redeem, transfer_out, transfer_in, dividend, adjustment]}
+        shares: {type: integer}
+        amount: {type: string}
+        posted_at: {type: string, format: date-time, nullable: true}
+        posted_by_user_id: {type: integer, nullable: true}
+        notes: {type: string, nullable: true}
+        overridden_by_user_id: {type: integer, nullable: true}
+        override_reason: {type: string, nullable: true}
+
+    SharePurchaseRequest:
+      type: object
+      required: [account_id, shares]
+      properties:
+        account_id: {type: integer}
+        shares: {type: integer, minimum: 1}
+        notes: {type: string}
+
+    LoanApplication:
+      type: object
+      properties:
+        id: {type: integer}
+        member_id: {type: integer}
+        product_id: {type: integer}
+        requested_amount: {type: string}
+        requested_term_months: {type: integer}
+        purpose: {type: string, nullable: true}
+        status:
+          type: string
+          enum: [draft, submitted, under_review, approved, rejected, withdrawn, disbursed]
+        created_at: {type: string, format: date-time}
+        submitted_at: {type: string, format: date-time, nullable: true}
+        reviewed_at: {type: string, format: date-time, nullable: true}
+        approved_at: {type: string, format: date-time, nullable: true}
+
+    Loan:
+      type: object
+      properties:
+        id: {type: integer}
+        application_id: {type: integer, nullable: true}
+        member_id: {type: integer}
+        product_id: {type: integer}
+        principal: {type: string}
+        balance_principal: {type: string}
+        balance_interest: {type: string}
+        balance_penalty: {type: string}
+        balance_credit: {type: string}
+        status: {type: string}
+        days_past_due: {type: integer}
+
+    LoanApplicationCreateRequest:
+      type: object
+      required: [member_id, product_id, requested_amount, requested_term_months]
+      properties:
+        member_id: {type: integer}
+        product_id: {type: integer}
+        requested_amount: {type: string}
+        requested_term_months: {type: integer, minimum: 1}
+        purpose: {type: string}
+
+    LoanRepaymentRequest:
+      type: object
+      required: [amount]
+      properties:
+        amount: {type: string, description: Positive decimal.}
+
+    ParBucket:
+      type: object
+      required: [bucket, label, loan_count, outstanding, overdue]
+      properties:
+        bucket: {type: string, enum: ["1", "2", "3", "4", "5"]}
+        label: {type: string, example: Performing}
+        loan_count: {type: integer}
+        outstanding: {type: string}
+        overdue: {type: string}
+
+    ParReport:
+      type: object
+      required: [as_of, buckets, totals]
+      properties:
+        as_of: {type: string, format: date}
+        buckets:
+          type: array
+          minItems: 5
+          maxItems: 5
+          items: {$ref: "#/components/schemas/ParBucket"}
+        totals:
+          type: object
+          required: [loan_count, outstanding, overdue, par_ratio]
+          properties:
+            loan_count: {type: integer}
+            outstanding: {type: string}
+            overdue: {type: string}
+            par_ratio: {type: string, example: "0.0412"}
+
+    PortfolioProductEntry:
+      type: object
+      properties:
+        product_id: {type: integer}
+        product_code: {type: string, nullable: true}
+        product_name: {type: string, nullable: true}
+        loan_count: {type: integer}
+        outstanding: {type: string}
+        principal: {type: string}
+        status_breakdown:
+          type: object
+          properties:
+            active: {type: integer}
+            in_arrears: {type: integer}
+
+    PortfolioReport:
+      type: object
+      required: [as_of, by_product, totals]
+      properties:
+        as_of: {type: string, format: date}
+        by_product:
+          type: array
+          items: {$ref: "#/components/schemas/PortfolioProductEntry"}
+        totals:
+          type: object
+          required: [loan_count, outstanding, principal]
+          properties:
+            loan_count: {type: integer}
+            outstanding: {type: string}
+            principal: {type: string}
+
+paths:
+  /ping:
+    get:
+      tags: [Health]
+      summary: Liveness probe
+      description: Unauthenticated liveness check.
+      security: []
+      responses:
+        "200":
+          description: Service is up
+          headers:
+            X-Request-ID: {$ref: "#/components/headers/X-Request-ID"}
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/PingResponse"}
+
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Exchange credentials for access + refresh tokens
+      description: |
+        Requires tenant context via X-Tenant header or subdomain.
+        Rejects PRIVILEGED_ROLES (tenant_admin, manager, accountant,
+        platform_admin) with 422 2fa_required -- browser is the only
+        2FA path today. Rate-limited to 10/minute per IP.
+      security: []
+      parameters:
+        - $ref: "#/components/parameters/XTenant"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/LoginRequest"}
+      responses:
+        "200":
+          description: Authenticated
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/LoginResponse"}
+        "400":
+          description: Missing credentials or tenant context
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "422":
+          description: 2fa_required for privileged roles
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+        "429":
+          $ref: "#/components/responses/RateLimited"
+
+  /auth/refresh:
+    post:
+      tags: [Auth]
+      summary: Rotate the token pair
+      description: |
+        Authorization header must carry the refresh token (not the
+        access token). Single-use: on success the old jti is revoked
+        and a fresh pair is issued. Replay of a used refresh token
+        returns 401 token_revoked.
+      responses:
+        "200":
+          description: New token pair
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/RefreshResponse"}
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /auth/logout:
+    post:
+      tags: [Auth]
+      summary: Revoke the current token pair
+      description: |
+        Access-token required. Revokes the shared access/refresh jti.
+        Returns 204 on success. A second logout with the same token
+        returns 401 token_revoked (blocklist loader fires before the
+        view runs).
+      responses:
+        "204":
+          description: Token revoked
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /members:
+    get:
+      tags: [Members]
+      summary: List members
+      parameters:
+        - name: status
+          in: query
+          schema: {type: string}
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/PerPage"
+      responses:
+        "200":
+          description: Paginated members
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/PaginationEnvelope"
+                  - type: object
+                    properties:
+                      items:
+                        type: array
+                        items: {$ref: "#/components/schemas/Member"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+    post:
+      tags: [Members]
+      summary: Create member
+      parameters:
+        - $ref: "#/components/parameters/Idempotency-Key"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/MemberCreateRequest"}
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  item: {$ref: "#/components/schemas/Member"}
+        "400": {$ref: "#/components/responses/ValidationError"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "409": {$ref: "#/components/responses/Conflict"}
+        "422": {$ref: "#/components/responses/ValidationError"}
+
+  /members/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: {type: integer}
+    get:
+      tags: [Members]
+      summary: Member detail
+      responses:
+        "200":
+          description: Member
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  item: {$ref: "#/components/schemas/Member"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+    patch:
+      tags: [Members]
+      summary: Update member
+      description: Requires first_name and last_name (MemberService contract).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/MemberUpdateRequest"}
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  item: {$ref: "#/components/schemas/Member"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "422": {$ref: "#/components/responses/ValidationError"}
+
+  /savings/accounts:
+    get:
+      tags: [Savings]
+      summary: List savings accounts
+      parameters:
+        - name: member_id
+          in: query
+          schema: {type: integer}
+        - name: product_id
+          in: query
+          schema: {type: integer}
+        - name: status
+          in: query
+          schema: {type: string, enum: [active, closed, dormant]}
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/PerPage"
+      responses:
+        "200":
+          description: Paginated accounts
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/PaginationEnvelope"
+                  - type: object
+                    properties:
+                      items:
+                        type: array
+                        items: {$ref: "#/components/schemas/SavingsAccount"}
+        "400": {$ref: "#/components/responses/ValidationError"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+
+  /savings/deposits:
+    post:
+      tags: [Savings]
+      summary: Post a deposit
+      parameters:
+        - $ref: "#/components/parameters/Idempotency-Key"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/SavingsDepositRequest"}
+      responses:
+        "201":
+          description: Posted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  item: {$ref: "#/components/schemas/SavingsTransaction"}
+        "400": {$ref: "#/components/responses/ValidationError"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "409": {$ref: "#/components/responses/Conflict"}
+        "422": {$ref: "#/components/responses/ValidationError"}
+
+  /savings/withdrawals:
+    post:
+      tags: [Savings]
+      summary: Post a withdrawal
+      description: |
+        Withdrawals above TenantConfig.settings.maker_checker_threshold
+        require approver_username and approver_password in the request
+        body. The approver must be a different user holding
+        savings.approve. Four refusal codes surface as 422:
+        approval_required, approval_invalid_credentials,
+        self_approval_refused, approver_lacks_permission.
+      parameters:
+        - $ref: "#/components/parameters/Idempotency-Key"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/SavingsWithdrawalRequest"}
+      responses:
+        "201":
+          description: Posted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  item: {$ref: "#/components/schemas/SavingsTransaction"}
+        "400": {$ref: "#/components/responses/ValidationError"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "409": {$ref: "#/components/responses/Conflict"}
+        "422": {$ref: "#/components/responses/ValidationError"}
+
+  /shares/accounts:
+    get:
+      tags: [Shares]
+      summary: List share accounts
+      parameters:
+        - name: member_id
+          in: query
+          schema: {type: integer}
+        - name: product_id
+          in: query
+          schema: {type: integer}
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/PerPage"
+      responses:
+        "200":
+          description: Paginated share accounts
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/PaginationEnvelope"
+                  - type: object
+                    properties:
+                      items:
+                        type: array
+                        items: {$ref: "#/components/schemas/ShareAccount"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+
+  /shares/purchases:
+    post:
+      tags: [Shares]
+      summary: Buy shares
+      parameters:
+        - $ref: "#/components/parameters/Idempotency-Key"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/SharePurchaseRequest"}
+      responses:
+        "201":
+          description: Posted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  item: {$ref: "#/components/schemas/ShareTransaction"}
+        "400": {$ref: "#/components/responses/ValidationError"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "409": {$ref: "#/components/responses/Conflict"}
+        "422": {$ref: "#/components/responses/ValidationError"}
+
+  /loans:
+    get:
+      tags: [Loans]
+      summary: List loan applications
+      parameters:
+        - name: status
+          in: query
+          schema: {type: string}
+        - name: member_id
+          in: query
+          schema: {type: integer}
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/PerPage"
+      responses:
+        "200":
+          description: Paginated applications
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/PaginationEnvelope"
+                  - type: object
+                    properties:
+                      items:
+                        type: array
+                        items: {$ref: "#/components/schemas/LoanApplication"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+    post:
+      tags: [Loans]
+      summary: Create loan application (draft)
+      parameters:
+        - $ref: "#/components/parameters/Idempotency-Key"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/LoanApplicationCreateRequest"}
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  item: {$ref: "#/components/schemas/LoanApplication"}
+        "400": {$ref: "#/components/responses/ValidationError"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "409": {$ref: "#/components/responses/Conflict"}
+        "422": {$ref: "#/components/responses/ValidationError"}
+
+  /loans/{id}:
+    get:
+      tags: [Loans]
+      summary: Loan application detail
+      description: |
+        <id> is a LoanApplication.id. The repayment endpoint resolves
+        the disbursed Loan via Loan.application_id == application.id.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer}
+      responses:
+        "200":
+          description: Application
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  item: {$ref: "#/components/schemas/LoanApplication"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+
+  /loans/{id}/repayments:
+    post:
+      tags: [Loans]
+      summary: Post a repayment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer}
+          description: LoanApplication.id
+        - $ref: "#/components/parameters/Idempotency-Key"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/LoanRepaymentRequest"}
+      responses:
+        "201":
+          description: Posted. Returns the mutated Loan.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  item: {$ref: "#/components/schemas/Loan"}
+        "400": {$ref: "#/components/responses/ValidationError"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404":
+          description: Application or disbursed Loan not found
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+        "409": {$ref: "#/components/responses/Conflict"}
+        "422": {$ref: "#/components/responses/ValidationError"}
+
+  /reports/par:
+    get:
+      tags: [Reports]
+      summary: Portfolio at risk by aging bucket
+      parameters:
+        - $ref: "#/components/parameters/AsOf"
+      responses:
+        "200":
+          description: PAR report
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/ParReport"}
+        "400": {$ref: "#/components/responses/ValidationError"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+
+  /reports/portfolio:
+    get:
+      tags: [Reports]
+      summary: Loan portfolio by product and status
+      parameters:
+        - $ref: "#/components/parameters/AsOf"
+      responses:
+        "200":
+          description: Portfolio report
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/PortfolioReport"}
+        "400": {$ref: "#/components/responses/ValidationError"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}

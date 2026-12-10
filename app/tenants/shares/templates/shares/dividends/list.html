@@ -1,0 +1,48 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+<div class="page-header">
+  <h1>Dividends</h1>
+  {% if has_perm('shares.dividend.declare') %}
+    <a class="btn btn-primary"
+       href="{{ url_for('shares.new_dividend') }}">
+      Declare dividend
+    </a>
+  {% endif %}
+</div>
+
+{% if not declarations %}
+  <p class="muted">No dividends declared yet.</p>
+{% else %}
+  <table class="table">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Declared on</th>
+        <th>Ex-date</th>
+        <th>Total</th>
+        <th>Shares</th>
+        <th>Rate / share</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for d in declarations %}
+        <tr>
+          <td>
+            <a href="{{ url_for('shares.dividend_detail',
+                                declaration_id=d.id) }}">
+              {{ d.id }}
+            </a>
+          </td>
+          <td>{{ d.declared_on }}</td>
+          <td>{{ d.ex_date }}</td>
+          <td>{{ d.total_amount }}</td>
+          <td>{{ d.total_shares }}</td>
+          <td>{{ d.rate_per_share }}</td>
+          <td>{{ d.status }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endif %}
+{% endblock %}

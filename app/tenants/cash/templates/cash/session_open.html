@@ -1,0 +1,29 @@
+{% extends "layouts/base.html" %}
+{% block title %}Open cash session{% endblock %}
+{% block content %}
+<h1>Open cash session</h1>
+<form method="post" novalidate>
+  {{ form.hidden_tag() }}
+  <div class="mb-3">
+    {{ form.branch_id.label(class="form-label") }}
+    {{ form.branch_id(class="form-select") }}
+    {% for e in form.branch_id.errors %}<div class="text-danger">{{ e }}</div>{% endfor %}
+  </div>
+  <div class="mb-3">
+    {{ form.opening_amount.label(class="form-label") }}
+    {{ form.opening_amount(class="form-control") }}
+    {% if form.opening_amount.description %}<small class="form-text">{{ form.opening_amount.description }}</small>{% endif %}
+    {% for e in form.opening_amount.errors %}<div class="text-danger">{{ e }}</div>{% endfor %}
+  </div>
+
+  <h2 class="h5">Denomination count (optional)</h2>
+  <p class="text-muted">
+    Leave blank if you are not counting denominations. If you do
+    count, the total must equal the opening amount above.
+  </p>
+  {% include "cash/denominations.html" %}
+
+  <button class="btn btn-primary" type="submit">{{ form.submit.label.text }}</button>
+  <a class="btn btn-secondary" href="{{ url_for('cash.list_sessions') }}">Cancel</a>
+</form>
+{% endblock %}

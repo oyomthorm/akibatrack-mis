@@ -1,0 +1,92 @@
+{% extends "layouts/base.html" %}
+{% block title %}Invoice {{ invoice.invoice_number }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+  <h3>Invoice <code>{{ invoice.invoice_number }}</code></h3>
+  <a class="btn btn-outline-secondary"
+     href="{{ url_for('billing.receipt', invoice_id=invoice.id) }}">Receipt</a>
+</div>
+
+<div class="row mb-3">
+  <div class="col-md-6">
+    <p><strong>Period:</strong> {{ invoice.period_start.date() }} &rarr; {{ invoice.period_end.date() }}</p>
+    <p><strong>Issued:</strong> {{ invoice.issue_date.date() }}</p>
+    <p><strong>Due:</strong> {{ invoice.due_date.date() if invoice.due_date }}</p>
+    <p><strong>Status:</strong> <span class="badge bg-info">{{ invoice.status }}</span></p>
+  </div>
+  <div class="col-md-6">
+    <p><strong>Subtotal:</strong> {{ invoice.subtotal|ugx }}</p>
+    <p><strong>Tax:</strong> {{ invoice.tax|ugx }}</p>
+    <p><strong>Total:</strong> {{ invoice.total|ugx }}</p>
+    <p><strong>Paid:</strong> {{ invoice.amount_paid|ugx }}</p>
+  </div>
+</div>
+
+<table class="table">
+  <thead><tr><th>Description</th><th>Qty</th><th>Unit</th><th>Amount</th></tr></thead>
+  <tbody>
+  {% for l in invoice.lines %}
+    <tr>
+      <td>{{ l.description }}</td>
+      <td>{{ l.quantity }}</td>
+      <td>{{ l.unit_price|ugx }}</td>
+      <td>{{ l.amount|ugx }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+{% if invoice.payments %}
+<h5>Payments</h5>
+<table class="table table-sm">
+  <thead><tr><th>When</th><th>Method</th><th>Ref</th><th>Amount</th></tr></thead>
+  <tbody>
+  {% for p in invoice.payments %}
+    <tr>
+      <td>{{ p.paid_at or p.created_at }}</td>
+      <td>{{ p.method }}</td>
+      <td><code>{{ p.provider_ref or '-' }}</code></td>
+      <td>{{ p.amount|ugx }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+
+{% if invoice.status != 'paid' and invoice.status != 'void' %}
+<div class="row g-3">
+  <div class="col-md-4">
+    <div class="card"><div class="card-body">
+      <h6>Mark paid</h6>
+      <form method="post" action="{{ url_for('billing.mark_paid', invoice_id=invoice.id) }}">
+        {{ mark_form.hidden_tag() }}
+        <div class="mb-2">{{ mark_form.amount(class="form-control") }}</div>
+        <div class="mb-2">{{ mark_form.method(class="form-select") }}</div>
+        <div class="mb-2">{{ mark_form.reference(class="form-control", placeholder="Reference") }}</div>
+        <button class="btn btn-success btn-sm">Mark paid</button>
+      </form>
+    </div></div>
+  </div>
+  <div class="col-md-4">
+    <div class="card"><div class="card-body">
+      <h6>Pay via MoMo (stub)</h6>
+      <form method="post" action="{{ url_for('billing.pay_momo', invoice_id=invoice.id) }}">
+        {{ momo_form.hidden_tag() }}
+        <div class="mb-2">{{ momo_form.msisdn(class="form-control", placeholder="2567...") }}</div>
+        <button class="btn btn-primary btn-sm">Send request</button>
+      </form>
+    </div></div>
+  </div>
+  <div class="col-md-4">
+    <div class="card"><div class="card-body">
+      <h6>Void</h6>
+      <form method="post" action="{{ url_for('billing.void_invoice', invoice_id=invoice.id) }}">
+        {{ void_form.hidden_tag() }}
+        <div class="mb-2">{{ void_form.reason(class="form-control", rows=2) }}</div>
+        <button class="btn btn-outline-danger btn-sm">Void</button>
+      </form>
+    </div></div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

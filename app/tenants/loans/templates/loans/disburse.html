@@ -1,0 +1,44 @@
+{% extends "layouts/base.html" %}
+{% block title %}Disburse loan #{{ loan.id }}{% endblock %}
+{% block content %}
+<div class="container mt-4" style="max-width: 700px">
+  <h2>Disburse loan #{{ loan.id }}</h2>
+
+  <div class="card mt-3">
+    <div class="card-body">
+      <dl class="row mb-0">
+        <dt class="col-sm-4">Principal</dt>
+        <dd class="col-sm-8">{{ '{:,.2f}'.format(loan.principal) }} UGX</dd>
+        <dt class="col-sm-4">Interest method</dt>
+        <dd class="col-sm-8">{{ loan.interest_method|replace('_', ' ')|title }}</dd>
+        <dt class="col-sm-4">Monthly rate</dt>
+        <dd class="col-sm-8">{{ '%.2f'|format(loan.interest_rate) }}%</dd>
+        <dt class="col-sm-4">Term</dt>
+        <dd class="col-sm-8">{{ loan.term_months }} months
+          ({{ loan.schedule_frequency|title }})</dd>
+      </dl>
+    </div>
+  </div>
+
+  <form method="post" novalidate class="mt-3">
+    {{ form.hidden_tag() }}
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label">{{ form.disbursement_date.label.text }}</label>
+        {{ form.disbursement_date(class="form-control" + (" is-invalid" if form.disbursement_date.errors else ""), type="date") }}
+        {% for e in form.disbursement_date.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">{{ form.first_due_date.label.text }}</label>
+        {{ form.first_due_date(class="form-control" + (" is-invalid" if form.first_due_date.errors else ""), type="date") }}
+        {% for e in form.first_due_date.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+      </div>
+    </div>
+    <div class="mt-4">
+      <button type="submit" class="btn btn-success">Disburse</button>
+      <a href="{{ url_for('loans.loan_detail', loan_id=loan.id) }}"
+         class="btn btn-outline-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

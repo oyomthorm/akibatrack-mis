@@ -1,0 +1,20 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+<div class="container py-4" style="max-width: 640px;">
+  <h1>New loan — Cycle {{ cycle.cycle_number }}</h1>
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+    <div class="mb-3">{{ form.member_id.label(class="form-label") }}{{ form.member_id(class="form-select") }}</div>
+    <div class="row">
+      <div class="col-md-4 mb-3">{{ form.principal.label(class="form-label") }}{{ form.principal(class="form-control", step="0.01") }}</div>
+      <div class="col-md-4 mb-3">{{ form.term_meetings.label(class="form-label") }}{{ form.term_meetings(class="form-select") }}</div>
+      <div class="col-md-4 mb-3">{{ form.interest_rate.label(class="form-label") }}{{ form.interest_rate(class="form-control", step="0.0001") }}</div>
+    </div>
+    <div class="mb-3">{{ form.purpose_text.label(class="form-label") }}{{ form.purpose_text(class="form-control", rows="2") }}</div>
+    <div class="d-flex justify-content-between">
+      <a class="btn btn-outline-secondary" href="{{ url_for("group.loans_list") }}">Cancel</a>
+      {{ form.submit(class="btn btn-primary") }}
+    </div>
+  </form>
+</div>
+{% endblock %}

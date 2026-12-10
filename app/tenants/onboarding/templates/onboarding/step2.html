@@ -1,0 +1,87 @@
+{% extends "onboarding/base.html" %}
+{% block title %}Step 2 · Admin account{% endblock %}
+
+{% block content %}
+{% with step=step %}{% include "onboarding/partials/_steps.html" %}{% endwith %}
+
+<div class="card-wizard">
+  <div class="card-body">
+    <h2 class="wizard-title">Create your admin account</h2>
+    <p class="wizard-subtitle">
+      You will be the first administrator of
+      <strong>{{ wizard.name }}</strong>.
+    </p>
+
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+
+      {% with field=form.admin_full_name %}{% include "onboarding/partials/_field.html" %}{% endwith %}
+      {% with field=form.admin_email %}{% include "onboarding/partials/_field.html" %}{% endwith %}
+      {% with field=form.admin_phone %}{% include "onboarding/partials/_field.html" %}{% endwith %}
+
+      <div class="field-group">
+        {{ form.password.label(class="form-label") }}
+        {{ form.password(class=("form-control is-invalid" if form.password.errors else "form-control"),
+                          autocomplete="new-password", id="pw") }}
+        <div class="pw-meter"><span id="pw-bar" style="width:0;"></span></div>
+        <div class="form-text" id="pw-hint">At least 8 characters. Longer is better.</div>
+        {% for e in form.password.errors %}
+          <div class="invalid-feedback d-block">{{ e }}</div>
+        {% endfor %}
+      </div>
+
+      {% with field=form.password_confirm %}{% include "onboarding/partials/_field.html" %}{% endwith %}
+
+      <div class="form-check mb-3">
+        {{ form.accept_terms(class="form-check-input") }}
+        {{ form.accept_terms.label(class="form-check-label") }}
+        {% for e in form.accept_terms.errors %}
+          <div class="invalid-feedback d-block">{{ e }}</div>
+        {% endfor %}
+      </div>
+
+      <div class="d-grid gap-2 mt-4">
+        {{ form.submit(class="btn btn-primary") }}
+        <a href="{{ url_for('onboarding.step1') }}" class="btn btn-link text-muted">
+          <i class="bi bi-arrow-left"></i> Back
+        </a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Live password strength meter
+  (function(){
+    var input = document.getElementById('pw');
+    var bar = document.getElementById('pw-bar');
+    var hint = document.getElementById('pw-hint');
+    if (!input || !bar) return;
+
+    function score(v) {
+      var s = 0;
+      if (!v) return 0;
+      if (v.length >= 8) s++;
+      if (v.length >= 12) s++;
+      if (/[A-Z]/.test(v)) s++;
+      if (/[a-z]/.test(v)) s++;
+      if (/[0-9]/.test(v)) s++;
+      if (/[^A-Za-z0-9]/.test(v)) s++;
+      return Math.min(s, 6);
+    }
+
+    input.addEventListener('input', function(){
+      var s = score(input.value);
+      var pct = Math.round((s / 6) * 100);
+      bar.style.width = pct + '%';
+      bar.className = '';
+      if (s <= 2) { bar.classList.add('pw-weak');   hint.textContent = 'Weak — add length and variety.'; }
+      else if (s === 3) { bar.classList.add('pw-fair');   hint.textContent = 'Fair — add uppercase, numbers, or symbols.'; }
+      else if (s <= 5) { bar.classList.add('pw-good');   hint.textContent = 'Good.'; }
+      else { bar.classList.add('pw-strong'); hint.textContent = 'Strong.'; }
+    });
+  })();
+</script>
+{% endblock %}

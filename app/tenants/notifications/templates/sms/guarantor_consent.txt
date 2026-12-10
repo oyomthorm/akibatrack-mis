@@ -1,0 +1,1 @@
+You've been named as a guarantor for {{ applicant_name }}'s loan. Accept or decline: {{ consent_url }}. Link valid for {{ expires_days }} days. Reply STOP to opt out.

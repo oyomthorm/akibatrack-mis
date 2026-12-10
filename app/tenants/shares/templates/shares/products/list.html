@@ -1,0 +1,35 @@
+{% extends "layouts/base.html" %}
+{% block title %}Share products{% endblock %}
+{% block content %}
+<h1>Share products</h1>
+{% if has_perm('shares.product.manage') %}
+  <a class="btn btn-primary" href="{{ url_for('shares.new_product') }}">New product</a>
+{% endif %}
+<table class="table mt-3">
+  <thead><tr>
+    <th>Code</th><th>Name</th>
+    <th class="text-end">Par value</th>
+    <th class="text-end">Minimum shares</th>
+    <th>Active</th><th></th>
+  </tr></thead>
+  <tbody>
+  {% for p in products %}
+    <tr>
+      <td>{{ p.code }}</td>
+      <td>{{ p.name }}</td>
+      <td class="text-end">{{ '%.2f'|format(p.par_value) }}</td>
+      <td class="text-end">{{ p.minimum_shares }}</td>
+      <td>{{ 'Yes' if p.active else 'No' }}</td>
+      <td>
+        {% if has_perm('shares.product.manage') %}
+          <a class="btn btn-sm btn-secondary"
+             href="{{ url_for('shares.edit_product', product_id=p.id) }}">Edit</a>
+        {% endif %}
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6">No products yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

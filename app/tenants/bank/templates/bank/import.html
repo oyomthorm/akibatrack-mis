@@ -1,0 +1,42 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+<div class="container py-4">
+  <h1 class="h3 mb-4">Import bank statement</h1>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}
+      <div class="alert alert-{{ cat }} alert-dismissible fade show" role="alert">
+        {{ msg }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    {% endfor %}
+  {% endwith %}
+
+  {% if not has_accounts %}
+    <div class="alert alert-warning">
+      No active bank accounts. Create one before importing a statement.
+    </div>
+    <a href="{{ url_for('bank.index') }}" class="btn btn-link">Back</a>
+  {% else %}
+    <form method="post" enctype="multipart/form-data" class="col-md-6">
+      {{ form.hidden_tag() }}
+      <div class="mb-3">
+        {{ form.bank_account_id.label(class="form-label") }}
+        {{ form.bank_account_id(class="form-select") }}
+        {% for err in form.bank_account_id.errors %}
+          <div class="text-danger small">{{ err }}</div>
+        {% endfor %}
+      </div>
+      <div class="mb-3">
+        {{ form.file.label(class="form-label") }}
+        {{ form.file(class="form-control") }}
+        {% for err in form.file.errors %}
+          <div class="text-danger small">{{ err }}</div>
+        {% endfor %}
+      </div>
+      <button type="submit" class="btn btn-primary">Import</button>
+      <a href="{{ url_for('bank.index') }}" class="btn btn-link">Cancel</a>
+    </form>
+  {% endif %}
+</div>
+{% endblock %}

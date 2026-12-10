@@ -1,0 +1,65 @@
+{% extends "layouts/base.html" %}
+{% block title %}Governance — History{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Governance History</h2>
+    <a href="{{ url_for('governance.governance_list') }}"
+       class="btn btn-sm btn-outline-secondary">Back to Roster</a>
+  </div>
+
+  <form method="get" class="mb-3 d-flex align-items-center gap-2">
+    <label for="as_of" class="form-label mb-0">As of</label>
+    <input type="date" id="as_of" name="as_of"
+           value="{{ as_of.strftime('%Y-%m-%d') }}"
+           class="form-control form-control-sm" style="width:auto">
+    <button type="submit" class="btn btn-sm btn-primary">Show</button>
+    <a href="{{ url_for('governance.governance_history') }}"
+       class="btn btn-sm btn-outline-secondary">Today</a>
+  </form>
+
+  <p class="text-muted">
+    Appointments active on <strong>{{ as_of.strftime('%Y-%m-%d') }}</strong>
+    (term_start ≤ date ≤ term_end, or term_end null).
+  </p>
+
+  {% if rows %}
+    <div class="table-responsive">
+      <table class="table table-striped align-middle">
+        <thead>
+          <tr>
+            <th>Body</th>
+            <th>Position</th>
+            <th>Person</th>
+            <th>Term start</th>
+            <th>Term end</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in rows %}
+            <tr>
+              <td><code>{{ r.body_code }}</code></td>
+              <td>{{ r.position_code }}</td>
+              <td>{{ r.person_username }}</td>
+              <td>{{ r.term_start.strftime('%Y-%m-%d') }}</td>
+              <td>{{ r.term_end.strftime('%Y-%m-%d') if r.term_end else '—' }}</td>
+              <td>
+                {% if r.status == 'ACTIVE' %}
+                  <span class="badge bg-success">{{ r.status }}</span>
+                {% elif r.status in ('REMOVED', 'RESIGNED') %}
+                  <span class="badge bg-warning text-dark">{{ r.status }}</span>
+                {% else %}
+                  <span class="badge bg-secondary">{{ r.status }}</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="alert alert-info">No appointments on that date.</div>
+  {% endif %}
+</div>
+{% endblock %}

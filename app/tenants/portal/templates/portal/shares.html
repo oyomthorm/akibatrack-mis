@@ -1,0 +1,29 @@
+{% extends "portal/base.html" %}
+{% block title %}Shares — {{ member_label() }} Portal{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3"><i class="bi bi-pie-chart"></i> Shares</h1>
+{% if not accounts %}
+  <div class="alert alert-secondary">No share accounts yet.</div>
+{% else %}
+<div class="card shadow-sm">
+  <table class="table table-hover mb-0">
+    <thead class="table-light">
+      <tr>
+        <th>Product</th>
+        <th class="text-end">Shares held</th>
+        <th>Opened</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for a in accounts %}
+      <tr>
+        <td>{{ a.product.name if a.product else "—" }}</td>
+        <td class="text-end">{{ a.shares_held }}</td>
+        <td>{{ a.opened_at.strftime("%Y-%m-%d") if a.opened_at else "—" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}

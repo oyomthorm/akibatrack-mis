@@ -1,0 +1,94 @@
+{% extends "layouts/base.html" %}
+{% block title %}{{ branch.name }}{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4 class="mb-0">
+    <code>{{ branch.code }}</code> — {{ branch.name }}
+    {% if not branch.active %}
+      <span class="badge bg-secondary">Inactive</span>
+    {% endif %}
+  </h4>
+  <div>
+    <a class="btn btn-sm btn-outline-secondary"
+       href="{{ url_for('organization.list_branches') }}">
+      Back
+    </a>
+    {% if current_user and current_user.has_role('tenant_admin', 'manager') %}
+      <a class="btn btn-sm btn-outline-primary"
+         href="{{ url_for('organization.edit', branch_id=branch.id) }}">
+        Edit
+      </a>
+      {% if branch.active %}
+        <form method="post"
+              action="{{ url_for('organization.deactivate', branch_id=branch.id) }}"
+              class="d-inline">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-sm btn-outline-warning">
+            Deactivate
+          </button>
+        </form>
+      {% else %}
+        <form method="post"
+              action="{{ url_for('organization.activate', branch_id=branch.id) }}"
+              class="d-inline">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-sm btn-outline-success">
+            Activate
+          </button>
+        </form>
+      {% endif %}
+      <a class="btn btn-sm btn-outline-danger"
+         href="{{ url_for('organization.delete', branch_id=branch.id) }}">
+        Delete
+      </a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <dl class="row mb-0">
+      <dt class="col-sm-3">Code</dt>
+      <dd class="col-sm-9"><code>{{ branch.code }}</code></dd>
+
+      <dt class="col-sm-3">Name</dt>
+      <dd class="col-sm-9">{{ branch.name }}</dd>
+
+      <dt class="col-sm-3">Address</dt>
+      <dd class="col-sm-9">{{ branch.address or '—' }}</dd>
+
+      <dt class="col-sm-3">Phone</dt>
+      <dd class="col-sm-9">{{ branch.phone or '—' }}</dd>
+
+      <dt class="col-sm-3">Status</dt>
+      <dd class="col-sm-9">
+        {% if branch.active %}
+          <span class="badge bg-success">Active</span>
+        {% else %}
+          <span class="badge bg-secondary">Inactive</span>
+        {% endif %}
+      </dd>
+
+      <dt class="col-sm-3">Users assigned</dt>
+      <dd class="col-sm-9">
+        {{ user_count }}
+        <small class="text-muted">
+          (user-to-branch assignment UI is Phase 1 Part 11)
+        </small>
+      </dd>
+
+      <dt class="col-sm-3">Created</dt>
+      <dd class="col-sm-9">
+        <small>{{ branch.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+      </dd>
+
+      <dt class="col-sm-3">Last updated</dt>
+      <dd class="col-sm-9">
+        <small>{{ branch.updated_at.strftime('%Y-%m-%d %H:%M') }}</small>
+      </dd>
+    </dl>
+  </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "layouts/base.html" %}
+{% block title %}{{ product.name }}{% endblock %}
+{% block content %}
+<h1>{{ product.name }} <small class="text-muted">{{ product.code }}</small></h1>
+<dl class="row">
+  <dt class="col-sm-3">Interest method</dt><dd class="col-sm-9">{{ product.interest_method }}</dd>
+  <dt class="col-sm-3">Display rate</dt><dd class="col-sm-9">{{ '%.2f'|format(product.interest_rate) }}%</dd>
+  <dt class="col-sm-3">Minimum balance</dt><dd class="col-sm-9">{{ '%.2f'|format(product.minimum_balance) }}</dd>
+  <dt class="col-sm-3">Monthly fee</dt><dd class="col-sm-9">{{ '%.2f'|format(product.monthly_fee) }}</dd>
+  <dt class="col-sm-3">Term</dt><dd class="col-sm-9">{{ product.term_months ~ ' months' if product.term_months else '—' }}</dd>
+  <dt class="col-sm-3">Active</dt><dd class="col-sm-9">{{ 'Yes' if product.active else 'No' }}</dd>
+</dl>
+
+{% if has_perm('savings.product.manage') %}
+  <a class="btn btn-secondary" href="{{ url_for('savings.edit_product', product_id=product.id) }}">Edit</a>
+  <form class="d-inline" method="post"
+        action="{{ url_for('savings.' ~ ('deactivate_product' if product.active else 'activate_product'), product_id=product.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn btn-warning" type="submit">
+      {{ 'Deactivate' if product.active else 'Activate' }}
+    </button>
+  </form>
+{% endif %}
+
+<h2 class="mt-4">Rate history</h2>
+<table class="table">
+  <thead><tr><th>Effective from</th><th class="text-end">Annual rate</th></tr></thead>
+  <tbody>
+  {% for r in rates %}
+    <tr><td>{{ r.effective_from.isoformat() }}</td>
+        <td class="text-end">{{ '%.2f'|format(r.annual_rate) }}%</td></tr>
+  {% else %}
+    <tr><td colspan="2">No rates recorded yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+{% if has_perm('savings.product.manage') %}
+<form method="post" action="{{ url_for('savings.add_rate', product_id=product.id) }}" class="row g-2">
+  {{ rate_form.hidden_tag() }}
+  <div class="col-auto">
+    {{ rate_form.annual_rate.label(class="form-label") }}
+    {{ rate_form.annual_rate(class="form-control") }}
+  </div>
+  <div class="col-auto">
+    {{ rate_form.effective_from.label(class="form-label") }}
+    {{ rate_form.effective_from(class="form-control") }}
+  </div>
+  <div class="col-auto align-self-end">
+    <button class="btn btn-primary" type="submit">Add rate</button>
+  </div>
+</form>
+{% endif %}
+{% endblock %}

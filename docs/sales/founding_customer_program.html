@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Founding Customer Program -- Jamii Sacco MIS</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#333;margin:0;background:#fafafa;line-height:1.65;-webkit-font-smoothing:antialiased}
+.hero{background:linear-gradient(135deg,#142850 0%,#1f3a63 100%);color:white;padding:80px 20px 70px;text-align:center}
+.hero h1{margin:0;font-size:48px;font-weight:700;letter-spacing:-0.5px}
+.hero .tagline{margin:22px auto 0;font-size:22px;max-width:760px;line-height:1.45;opacity:.95}
+.hero .proof{margin:32px auto 0;font-size:15px;color:#c8b47a;letter-spacing:0.3px}
+.wrap{max-width:960px;margin:0 auto;padding:32px 20px}
+.card{background:white;border-radius:8px;padding:36px 40px;margin:24px 0;box-shadow:0 1px 3px rgba(0,0,0,.05),0 1px 2px rgba(0,0,0,.03)}
+h2{color:#142850;font-size:26px;margin:0 0 20px;padding-bottom:12px;border-bottom:2px solid #e6e6e6;letter-spacing:-0.2px}
+h3{color:#142850;font-size:18px;margin:26px 0 10px}
+p{margin:14px 0;font-size:16px}
+ul,ol{line-height:1.85;padding-left:26px;font-size:16px}
+li{margin:6px 0}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:15px}
+th,td{padding:13px 14px;border-bottom:1px solid #e2e2e2;text-align:left}
+th{background:#f5f5f5;font-weight:600;color:#142850}
+.price{font-size:24px;font-weight:bold;color:#142850}
+.strike{color:#969696;text-decoration:line-through;font-size:15px}
+.note{background:#fff8e1;padding:18px 22px;border-left:4px solid #c8a832;margin:20px 0;border-radius:4px;font-size:15px}
+.risk{background:#f4f4f4;padding:20px 24px;border-left:4px solid #666;margin:20px 0;border-radius:4px;font-size:15px;color:#444;font-style:italic}
+.badge{display:inline-block;background:#e0f0e0;color:#206020;padding:10px 18px;border-radius:4px;font-weight:600;margin:10px 0;font-size:16px}
+.trade-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:20px 0}
+.trade-col{padding:24px;border-radius:6px}
+.trade-you{background:#eef5ff;border:1px solid #b8cce4}
+.trade-us{background:#f0f5ee;border:1px solid #b8ccb0}
+.trade-col h3{margin-top:0}
+.trade-col ul{margin:8px 0 0;padding-left:22px}
+details{border:1px solid #e2e2e2;border-radius:6px;padding:14px 20px;margin:12px 0;background:#fafafa}
+details summary{cursor:pointer;font-weight:600;color:#142850;font-size:16px}
+details p{margin:12px 0 0;font-size:15px}
+.footer{text-align:center;color:#969696;font-size:13px;padding:40px 20px 30px;border-top:1px solid #e2e2e2;margin-top:40px}
+@media (max-width:700px){.trade-grid{grid-template-columns:1fr}.hero h1{font-size:32px}.hero .tagline{font-size:18px}.card{padding:24px}}
+.part-divider{text-align:center;padding:60px 20px 40px;border-top:3px solid #142850;border-bottom:3px solid #142850;margin:60px 0}
+.part-divider h2{font-size:36px;color:#142850;margin:0;padding:0;border:none}
+.part-divider p{font-size:16px;color:#777;margin:14px auto 0;max-width:680px}
+.part-pill{display:inline-block;background:#142850;color:white;padding:6px 18px;border-radius:16px;font-size:12px;font-weight:bold;letter-spacing:0.6px;margin-bottom:14px}
+.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin:24px 0}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:24px 0}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:24px 0}
+.grid-5{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:24px 0}
+.tile{padding:20px;border-radius:6px;border-left:4px solid;background:#fafafa}
+.tile-blue{background:#eef5ff;border-color:#3b82f6}
+.tile-green{background:#f0f5ee;border-color:#2e8b57}
+.tile-gold{background:#fff8e1;border-color:#c8a832}
+.tile-cream{background:#faf6e8;border-color:#c8a832}
+.tile-red{background:#f5ecec;border-color:#b03030}
+.tile-purple{background:#f0e8f0;border-color:#603060}
+.tile h4{margin:0 0 8px;color:#142850;font-size:16px}
+.tile p{margin:0;font-size:13px;color:#333;line-height:1.55}
+.tile ul{margin:8px 0 0;padding-left:20px;font-size:13px;line-height:1.65}
+.panel{background:#fafafa;border:1px solid #e0e0e0;border-radius:6px;overflow:hidden}
+.panel-head{background:#142850;color:white;padding:12px 14px;font-size:16px;font-weight:bold;text-align:center}
+.panel-body{padding:14px}
+.panel-body ul{margin:0;padding-left:20px;font-size:13px;line-height:1.7}
+.pipeline{display:flex;align-items:stretch;gap:6px;margin:28px 0;flex-wrap:wrap;justify-content:center}
+.stage{background:white;border:1px solid #d0d0d0;border-radius:6px;padding:0 0 14px;min-width:160px;flex:1;display:flex;flex-direction:column}
+.stage h4{background:#142850;color:white;margin:0 0 10px;padding:10px 12px;font-size:14px;border-radius:6px 6px 0 0;text-align:center}
+.stage ul{margin:0;padding:0 14px 0 28px;font-size:12px;line-height:1.65}
+.pipeline-arrow{color:#c8a832;font-size:28px;font-weight:bold;display:flex;align-items:center}
+.callout{padding:18px 22px;border-radius:6px;margin:20px 0;font-size:14px;line-height:1.65}
+.callout-green{background:#f0f5ee;border-left:4px solid #2e8b57}
+.callout-cream{background:#fff8e1;border-left:4px solid #c8a832}
+.callout-navy{background:#142850;color:white;border-left:4px solid #c8a832}
+.callout-navy strong{color:#c8a832}
+.pill{display:inline-block;padding:4px 12px;border-radius:12px;font-size:11px;font-weight:bold;color:white;letter-spacing:0.4px}
+.pill-blue{background:#3b82f6}
+.pill-green{background:#2e8b57}
+.pill-gold{background:#c8a832}
+.pill-red{background:#b03030}
+.pill-navy{background:#142850}
+.pillar{background:#fafafa;border:1px solid #e0e0e0;border-radius:6px;padding:22px}
+.pillar .label{display:inline-block;background:#142850;color:white;padding:4px 14px;border-radius:4px;font-size:11px;font-weight:bold;letter-spacing:0.5px;margin-bottom:12px}
+.pillar h4{margin:0 0 10px;color:#142850;font-size:16px}
+.pillar ul{margin:0;padding-left:20px;font-size:13px;line-height:1.7}
+.branch-diagram{display:flex;flex-direction:column;align-items:center;margin:28px 0}
+.branch-hq{background:#142850;color:white;padding:14px 50px;border-radius:8px;font-weight:bold;font-size:15px;text-align:center}
+.branch-hq small{display:block;font-size:11px;color:#c8a832;font-weight:normal;margin-top:3px}
+.branch-lines{width:2px;height:20px;background:#c8a832}
+.branch-children{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+.branch{background:#eef5ff;border:1px solid #b8cce4;border-radius:6px;padding:14px 20px;min-width:160px;text-align:center;font-size:13px;font-weight:bold;color:#142850}
+.branch small{display:block;font-size:11px;color:#555;font-weight:normal;margin-top:3px}
+.steps{display:flex;gap:8px;align-items:stretch;margin:24px 0;flex-wrap:wrap;justify-content:center}
+.step{background:white;border:2px solid #142850;border-radius:6px;padding:14px 16px;text-align:center;flex:1;min-width:150px}
+.step h4{margin:0 0 8px;font-size:15px;color:#142850}
+.step p{margin:0;font-size:12px;color:#555;line-height:1.5}
+.step-arrow{color:#c8a832;font-size:26px;font-weight:bold;display:flex;align-items:center}
+.stack{display:flex;flex-direction:column;gap:8px;margin:24px 0}
+.stack-layer{display:grid;grid-template-columns:150px 1fr;background:#fafafa;border:1px solid #d0d0d0;border-radius:6px;overflow:hidden}
+.stack-label{background:#142850;color:white;padding:16px;font-weight:bold;font-size:13px;letter-spacing:0.4px;display:flex;align-items:center}
+.stack-body{padding:16px;font-size:13px;line-height:1.65}
+.feature-table{width:100%;border-collapse:collapse;margin:18px 0;font-size:13px}
+.feature-table th{background:#142850;color:white;padding:10px 12px;text-align:left;font-size:12px}
+.feature-table td{padding:10px 12px;border-bottom:1px solid #e0e0e0;vertical-align:top}
+.feature-table tr:nth-child(even) td{background:#fafafa}
+@media (max-width:900px){.grid-3,.grid-4,.grid-5{grid-template-columns:1fr 1fr}.pipeline{flex-direction:column}.pipeline-arrow{transform:rotate(90deg)}.steps{flex-direction:column}.step-arrow{transform:rotate(90deg)}.stack-layer{grid-template-columns:1fr}}
+@media (max-width:560px){.grid-2,.grid-3,.grid-4,.grid-5{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="hero">
+  <h1>Founding Customer Program</h1>
+  <div class="tagline">Ten SACCOs. Half price for year one.<br>In exchange for the one thing we cannot buy: your voice.</div>
+  <div class="proof">Fully featured Jamii Sacco MIS &middot; UMRA-aligned returns &middot; Maker-checker &middot; Hash-chained audit</div>
+</div>
+<div class="wrap">
+
+<div class="part-divider">
+  <div class="part-pill">PART 1</div>
+  <h2>What Jamii Sacco MIS Does</h2>
+  <p>Fourteen product sections. Every workflow your staff touch, every regulatory obligation, every control your board cares about. If you only have five minutes, the pitch deck says the same in twenty-two slides. This page is the deep version -- read it at your own pace, forward it to your operations manager, hand it to your auditor.</p>
+</div>
+<div class="card">
+  <h2>1. Jamii Sacco MIS at a Glance</h2>
+  <p>Twelve modules. One tenant. Fully integrated -- every module reads the same member, uses the same chart of accounts, writes the same audit chain. When a loan is disbursed, the savings balance, the general ledger, the regulatory return, and the audit log all reflect that fact in the same transaction. There is no nightly sync, no data warehouse to build, no reconciliation of system A against system B.</p>
+  <div class="grid-3">
+    <div class="tile tile-blue">
+      <h4>Members</h4>
+      <p>Full member lifecycle from onboarding to exit. KYC with NIN validation, hash-indexed, encrypted at rest. Beneficiaries, next-of-kin, statement cards, member status workflow. Every member is a first-class entity, not a name in a savings table.</p>
+    </div>
+    <div class="tile tile-blue">
+      <h4>Savings</h4>
+      <p>Savings products with configurable interest rates and postings. Accounts with opening balances, deposit and withdrawal flows, backdated adjustments with their own audit trail, statement cards, and compounding interest accrual. Every step posts to the ledger.</p>
+    </div>
+    <div class="tile tile-blue">
+      <h4>Shares</h4>
+      <p>Share products, purchase trackings, dividend allocations by month-end snapshot, share-out runs per fiscal period, and share certificates. A member can own shares without ever having a savings account -- the two are independent modules.</p>
+    </div>
+    <div class="tile tile-blue">
+      <h4>Loans</h4>
+      <p>From application to write-off. Origination, approval workflow with maker-checker, disbursement, amortization schedule generation, repayment posting, arrears classification, penalty accrual, suspension, and write-off. Collateral and guarantors tracked against each loan.</p>
+    </div>
+    <div class="tile tile-blue">
+      <h4>Cash &amp; Bank</h4>
+      <p>Cash sessions per teller per branch with denomination counts on open and close. Movements captured against the open session. Bank accounts with GL codes, statement import from CSV with generic header detection, and reconciliation matching in single-shot or batch.</p>
+    </div>
+    <div class="tile tile-blue">
+      <h4>General Ledger</h4>
+      <p>Chart of accounts per tenant, journal entries from every module, trial balance in real time, period close with fiscal-year locks, and manual journal adjustments for the accountant. If debits don&#39;t equal credits, the transaction will not post.</p>
+    </div>
+    <div class="tile tile-green">
+      <h4>Regulatory Returns</h4>
+      <p>Twelve return types aligned to UMRA and S.I. 51/2020 Schedule 4. Each return has a submission lifecycle with maker-checker approval, period opening and closing, and reopen-with-reason. Filed returns become immutable records -- no post-hoc editing.</p>
+    </div>
+    <div class="tile tile-green">
+      <h4>Data Protection (DSR)</h4>
+      <p>Uganda Data Protection and Privacy Act, 2019. Export member data as JSON on demand, erase PII by pseudonymizing rather than deleting, seal the original in a 10-year encrypted escrow, and preserve the hash-chained audit log. Fully reconciles erasure with the 10-year retention obligation.</p>
+    </div>
+    <div class="tile tile-green">
+      <h4>Anomaly Detection</h4>
+      <p>Five rule families -- data integrity, access patterns, egress, transaction structure, system health. Alerts fire on threshold breach, weekly digest to the board, dashboard tracks open items. The SAR-tag stub is present for future AML maturation.</p>
+    </div>
+    <div class="tile tile-cream">
+      <h4>Governance</h4>
+      <p>Governing body and position catalogue, appointment records with terms, committee membership enforcement, and segregation-of-duties rules that stop the same user being maker and checker on any critical path. Self-approval refused at the service layer.</p>
+    </div>
+    <div class="tile tile-cream">
+      <h4>Audit &amp; Security</h4>
+      <p>Hash-chained audit log with a verification routine that proves no row was tampered with. Row-level security on every tenant-scoped table -- cross-tenant reads are impossible at the database layer. TOTP 2FA, Argon2id password hashing, lockout policy. RBAC by role and by fine-grained permission.</p>
+    </div>
+    <div class="tile tile-cream">
+      <h4>Multi-Branch</h4>
+      <p>Per-branch ledgers, per-branch cash sessions, per-branch staff assignment. HQ sees all branches consolidated, each branch sees only itself. Adding a branch is a five-minute admin action, not a re-platforming exercise. Report consolidation is automatic.</p>
+    </div>
+  </div>
+  <div class="callout callout-cream">
+    <strong>The point of all twelve being one system:</strong> when the SACCO board asks a question like &quot;how much did we lend this quarter to members who are behind on savings?&quot;, the answer is one query -- not three exports from three systems stitched together in Excel. That is the difference between software that grows with you and software that becomes a bottleneck.
+  </div>
+</div>
+<div class="card">
+  <h2>2. Core Operations -- the Five Workflows Your Staff Touch Every Day</h2>
+  <p>The twelve modules above are the full system. Five of them do the daily work: members, savings, shares, loans, cash and bank. Every other module reads from them or writes to them. If you are evaluating fit, these five workflows decide whether the software serves your staff or fights them.</p>
+
+  <h3>Members</h3>
+  <p>Every member is a record your whole SACCO can rely on. Full KYC capture with NIN validation, hash-indexed for lookup and encrypted at rest. Beneficiaries with share allocations that sum to 100% -- a data integrity rule, not a suggestion. Next-of-kin records that survive erasure requests with the audit trail intact. Status workflow from pending to active to exited, with each transition captured in the hash chain.</p>
+  <div class="callout callout-green">
+    <strong>What this means for your staff:</strong> when a member walks in to update their NIN or add a beneficiary, the change is one form, one audit row, and a same-day effect on every downstream module. No spreadsheet reconciliation. No &quot;the loan officer has a different copy.&quot;
+  </div>
+
+  <h3>Savings</h3>
+  <p>Savings products with configurable interest rates and accrual methods. Accounts opened against a product, with opening balances captured as of a defined date. Deposits and withdrawals through the teller session, or through the member portal with staff approval. Backdated adjustments that post a compensating ledger entry -- not a silent edit of history. Interest computed on the daily balance, credited at period end, itself posted to the ledger. Statement cards renderable on demand as PDF.</p>
+
+  <h3>Shares</h3>
+  <p>Share products priced per share. Purchases tracked against the member with tax treatment configured per product. Dividend declarations run monthly or annually against a snapshot date -- the system computes each member&#39;s allocation from their holdings on that date. Share-out runs at fiscal year end close the cycle and distribute the pool. Share certificates renderable. A member can own shares without holding a savings account -- the modules are independent even though they share the member record.</p>
+
+  <h3>Loans</h3>
+  <p>Loan origination from application to disbursement. Approval workflow with maker-checker -- the initiator is not the approver, enforced at the service layer. Amortization schedule generation for flat, declining-balance, and rule-of-78 methods. Repayment posting through the teller or the portal. Arrears classification running daily, with penalty accrual posted against the same ledger. Suspension and write-off with their own approval flows. Collateral registered against the loan, guarantors tracked with each guarantee amount, and guarantor consent captured before the loan can disburse. Every step posts to the general ledger and the audit chain.</p>
+
+  <h3>Cash &amp; Bank</h3>
+  <p>Cash sessions opened per teller per branch, with denomination counts captured at open. Every cash-in and cash-out movement posted against the open session, whether it originated from a savings deposit, a loan disbursement, a repayment, or a manual adjustment. Close-with-variance approval requires a supervisor signature when the physical cash does not match the expected. Bank accounts with GL codes assigned per ADR-0045. Statement import from CSV with generic header detection -- Citibank format, Stanbic format, or your own format, all recognized by column heuristics. Reconciliation matching in single-shot or batch modes, with unmatched entries feeding the anomaly detection rules.</p>
+  <div class="callout callout-green">
+    <strong>What this means for your auditor:</strong> every shilling that moves through your SACCO has a teller, a session, a timestamp, a source transaction, and a ledger impact. There is no way to reverse a transaction without a compensating entry. That is the difference between an audit that takes a week and an audit that takes a quarter.
+  </div>
+
+  <div class="callout callout-navy">
+    <strong>The integration point:</strong> all five workflows post to the same general ledger, write to the same audit chain, and enforce the same tenancy boundary. When your loan officer disburses a loan, the general ledger reflects the cash movement, the member balance updates, the trial balance moves, the regulatory return for the quarter will reflect the disbursement, and the audit log records who approved it -- all in one database transaction. If any of those fails, all of them roll back.
+  </div>
+</div>
+<div class="card">
+  <h2>3. Money In, Money Out -- How a Transaction Becomes a Report</h2>
+  <p>Five stages. Every shilling that moves through your SACCO passes through all five, in order. Nothing skips a stage. Nothing lands in a shadow balance. The consequence is that when you file a regulatory return, the numbers on it came from the same ledger that produced last month&#39;s trial balance, from the same postings that produced this morning&#39;s member statement -- not three exports glued together in Excel.</p>
+
+  <div class="pipeline">
+    <div class="stage">
+      <h4>Transaction</h4>
+      <ul>
+        <li>Deposit</li>
+        <li>Withdrawal</li>
+        <li>Loan disbursement</li>
+        <li>Repayment</li>
+        <li>Bank import</li>
+      </ul>
+    </div>
+    <div class="pipeline-arrow">&#8594;</div>
+    <div class="stage">
+      <h4>Postings</h4>
+      <ul>
+        <li>Debit + credit</li>
+        <li>Tenant-scoped</li>
+        <li>Timestamped</li>
+        <li>Audited</li>
+        <li>Hash-chained</li>
+      </ul>
+    </div>
+    <div class="pipeline-arrow">&#8594;</div>
+    <div class="stage">
+      <h4>General Ledger</h4>
+      <ul>
+        <li>Chart of accounts</li>
+        <li>Per-tenant</li>
+        <li>Period-aware</li>
+        <li>Adjustable</li>
+      </ul>
+    </div>
+    <div class="pipeline-arrow">&#8594;</div>
+    <div class="stage">
+      <h4>Trial Balance</h4>
+      <ul>
+        <li>Debits = credits</li>
+        <li>Per-period</li>
+        <li>Real-time</li>
+        <li>Reconcilable</li>
+      </ul>
+    </div>
+    <div class="pipeline-arrow">&#8594;</div>
+    <div class="stage">
+      <h4>Reports</h4>
+      <ul>
+        <li>Financial statements</li>
+        <li>UMRA returns</li>
+        <li>Audit trail</li>
+        <li>Exports</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Walk-through: what happens when a member deposits 100,000 UGX</h3>
+  <p>A teller at your main branch opens a cash session in the morning with a physical count of the till. A member walks in and deposits 100,000 UGX. Here is what the system does in a single database transaction:</p>
+  <ol>
+    <li><strong>The deposit is captured</strong> against the member&#39;s savings account, with the teller as the source actor, the open cash session as the source session, and the branch as the source branch.</li>
+    <li><strong>Two ledger entries are generated</strong> -- one debit to the cash-in-hand account, one credit to the member savings liability. They balance. If they did not balance, the system would refuse the transaction.</li>
+    <li><strong>The member&#39;s savings balance updates</strong> in the same transaction. Their statement card will reflect the deposit immediately.</li>
+    <li><strong>The trial balance updates</strong> -- cash on hand up by 100,000, member savings up by 100,000. Still balanced.</li>
+    <li><strong>The audit log records the deposit</strong> with the actor, the timestamp, the before and after values, and a hash that chains to the previous audit entry.</li>
+    <li><strong>The cash session expects more physical cash</strong> at close -- because 100,000 UGX just came into the till.</li>
+  </ol>
+  <p>None of those steps can fail independently. If the audit log write fails, the whole transaction rolls back. If the ledger entry does not balance, nothing posts. If the member account does not exist, nothing posts. The all-or-nothing property is what makes the system audit-grade.</p>
+
+  <h3>Why the period close matters</h3>
+  <p>At the end of the month, the accountant runs a period close. This operation takes the fiscal period for that month, computes the closing entries, and locks the period. Once a period is closed:</p>
+  <ul>
+    <li>Any transaction that would post into that period is refused by default. It can be posted to the current open period instead, or the period can be reopened with a reason.</li>
+    <li>The trial balance for that period is frozen. Financial statements for that period will not change even if new transactions post in the next period.</li>
+    <li>The regulatory return for that period now has a stable base. You can file against it knowing it will not shift under you.</li>
+    <li>The audit chain records who closed the period and when. If there is ever a dispute about what the numbers were in October, the October close is a permanent point of reference.</li>
+  </ul>
+
+  <div class="callout callout-cream">
+    <strong>The consequence for your board:</strong> when the treasurer presents the October financial statements to the board in November, those statements are the same numbers the auditor will see at year end. There is no &quot;we restated October.&quot; If a correction is needed, it lands in November with its own visible audit trail. That is what closes the &quot;how do we know these numbers are real?&quot; question.
+  </div>
+</div>
+<div class="card">
+  <h2>4. Multi-Branch, By Design</h2>
+  <p>Multi-branch is not an add-on the system supports reluctantly. It is the shape of a SACCO that actually grows. Every table, every RLS policy, every cash session, and every report is written with the assumption that a tenant has more than one operational location. The architecture below is what that means in practice.</p>
+
+  <div class="branch-diagram">
+    <div class="branch-hq">
+      HQ / Main Branch
+      <small>Consolidated ledger &middot; consolidated returns &middot; consolidated audit</small>
+    </div>
+    <div class="branch-lines"></div>
+    <div class="branch-children">
+      <div class="branch">
+        Branch A
+        <small>Cash session &middot; tellers &middot; members</small>
+      </div>
+      <div class="branch">
+        Branch B
+        <small>Cash session &middot; tellers &middot; members</small>
+      </div>
+      <div class="branch">
+        Branch C
+        <small>Cash session &middot; tellers &middot; members</small>
+      </div>
+    </div>
+  </div>
+
+  <h3>What each branch owns, and what HQ owns</h3>
+  <p><strong>Each branch has its own:</strong> cash sessions (one open session per teller per branch), staff assignment, member allocations, loan file custody, and branch-level reports. A branch manager sees their branch and only their branch. They cannot see the other branches&#39; member balances, cash positions, or loan books, even from the same tenant.</p>
+  <p><strong>HQ owns the consolidated view:</strong> all branches roll up into one general ledger, one trial balance, one set of financial statements, one regulatory return, and one audit chain for the whole SACCO. When UMRA asks for the SACCO&#39;s balance sheet, HQ produces one document that represents every branch. Consolidation is not a manual process -- it is the default read mode at HQ.</p>
+
+  <h3>How the isolation actually works</h3>
+  <p>Every tenant-scoped table has a row-level security (RLS) policy applied at the PostgreSQL layer. Even if a query forgotten its <em>WHERE tenant_id = X</em> predicate, the RLS policy would still filter every row to that tenant. But branch-level isolation is a second layer on top of tenant-level isolation -- within a tenant, a branch-only manager carries a branch context that further restricts what they can read.</p>
+  <p>The guarantee is worth restating in plain terms: if a teller at Branch B typed a Branch A member ID into the URL, the system would return 404. If they attempted an API call to fetch Branch A data, the RLS policy at the database layer would return zero rows. There is no code path that reveals the other branch&#39;s data, because there is no layer that trusts the application to filter it for you.</p>
+
+  <h3>How adding a branch works</h3>
+  <p>A new branch is a five-minute action, not a re-platforming exercise. The sequence:</p>
+  <ol>
+    <li><strong>A tenant administrator creates the branch</strong> -- name, code, physical address, contact information.</li>
+    <li><strong>Staff are invited to the branch</strong> with their role assignment. A teller at Branch C is a different user from a teller at Branch A. The two tellers have separate cash sessions, separate audit entries, separate payroll records.</li>
+    <li><strong>The chart of accounts is already shared at the tenant level.</strong> Nothing needs to be provisioned for the new branch beyond the branch row itself.</li>
+    <li><strong>The branch begins operating.</strong> Its first cash session opens that day. Its first member transfer, loan file, or savings account is live immediately. The trial balance starts consolidating on the next read.</li>
+  </ol>
+  <p>Contrast that with a legacy-system migration: adding a new branch on a system that was not built for multi-branch means a re-install, a re-config, an accounting structure change, and a week of downtime. That is what &quot;growing is not a re-platforming exercise&quot; means concretely.</p>
+
+  <div class="callout callout-cream">
+    <strong>What this means when you scale:</strong> a SACCO with one branch today can add a fifth branch in year three without a change in software. The member register grows organically, the ledger keeps posting, the reports keep consolidating. Growth becomes a business decision, not a technical event.
+  </div>
+</div>
+<div class="card">
+  <h2>5. Regulatory Returns, Built In</h2>
+  <p>Regulatory reporting is where most SACCO software either gives up or charges extra. A SACCO that files late pays 500,000 to 2,000,000 UGX in penalties per incidence. A SACCO that files wrong pays more -- in re-audit costs, in UMRA attention, in board confidence lost. The returns module ships with every edition of the platform from the Starter tier up. No add-on, no per-filing charge, no &quot;call us for the financial statements.&quot;</p>
+
+  <h3>The SACCO return set</h3>
+  <p>Eight regulatory return types aligned to UMRA and S.I. 51/2020 Schedule 4. Each return has a fixed structure, generated from the general ledger -- no manual calculation, no cross-checking form against ledger by hand.</p>
+  <table class="feature-table">
+    <thead>
+      <tr><th>Return</th><th>Contents</th><th>Frequency</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Balance Sheet</strong></td><td>Assets, liabilities, equity classified per Schedule 4 line items</td><td>Monthly + annual</td></tr>
+      <tr><td><strong>Income Statement</strong></td><td>Revenue, expense, surplus/deficit classified per Schedule 4</td><td>Monthly + annual</td></tr>
+      <tr><td><strong>Savings Statement</strong></td><td>Deposits, withdrawals, balances by savings product</td><td>Monthly</td></tr>
+      <tr><td><strong>Investment Return</strong></td><td>Portfolio composition, yields, maturities</td><td>Quarterly</td></tr>
+      <tr><td><strong>Capital Adequacy</strong></td><td>Core + supplementary capital ratios, risk-weighted assets</td><td>Quarterly</td></tr>
+      <tr><td><strong>Risk Classification</strong></td><td>NPL portfolio: standard, watch, substandard, doubtful, loss</td><td>Monthly</td></tr>
+      <tr><td><strong>Liquidity Statement</strong></td><td>Cash, bank, liquid assets vs short-term liabilities</td><td>Monthly</td></tr>
+      <tr><td><strong>Other Disclosures</strong></td><td>Supplementary regulatory notes, governance disclosures</td><td>Annual</td></tr>
+    </tbody>
+  </table>
+
+  <h3>How the filing workflow actually works</h3>
+  <p>The return lifecycle is not just &quot;generate PDF.&quot; It is a governance workflow with checkpoints. Each return passes through:</p>
+  <ol>
+    <li><strong>Period open.</strong> The regulatory officer opens a new period for the return. The period has a start date, end date, and reporting frequency that determines what data it pulls.</li>
+    <li><strong>Draft generated.</strong> The system generates a draft from the current data. This is not the final filing -- it is a preview that the officer can review against the ledger.</li>
+    <li><strong>Submitted for approval.</strong> The draft is submitted. It enters a pending state and cannot be further edited by the submitter.</li>
+    <li><strong>Reviewed by approver.</strong> A different user -- the maker-checker rule applies, the submitter cannot approve their own return -- reviews the draft and either approves or returns it for correction.</li>
+    <li><strong>Approved and filed.</strong> Once approved, the return is immutable. Any subsequent change requires a formal reopen with a written reason, which itself becomes an audit entry.</li>
+    <li><strong>Reopened only with justification.</strong> If UMRA asks for a correction after filing, the officer reopens, supplies a reason, corrects, and re-files. Both the original filing and the reopen are captured in the audit chain. The system will never let you quietly alter a filed return.</li>
+  </ol>
+
+  <h3>What happens when you are late</h3>
+  <p>The system cannot file for you -- only UMRA can accept a filing. But it can tell you that you are late. Every return period has a deadline, and the dashboard surfaces periods approaching their deadline and periods already past. The board&#39;s weekly digest includes a section on upcoming and overdue filings. The consequence of being forewarned is that you can prepare -- the alternative, discovering on the deadline day that the filing is missing, has no good outcome.</p>
+
+  <div class="callout callout-cream">
+    <strong>What this means for your auditor:</strong> when an auditor asks &quot;show me how the balance sheet filed with UMRA in October was built,&quot; you can point at the ledger, at the period close, at the approval workflow, and at the audit trail that names the officer who submitted and the chair who approved. That is a paper trail you can produce in five minutes. The alternative is spending three days digging through Excel files trying to reconstruct the logic.
+  </div>
+</div>
+<div class="card">
+  <h2>6. Data Protection, Built to the Letter</h2>
+  <p>The Uganda Data Protection and Privacy Act, 2019 grants data subjects three rights: access to their data, correction of that data, and erasure of it. A SACCO is a data controller under the Act. But the same SACCO is bound by S.I. 51/2020 Regulation 33(1) to keep member-account records for at least ten years after the account closes. The two obligations are structurally in tension.</p>
+  <p>Most systems resolve this by choosing one side: either no erasure (compliance risk) or hard-delete (retention risk). This platform resolves it the way the data-protection literature recommends for financial records: <strong>pseudonymize, do not delete.</strong> The record survives with all its financial value intact. The member identity attached to it is replaced with a placeholder. The original PII is sealed in a separate encrypted escrow table so the regulator can still answer a specific-member query, while day-to-day staff cannot identify the member from the working records alone.</p>
+
+  <div class="grid-3">
+    <div class="pillar">
+      <span class="label">EXPORT</span>
+      <h4>Right to Access</h4>
+      <ul>
+        <li>Staff-mediated JSON export</li>
+        <li>Twelve data sections: member, kin, beneficiaries, savings, shares, loans, documents, and more</li>
+        <li>Signed URLs for documents (5-minute TTL)</li>
+        <li>One audit row per export request</li>
+        <li>Permission-gated: members.pii.export</li>
+        <li>Self-service portal export on roadmap</li>
+      </ul>
+    </div>
+    <div class="pillar">
+      <span class="label">ERASE</span>
+      <h4>Right to Erasure</h4>
+      <ul>
+        <li>Pseudonymize, not delete</li>
+        <li>Financial records unbroken</li>
+        <li>Next-of-kin and beneficiaries hard-deleted</li>
+        <li>Documents removed from S3</li>
+        <li>PII sealed in encrypted escrow</li>
+        <li>Permission-gated: members.pii.erase</li>
+        <li>Reason field mandatory in UI</li>
+        <li>Auto-trigger 90 days after exit</li>
+      </ul>
+    </div>
+    <div class="pillar">
+      <span class="label">AUDIT</span>
+      <h4>Right to Know</h4>
+      <ul>
+        <li>Hash-chained log preserved</li>
+        <li>Every DSR action recorded</li>
+        <li>Escrow reads permission-gated</li>
+        <li>Each escrow read requires written reason</li>
+        <li>T13 daily verifier checks chain integrity</li>
+        <li>Audit rows visible to authorized users only</li>
+        <li>10-year retention per Reg 33(1)</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>How the escrow reconciles erasure with retention</h3>
+  <p>When a member exercises their right to erasure, the following happens within a single database transaction:</p>
+  <ol>
+    <li><strong>A snapshot of every PII field is taken.</strong> Names, NIN, phone, email, address, date of birth, gender, next-of-kin list, beneficiary list, NIRA verification state, document S3 keys -- all captured in one JSON structure.</li>
+    <li><strong>The snapshot is encrypted</strong> using the same crypto pattern as the rest of the PII in the system (ADR-0006 pgcrypto, per-application encryption key, applied through the tenancy layer).</li>
+    <li><strong>An escrow row is created</strong> with the encrypted snapshot, the current timestamp, and a retain_until date set to today plus 10 years. The escrow row carries the tenant_id for RLS enforcement.</li>
+    <li><strong>The member row is pseudonymized.</strong> First name becomes &quot;Former&quot;, last name becomes &quot;Member&quot;. NIN, phone, email, address, DOB, gender, NIRA state all become NULL. The unique constraints on NIN-hash and phone-hash are released -- the same person can re-register later.</li>
+    <li><strong>Kin and beneficiary rows are hard-deleted.</strong> These carry PII with no financial retention justification. The escrow snapshot preserves them for audit; the working tables do not.</li>
+    <li><strong>Documents are removed.</strong> S3 objects deleted via the storage helper (ADR-0022), member_documents rows deleted. Best-effort on the S3 side -- if the delete fails, the escrow snapshot already contains what the document carried.</li>
+    <li><strong>The member status becomes exited</strong> with reason &quot;dsr_erasure&quot;. A machine-readable marker that downstream reports recognize.</li>
+    <li><strong>A DSR request row is written</strong> -- request_kind=&quot;erase&quot;, status=&quot;completed&quot;, escrow_id pointing at the sealed escrow row, requested_by the staff member who ran it, reason recorded.</li>
+    <li><strong>The audit chain records the erasure</strong> with the actor, timestamp, and a hash linking to the previous audit entry.</li>
+  </ol>
+  <p>After erasure, the member&#39;s financial history is 100% intact. Every savings transaction, every loan, every share purchase, every journal line referencing that member -- unchanged. The ledger balances still balance. The regulatory returns for historical periods still produce the same numbers. Only the identity attached to those records has changed.</p>
+
+  <h3>What an auditor sees vs what a working staff member sees</h3>
+  <p><strong>Working staff</strong> loading a member&#39;s account after erasure see the member as &quot;Former Member&quot; with no PII, no documents, no kin records. Every financial record is there. Every audit entry is invisible unless they hold members.pii.escrow.read -- and no default tenant role does. The SACCO&#39;s day-to-day operations cannot identify the erased member from the working records.</p>
+  <p><strong>A compliance officer</strong> with the escrow permission, acting on a specific regulator inquiry (&quot;we need the NIN of the member whose account number is 001234, for the UMRA inspection on file&quot;), can open the escrow, decrypt the snapshot, provide the answer. That action requires a written business reason, generates an audit row, and updates the escrow&#39;s access_log. If the same officer accesses twenty escrow rows in a week with thin justifications, the audit trail shows that pattern.</p>
+
+  <h3>Auto-erasure: 90 days after exit, no staff action needed</h3>
+  <p>A daily Celery task at 03:00 Kampala time scans for members whose status is exited and whose exit date is more than 90 days past, and whose erasure has not already been completed. Each match triggers the same erasure flow described above, with requested_by_user_id = NULL and reason = &quot;auto_after_90_days&quot;. The 90-day window comes from the retention policy in security docs 6.5. A staff member can run erasure earlier if a member requests it; the auto path ensures the obligation is fulfilled regardless of staff action.</p>
+
+  <div class="callout callout-green">
+    <strong>Compliance statement:</strong> the platform ships with all three DPA 2019 data-subject rights operational on day one. Access and erasure are staff-mediated operations with their own permission gates and audit trails. Correction is handled through the existing member-edit workflow. The ten-year Reg 33(1) retention obligation is preserved through the escrow, permission-gated and audited. No configuration is required to enable this -- it is the default posture of every tenant provisioned on the platform.
+  </div>
+
+  <p><strong>What this means during a procurement review:</strong> if your data protection officer or your auditor asks &quot;how does your SACCO handle a member who requests erasure under the DPA?&quot;, the answer is not &quot;we delete their records&quot; (fails Reg 33) and not &quot;we keep everything forever&quot; (fails DPA). The answer is a documented, tested, auditable workflow that satisfies both. The DSR export, erasure, auto-trigger, and audit-trail preservation are all covered by tests in the codebase.</p>
+</div>
+<div class="card">
+  <h2>7. Anomaly Detection, Watching Quietly</h2>
+  <p>Fraud in a SACCO rarely announces itself. A teller moving 30,000 UGX into their cousin&#39;s savings account every Tuesday, a loan officer disbursing to a member whose file was created that morning, a manager exporting the member register to a USB drive on a Sunday, a member making three withdrawals just below the approval threshold -- none of these individually looks like a crime. Together they are a pattern.</p>
+  <p>Most SACCO software has no answer to this. The best outcome is a quarterly reconciliation that catches the fraud weeks after it happened, when the teller has already resigned and the cash is gone. This platform ships five independent rule families running continuously against every transaction, every access event, and every system operation. Alerts fire on breach, a weekly digest goes to the board, and the dashboard tracks open items until they are closed.</p>
+
+  <h3>The five rule families</h3>
+  <div class="grid-5">
+    <div class="tile tile-blue">
+      <h4>DATA</h4>
+      <p><strong>Data integrity</strong></p>
+      <ul>
+        <li>Member without NIN</li>
+        <li>Duplicate national ID</li>
+        <li>Orphan beneficiary</li>
+        <li>Account without member</li>
+        <li>Loan without product</li>
+      </ul>
+    </div>
+    <div class="tile tile-blue">
+      <h4>ACCESS</h4>
+      <p><strong>Access patterns</strong></p>
+      <ul>
+        <li>Off-hours login</li>
+        <li>New country login</li>
+        <li>Repeated authz fail</li>
+        <li>Bulk member reads</li>
+        <li>Password spray signature</li>
+      </ul>
+    </div>
+    <div class="tile tile-blue">
+      <h4>EGRESS</h4>
+      <p><strong>Data leaving</strong></p>
+      <ul>
+        <li>Bulk export &gt; 100 rows</li>
+        <li>Unusual download</li>
+        <li>First-time API call</li>
+        <li>Off-hours export</li>
+        <li>PII-shaped output</li>
+      </ul>
+    </div>
+    <div class="tile tile-blue">
+      <h4>TRANSACTION</h4>
+      <p><strong>Money movement</strong></p>
+      <ul>
+        <li>Structuring below threshold</li>
+        <li>Large cash txn</li>
+        <li>Backdated post &gt; 30d</li>
+        <li>Round-number cluster</li>
+        <li>Same-day reversal pattern</li>
+      </ul>
+    </div>
+    <div class="tile tile-blue">
+      <h4>SYSTEM</h4>
+      <p><strong>System health</strong></p>
+      <ul>
+        <li>RLS denied attempt</li>
+        <li>Chain verify failure</li>
+        <li>Outbox stall &gt; 1h</li>
+        <li>Migration head drift</li>
+        <li>Feature gate bypass</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>How an alert actually travels</h3>
+  <p>An anomaly that nobody sees is not an anomaly detected. Each rule family has a severity tier that determines its routing:</p>
+  <ul>
+    <li><strong>P1 -- immediate.</strong> Access-permission violations, RLS denied attempts, and hash-chain failures all route to PagerDuty within 60 seconds. These indicate a control has been crossed, not just a pattern observed.</li>
+    <li><strong>P2 -- same day.</strong> Large-cash transactions, off-hours activity, and structuring patterns route to the tenant-admin email distribution. The response is expected the same business day.</li>
+    <li><strong>P3 -- digest.</strong> Data-integrity drift, orphaned records, and system-health metrics accumulate into the weekly board digest. They are surfaced, not alarmed.</li>
+  </ul>
+
+  <h3>The weekly board digest</h3>
+  <p>Every Monday morning at 06:00 Kampala, the system assembles a single email to the board and tenant administrators containing: alert counts by severity for the past seven days, new P3 alerts needing attention, P1 and P2 events with their resolution status, any rules that fired more than once in the week (indicating a systematic issue rather than a one-off), and loans that moved into arrears this week. The board reads one email, understands the SACCO&#39;s operational risk state, and decides whether a deeper review is warranted.</p>
+  <p>The digest is not a substitute for the alert routes. It is the board&#39;s weekly window into what the operational team handled the week before.</p>
+
+  <h3>What is a stub and what is real</h3>
+  <p>Being honest about the boundary: the anomaly system ships with the full 5-family detection surface described above, running in production. The <strong>SAR-tag + export stub</strong> is a real feature but its expansion is deferred to Phase 10+ as AML reporting matures. Today, alerts flagged as suspect under AML patterns are tagged and can be exported as a batch of alert records. What is not yet shipped is a full SAR-preparation workflow with regulator-specific templates. That phase is scoped and documented; it is not urgent until AML analytics is a board-level concern.</p>
+
+  <div class="callout callout-cream">
+    <strong>What this means in practice:</strong> a SACCO running on this platform has weekly operational visibility that a SACCO on spreadsheets only achieves during the annual external audit. Board members can spot a trend in month three instead of discovering it in December. The cost of an anomaly detection false positive -- one alert that turns out to be innocent -- is a five-minute conversation. The cost of a missed anomaly -- a fraud that becomes a remediation exercise -- is measured in losses and reputation.
+  </div>
+</div>
+<div class="card">
+  <h2>8. Defence in Depth -- Five Independent Layers</h2>
+  <p>The phrase &quot;secure system&quot; is meaningless. What matters is what happens when one control fails. A SACCO&#39;s member data, cash position, and regulatory standing sit on top of your system. If a password is stolen, if a token is intercepted, if an employee with access turns, if a SQL injection is discovered -- the question is not &quot;will we detect it&quot; but &quot;how many independent layers must all fail for the damage to land.&quot;</p>
+  <p>Five layers. Each assumes the one below will fail.</p>
+  <div class="stack">
+    <div class="stack-layer">
+      <div class="stack-label">IDENTITY</div>
+      <div class="stack-body">TOTP two-factor authentication on every account, mandated for tenant administrators and above. Argon2id password hashing (memory-hard, resistant to GPU-accelerated brute-force). Session cookies signed with rotating secrets, HTTPS-only, SameSite-strict. Recovery codes single-use and hashed. Failed login attempts trigger progressive lockout -- five failures locks the account for fifteen minutes, ten failures requires an administrator to unlock.</div>
+    </div>
+    <div class="stack-layer">
+      <div class="stack-label">TENANCY</div>
+      <div class="stack-body">Row-level security (RLS) on every tenant-scoped table in the database. A query that forgets to filter by tenant still returns only that tenant&#39;s rows because the policy at the database layer filters them. The application contextvar for tenant is set per request and cleared on session exit. There is no code path, no admin endpoint, no debug utility that bypasses RLS enforcement for tenant data -- even the platform-admin path uses a distinct policy that requires elevated permission and logs the access.</div>
+    </div>
+    <div class="stack-layer">
+      <div class="stack-label">AUDIT</div>
+      <div class="stack-body">Every write to every audited table generates an audit row. Each audit row carries a hash computed from the previous row&#39;s hash plus the current row&#39;s content -- this is a hash chain. A daily verifier walks the chain and confirms no row has been silently edited or deleted. If anyone with database access tries to alter history, the chain fails at the next verification, and the T13 alert fires. This is the difference between &quot;we record changes&quot; and &quot;we can prove no one tampered with the record.&quot;</div>
+    </div>
+    <div class="stack-layer">
+      <div class="stack-label">CRYPTO</div>
+      <div class="stack-body">All PII at rest is encrypted with pgcrypto at the database layer -- the encryption key lives outside the database, so a backup dump is useless without the key. NINs are encrypted for content and hash-indexed for lookup, so a query for a specific NIN works without ever exposing the plaintext. Escrow content from DSR erasure uses the same encryption pattern. TLS in transit. Key rotation documented and testable.</div>
+    </div>
+    <div class="stack-layer">
+      <div class="stack-label">CONTROLS</div>
+      <div class="stack-body">Maker-checker enforcement at the service layer -- the same user cannot be both maker and checker on any critical path, including loan approval, period close, and DSR erasure. Role-based access control with a role hierarchy plus fine-grained permission overrides. Materiality thresholds configurable per tenant per module. SOD rules that detect conflicting permission grants and refuse to save them. Nothing in the system trusts a UI-level permission check -- every action is re-verified at the service layer.</div>
+    </div>
+  </div>
+
+  <h3>The threat model these layers defend against</h3>
+  <p>Any SACCO security review should be grounded in a threat model, not a marketing page. The three threats that matter most for a SACCO:</p>
+  <ul>
+    <li><strong>T10 -- Celery cross-tenant execution.</strong> Celery workers process tasks from multiple tenants on the same worker pool. If a task background job runs without a tenant context, it could read or write another tenant&#39;s data. <em>Mitigation:</em> every task carries its tenant_id as an explicit parameter, the worker sets the tenant context before any database operation, and any task that touches tenant data fails loudly if the context is absent.</li>
+    <li><strong>T13 -- audit tampering.</strong> An insider with database access alters or deletes audit rows to hide evidence of fraud. <em>Mitigation:</em> the hash chain described above. Any modification to history breaks the chain at the next daily verifier. Even the superuser cannot silently edit a past audit row.</li>
+    <li><strong>T23 -- DSR as evidence erasure.</strong> A staff member uses the DSR erasure workflow to destroy evidence of their own fraud by erasing the member they defrauded. <em>Mitigation:</em> every erasure request is captured in member_dsr_requests with the actor and reason. The escrow row contains the original data encrypted and auditable. Combined with the SOD controls and the anomaly detection access rules, an erasure that looks suspicious triggers two independent alerts.</li>
+  </ul>
+
+  <h3>How a staff member actually turns on 2FA</h3>
+  <p>Not every pitch deck needs this level of operational detail, but you should see how the experience works:</p>
+  <ol>
+    <li>The staff member visits their profile settings and clicks &quot;Enable two-factor authentication.&quot;</li>
+    <li>The system generates a TOTP secret and displays it as a QR code. The user scans it with their authenticator app (Google Authenticator, Microsoft Authenticator, Authy, or any standard TOTP client).</li>
+    <li>The user enters the 6-digit code shown by their app to confirm. If the code is correct, TOTP is enabled for their account and a set of recovery codes is generated and displayed once for them to save.</li>
+    <li>On every subsequent login, the user supplies password + TOTP code. Wrong TOTP codes count against the lockout limit.</li>
+    <li>If the user loses their authenticator, they use a recovery code or contact an admin to reset their TOTP. Both paths are audited.</li>
+  </ol>
+
+  <div class="callout callout-navy">
+    <strong>What this means for your auditor:</strong> when asked &quot;is the audit log tamper-evident?&quot;, the answer is not a claim but a mathematical property. You can demonstrate it live: open the audit viewer, point at the daily verification status, explain that a hypothetical edit to any past row would break the hash of every subsequent row and the verifier would fail. A SOC 2, ISO 27001, or UMRA auditor will ask this question, and a documented, working answer is worth more than any certification badge.
+  </div>
+</div>
+<div class="card">
+  <h2>9. Governance and SOD -- Controls a Manual System Cannot Replicate</h2>
+  <p>Segregation of duties is not about mistrust. It is about structure. A manual SACCO where the teller who takes the money is also the teller who posts the entry is one error or one bad day away from a theft nobody can disprove. The board knows this in principle. Most SACCO software assumes it will be handled through &quot;good staff,&quot; which is not the same thing as a control.</p>
+  <p>This platform enforces SOD at the service layer. Not at the UI. Not in a policy document nobody reads. In the code path every transaction must pass through.</p>
+
+  <h3>The maker-checker chain</h3>
+  <div class="steps">
+    <div class="step">
+      <h4>1. Maker</h4>
+      <p>Initiates the transaction. A teller, loan officer, or a member through the portal.</p>
+    </div>
+    <div class="step-arrow">&#8594;</div>
+    <div class="step">
+      <h4>2. Threshold</h4>
+      <p>Below the configured limit: auto-post. Above it: escalate to an approver.</p>
+    </div>
+    <div class="step-arrow">&#8594;</div>
+    <div class="step">
+      <h4>3. Checker</h4>
+      <p>Must be a different user with the approver permission. Self-approval refused at the service layer.</p>
+    </div>
+    <div class="step-arrow">&#8594;</div>
+    <div class="step">
+      <h4>4. Post</h4>
+      <p>Writes to the ledger and the hash chain. Not reversible without a compensating entry.</p>
+    </div>
+  </div>
+
+  <h3>What SOD means in specific workflows</h3>
+  <ul>
+    <li><strong>Loan disbursement.</strong> The loan officer who submits the disbursement cannot be the manager who approves it. If they are the same user, the service throws <em>self_approval_refused</em> and the transaction does not post. The loan stays in the pending state until a different approver acts.</li>
+    <li><strong>Cash session close with variance.</strong> A teller cannot approve a variance over their own session. The system requires a supervisor signature, and if the supervisor is the same user, the close is refused.</li>
+    <li><strong>Period close.</strong> The accountant who closes the fiscal period cannot be the manager who reopens it if a correction is needed. Reopen requires a reason field and produces an audit entry naming the actor.</li>
+    <li><strong>DSR erasure.</strong> The staff member who runs the erase operation cannot be the same user who authorizes it if the tenant has dual-control enabled on DSR. The erasure request carries both the initiator and the approver, both recorded in the audit chain.</li>
+    <li><strong>Bank account creation.</strong> The user who creates a new bank account with its GL code cannot be the user who later reconciles statements against it for the current period. The permission structure separates these.</li>
+  </ul>
+
+  <h3>Threshold rules -- configurable, per module, per tenant</h3>
+  <p>Materiality thresholds decide when maker-checker engages. Below them, transactions auto-post. Above them, they escalate. The philosophy is that a 500 UGX adjustment does not need the manager, but a 500,000 UGX loan disbursement does. Thresholds are configured per module, per tenant, and can be adjusted by the board.</p>
+  <ul>
+    <li><strong>Cash deposit.</strong> Default threshold splits by amount and cash-vs-cheque.</li>
+    <li><strong>Cash withdrawal.</strong> Default threshold set lower than deposits -- withdrawals leave the SACCO.</li>
+    <li><strong>Loan approval.</strong> Multiple tiers: loan officer approves up to X, manager up to Y, board up to Z.</li>
+    <li><strong>Journal adjustment.</strong> Any manual journal entry above the threshold requires a second approver.</li>
+    <li><strong>Share purchase.</strong> Below threshold auto-post; above requires manager approval.</li>
+  </ul>
+
+  <h3>Graduation tracking</h3>
+  <p>A new teller starts with a low transaction limit. As they accumulate clean record -- no anomalies, no variances, no failed approvals -- their limit auto-escalates at predefined milestones. The floor and ceiling per role are themselves configurable. A teller starts limited to 200,000 UGX per day; a clean record for 90 days raises it to 500,000; another clean 90 days raises it to 1,000,000. Each escalation is captured in the audit chain with the reason.</p>
+  <p>The alternative in most SACCO systems is that every teller has the same permissions from day one, and a supervisor periodically reviews transactions after the fact. Graduation is the operational answer to the same problem -- except it makes the control proactive rather than reactive.</p>
+
+  <h3>Governing body and position catalogue</h3>
+  <p>The SACCO governance module captures the formal structure any UMRA inspection will ask about:</p>
+  <ul>
+    <li><strong>Body catalogue</strong> -- the board, the supervisory committee, the credit committee, any other formally-constituted body.</li>
+    <li><strong>Position catalogue</strong> -- chairperson, vice-chair, treasurer, secretary, committee member, with their formal responsibilities.</li>
+    <li><strong>Appointments</strong> -- which member holds which position for which term, with start and end dates.</li>
+    <li><strong>Membership tracking</strong> -- who is currently a member of each governing body, with quorum enforcement on decisions.</li>
+  </ul>
+  <p>When an inspection asks &quot;who was the board when this loan was approved in October?&quot;, the answer is a query, not a scramble through meeting minutes.</p>
+
+  <h3>How SOD conflicts are detected</h3>
+  <p>Granting a user two permissions that constitute a conflict -- for example, <em>loans.approve</em> and <em>loans.create</em> when the threshold policy says the same user should not hold both -- triggers a SOD check when the grant is saved. The system refuses the conflicting grant and records the attempted action. If the board insists on overriding the check, the override is recorded with the user, timestamp, and reason. The SOD enforcement becomes a documented governance decision, not a silent configuration.</p>
+
+  <div class="callout callout-navy">
+    <strong>What this means for your board:</strong> when you hire a new manager, you do not have to remember which permissions they should not have. The system tells you. When you fire a teller, the audit trail preserves every transaction they approved and every session they closed. When the annual external audit comes, you can answer &quot;who had the ability to approve loans above 500,000 in Q3?&quot; in one query. Governance becomes operational, not theoretical.
+  </div>
+</div>
+<div class="card">
+  <h2>10. Built for SACCOs. Only SACCOs.</h2>
+  <p>Jamii Sacco MIS is not a general-purpose financial platform with a SACCO module bolted on. It is a SACCO platform, built from the ground up around the workflows a Ugandan SACCO actually runs: member onboarding with NIN validation, savings and share registers, loan origination through write-off, teller cash sessions with variance-supervisor sign-off, UMRA Schedule 4 returns, and the governance and segregation-of-duties controls a board asks about.</p>
+  <p>No edition gates to configure. No feature flags to unlock. No compromises made to accommodate another operating model. Every module in the product exists because a SACCO needs it, and every roadmap decision is made with a SACCO&#39;s operations in mind.</p>
+
+  <div class="grid-3">
+    <div class="tile tile-blue">
+      <h4>No feature gates</h4>
+      <p>Every module is on for every customer. There is no tier that hides savings, no configuration that unlocks loans. If it is in the product, you can use it.</p>
+    </div>
+    <div class="tile tile-blue">
+      <h4>No compromise roadmap</h4>
+      <p>One roadmap, driven by SACCO workflows. Not split across multiple editions, not diluted to serve another operating model in the same release.</p>
+    </div>
+    <div class="tile tile-blue">
+      <h4>No re-platforming</h4>
+      <p>Grow from 80 members to 8,000 on the same system. New branches, new savings products, new loan offerings -- all native. No migration week when you scale.</p>
+    </div>
+  </div>
+
+  <div class="callout callout-cream">
+    <strong>What this means for your evaluation:</strong> if you are comparing Jamii Sacco MIS to a general-purpose SACCO module inside a broader ERP, that ERP was designed to serve many industries. This one was designed to serve yours. The workflows, the reports, the regulatory alignment, and the governance controls are SACCO-native because the entire product was built for SACCOs.
+  </div>
+</div>
+<div class="card">
+  <h2>11. A Path to Grow Into</h2>
+  <p>The tier you buy today is the tier you start with, not the tier you are stuck with. The four tiers are designed so that a SACCO at 80 members today pays for a Starter tier that fits; a SACCO that has grown to 800 members in three years moves to Growth without a re-implementation. Upgrades are a data-migration-between-tiers event, not a re-platforming exercise.</p>
+
+  <table class="feature-table">
+    <thead>
+      <tr><th>Tier</th><th>Monthly fee</th><th>Member cap</th><th>Branch cap</th><th>Storage</th><th>Support</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Starter</strong></td><td>250,000 UGX</td><td>100</td><td>1</td><td>5 GB</td><td>Email, 2 business days</td></tr>
+      <tr><td><strong>Growth</strong></td><td>600,000 UGX</td><td>500</td><td>5</td><td>20 GB</td><td>Priority, same-day</td></tr>
+      <tr><td><strong>Professional</strong></td><td>1,200,000 UGX</td><td>2,000</td><td>10</td><td>50 GB</td><td>99.5% SLA, service credits</td></tr>
+      <tr><td><strong>Enterprise</strong></td><td>Custom</td><td>Unlimited</td><td>Unlimited</td><td>Unlimited</td><td>99.9% SLA, contractual credits</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Upgrade triggers -- how the system tells you</h3>
+  <p>You do not discover that you have outgrown your tier by being blocked at a transaction. The system surfaces the pressure well before the cap:</p>
+  <ul>
+    <li><strong>At 80% of the member cap,</strong> the tenant administrator receives a dashboard notification. You have time to budget for the upgrade.</li>
+    <li><strong>At 90% of the member cap,</strong> the notification escalates to a weekly email you cannot miss. A growth conversation is expected within the quarter.</li>
+    <li><strong>At 100% of the member cap,</strong> the system does not hard-block new member creation. It allows drip-feed enrollment up to the next-tier ceiling while the upgrade is arranged. This is a deliberate choice -- a SACCO that suddenly cannot onboard members because of a software cap is a real business risk. The tier cap exists to price fairly, not to punish growth.</li>
+    <li><strong>Branch cap and storage cap</strong> follow the same soft-trigger pattern. Additional branches or storage can be purchased as add-ons while the tier itself is being negotiated.</li>
+  </ul>
+
+  <h3>How a tier upgrade actually happens</h3>
+  <p>When the upgrade decision is made:</p>
+  <ol>
+    <li><strong>The upgrade request is created</strong> in the tenant record. The target tier is selected and the effective date is set (immediate or next billing cycle).</li>
+    <li><strong>The data migration runs in the background.</strong> No data is lost, no records are re-created, no member IDs change. The tenant row is updated to the new tier, the feature flags adjust, and the new caps are active.</li>
+    <li><strong>The audit trail captures the transition.</strong> Every report, every transaction, every period remains continuous. When the regulator reviews year two, the audit chain shows an unbroken record from year one.</li>
+    <li><strong>The bill adjusts</strong> to the new tier rate prorated for the remainder of the current billing period.</li>
+  </ol>
+  <p>There is no downtime. There is no re-implementation. The accountant can close the books on the same day the upgrade lands.</p>
+
+  <div class="callout callout-cream">
+    <strong>What this means for your forecast:</strong> four tiers that a SACCO can move between without a migration week. That matters because your growth as a SACCO is not linear -- a good quarter might add 200 members in three months, taking you from 700 to 900, right to the edge of Growth. You should be able to pay for the software that fits your actual size, not the size you were a year ago when you signed.
+  </div>
+</div>
+
+<div class="card">
+  <h2>12. Implementation and Support</h2>
+  <p>Three implementation tiers. Every tier includes data migration -- a decision that costs us margin but closes the biggest objection we hear: &quot;we already have three years of data in our old system.&quot; The setup services above the tier are priced separately; the migration itself is not.</p>
+
+  <h3>The three implementation paths</h3>
+  <table class="feature-table">
+    <thead>
+      <tr><th>Path</th><th>One-time fee</th><th>What is included</th><th>Typical timeline</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Self-Service</strong></td><td>Free</td><td>Guided setup wizard, CSV import tooling, async help via email</td><td>2-4 weeks</td></tr>
+      <tr><td><strong>Guided</strong></td><td>500,000 UGX</td><td>Everything in Self-Service plus weekly check-in, chart-of-accounts review, migration support</td><td>1-2 weeks</td></tr>
+      <tr><td><strong>White-Glove</strong></td><td>1,500,000 UGX</td><td>Everything in Guided plus on-site data migration, on-site staff training, go-live supervision</td><td>1-2 weeks</td></tr>
+    </tbody>
+  </table>
+
+  <h3>What &quot;migration&quot; actually means</h3>
+  <p>Migration is the phase where your historical data moves from your current system into the new platform. It covers:</p>
+  <ul>
+    <li><strong>Member register</strong> -- names, NINs where held, contact details, status, join dates. A member who was active in your old system will be active in the new one with the same member number.</li>
+    <li><strong>Savings balances</strong> -- every savings account with its current balance, opening date, and product assignment. Historical transactions imported as a starting balance plus a cutoff date, not as a synthetic re-creation of history -- the accounting remains clean.</li>
+    <li><strong>Loan book</strong> -- every outstanding loan with its principal, interest, disbursement date, schedule, and arrears classification. Loans that are fully repaid can be imported as historical records or closed at cutoff, your choice.</li>
+    <li><strong>Share history</strong> -- share purchases, dividend declarations, share-outs. The full ownership chain preserved.</li>
+    <li><strong>Collateral records</strong> -- for SACCOs with collateral-registered loans, the register of items pledged with their verification status.</li>
+  </ul>
+  <p>Migration is executed as a scripted import, verified against the source system by producing a trial balance in the new system and reconciling it against the trial balance in the source system. If they do not match, migration does not sign off.</p>
+
+  <h3>Support SLA by tier</h3>
+  <ul>
+    <li><strong>Starter &amp; Growth.</strong> Email support with a two-business-day response target. No SLA credits.</li>
+    <li><strong>Professional.</strong> 99.5% monthly uptime target with service credits if missed. Same-day response on critical incidents, next-business-day on standard requests.</li>
+    <li><strong>Enterprise.</strong> 99.9% monthly uptime with contractual credits. Dedicated support contact. Weekly operational review if desired.</li>
+  </ul>
+
+  <div class="callout callout-cream">
+    <strong>What this means during an implementation:</strong> your existing member register, savings balances, loan book, and share history move over as part of the same subscription tier you are already paying for. There is no separate migration project to budget, no data-import consultant to hire, no scenario in which your first month on the new system has &quot;some members missing&quot; because migration was a separate line item you decided to defer.
+  </div>
+</div>
+<div class="card">
+  <h2>13. Technical Architecture</h2>
+  <p>For the technical evaluator forwarding this document to the SACCO IT manager, or the external auditor performing a system review. Every claim below is a stack the team knows and supports, not a novel choice that leaves you locked to a vendor who invented it.</p>
+
+  <h3>The stack</h3>
+  <table class="feature-table">
+    <thead>
+      <tr><th>Layer</th><th>Technology</th><th>Why this choice</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Language</strong></td><td>Python 3.13</td><td>Hireable in Kampala, well-supported, mature ecosystem for financial systems</td></tr>
+      <tr><td><strong>Framework</strong></td><td>Flask 3 / SQLAlchemy 2</td><td>Battle-tested, stable releases, documented path for the next major version</td></tr>
+      <tr><td><strong>Database</strong></td><td>PostgreSQL 17</td><td>ACID compliance, row-level security built in, no proprietary extensions</td></tr>
+      <tr><td><strong>Cache / queue</strong></td><td>Redis 7 / Celery 5</td><td>Standard tooling for background jobs and rate-limited operations</td></tr>
+      <tr><td><strong>Auth</strong></td><td>Flask-Login + Flask-JWT-Extended</td><td>Session-based web auth, token-based API auth, both audited</td></tr>
+      <tr><td><strong>Password hashing</strong></td><td>Argon2id</td><td>Memory-hard, resistant to GPU brute-force, recommended by OWASP</td></tr>
+      <tr><td><strong>2FA</strong></td><td>TOTP</td><td>Standard RFC 6238, works with Google Authenticator, Authy, Microsoft Authenticator</td></tr>
+      <tr><td><strong>Crypto</strong></td><td>pgcrypto + blind indexes</td><td>Sensitive data encrypted at rest, NIN lookups work without exposing plaintext</td></tr>
+    </tbody>
+  </table>
+
+  <h3>How multi-tenancy actually works</h3>
+  <p>Every tenant shares the same PostgreSQL database. Isolation is enforced by row-level security (RLS) at the database layer, not by application filtering. Each tenant-scoped table has a policy that filters rows to the current tenant. The application sets the tenant context on each request; the database enforces the boundary on every query. A forgotten application-level filter cannot leak data, because the filter is applied by the database, not by the code.</p>
+  <p>The consequence for the SACCO: you do not run a separate installation, do not maintain your own database server, do not pay a separate infrastructure cost. You share the infrastructure but not the data. When a security patch ships, it reaches you without a maintenance window. When Postgres releases an update, you get it on the next rolling deploy.</p>
+
+  <h3>Backup and recovery</h3>
+  <ul>
+    <li><strong>Daily snapshots</strong> of the database, retained for 30 days.</li>
+    <li><strong>Point-in-time recovery</strong> up to 7 days -- any minute in the last week can be restored.</li>
+    <li><strong>Off-site replication</strong> to a secondary region for disaster recovery (Professional tier and above).</li>
+    <li><strong>Restore playbook</strong> documented and tested quarterly. RPO: 15 minutes. RTO: 2 hours.</li>
+  </ul>
+
+  <h3>Integration surface</h3>
+  <p>The platform is not a closed box. Every integration path below is documented and supported:</p>
+  <ul>
+    <li><strong>REST API</strong> for external systems -- read members, post transactions, retrieve reports. Token-authenticated, rate-limited, audit-logged. Same permissions as the web UI.</li>
+    <li><strong>CSV import</strong> for bank statements, member registers, and loan book data. Import goes through the same validation as manual entry.</li>
+    <li><strong>CSV/JSON export</strong> on demand for any entity -- members, transactions, loans, audit rows.</li>
+    <li><strong>Webhook delivery</strong> (roadmap) for real-time event notification -- deposit posted, loan disbursed, alert fired.</li>
+  </ul>
+  <p>There is no proprietary connector required to extract your data. The database is PostgreSQL; your data can be queried with standard SQL tools if the need ever arises.</p>
+
+  <div class="callout callout-cream">
+    <strong>What this means for your IT team:</strong> the system runs on the same stack the SACCO IT staff already knows if they touch any modern financial software. The database is PostgreSQL -- the same tool used by most fintechs on the continent. There is no proprietary query language, no proprietary deployment, no proprietary encryption scheme. When the SACCO eventually hires someone to build reports against the API, they can do so with standard tooling.
+  </div>
+</div>
+
+<div class="card">
+  <h2>14. Data Ownership and Portability</h2>
+  <p>The question every procurement committee asks, and every vendor answers too vaguely: &quot;if we do not renew, can we get our data out?&quot; The answer here is not a marketing claim. It is a design constraint.</p>
+
+  <h3>What &quot;your data&quot; means</h3>
+  <p>Everything that describes your SACCO:</p>
+  <ul>
+    <li>Every member record with their current status, NIN where held, contact details, join date.</li>
+    <li>Every savings transaction, every loan and repayment, every share purchase, every dividend allocation.</li>
+    <li>Every general ledger entry and every trial balance snapshot at every period close.</li>
+    <li>Every audit row, every document metadata, every regulatory return filing.</li>
+    <li>Every configuration -- chart of accounts, product definitions, threshold rules, permission grants.</li>
+  </ul>
+  <p>The only things that are not yours are your login credentials (they belong to your staff, hashed and unrecoverable) and the operating telemetry that lives outside your tenant record (uptime metrics, request logs, which do not describe your SACCO).</p>
+
+  <h3>What format you get it in</h3>
+  <table class="feature-table">
+    <thead>
+      <tr><th>Format</th><th>What it contains</th><th>Typical size</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>CSV export</strong></td><td>Any entity you name: members, transactions, loans, GL entries. Header row, standard delimiters, opens in Excel or Google Sheets.</td><td>Depends on entity -- member register for 800 members: ~200 KB</td></tr>
+      <tr><td><strong>JSON API export</strong></td><td>Full tenant extraction through the REST API -- every entity, paginated, with metadata. Suitable for programmatic re-import.</td><td>Depends on tenant -- 3-year history for 800 members: ~50-200 MB</td></tr>
+      <tr><td><strong>PostgreSQL dump</strong></td><td>Full structural export including schema. Restore-able to any standard PostgreSQL installation.</td><td>Depends on activity -- typical SACCO: ~100 MB - 2 GB</td></tr>
+    </tbody>
+  </table>
+
+  <h3>How long it takes</h3>
+  <p>Self-service CSV exports are available from the admin panel at any time -- no request needed. Full JSON or SQL dump exports are produced within 5 business days of a written request, delivered via encrypted transfer. There is no charge for the first export in any 90-day period; subsequent exports are priced at cost of transfer.</p>
+
+  <h3>The contractual guarantee</h3>
+  <p>The data ownership clause in the standard MSA commits to the following:</p>
+  <ul>
+    <li>The SACCO owns every row of data associated with their tenant. The platform claims no ownership of member records, transaction history, or reports.</li>
+    <li>Upon request, the data is provided in a format the SACCO can read without the platform. CSV, JSON, and PostgreSQL dump all satisfy this.</li>
+    <li>If the subscription is not renewed, the data is retained for 90 days after the last payment, then purged. The 90-day window is enough time to complete an export if you have not done so already.</li>
+    <li>The platform will not hold data hostage as a negotiating tactic. If there is a dispute about billing, the SACCO can still export its data.</li>
+  </ul>
+
+  <div class="callout callout-navy">
+    <strong>What this means during a procurement review:</strong> your lawyer will review the MSA and expect the data ownership clause to spell out ownership, format, timeline, and dispute independence. All four are addressed in the standard contract. There is no &quot;but we assumed it was ours&quot; moment waiting behind the contract for your SACCO to discover in year three. This section is the plain-English version of what the MSA commits to formally.
+  </div>
+</div>
+<div class="part-divider">
+  <div class="part-pill">PART 2</div>
+  <h2>What the Founding Program Is</h2>
+  <p>Fourteen product sections above say what Jamii Sacco MIS does. This second part says what the founding customer relationship looks like: what the offer is, what we ask of you, what we give back, what the first twelve months contain. Read this section if you are considering applying. Forward the first part if you are trying to convince a colleague the software is real.</p>
+</div>
+<div class="card">
+  <h2>Why this program exists</h2>
+  <p>The SACCO software market in Uganda rewards the established. Every SACCO manager you meet has a shortlist of vendors they have already heard of, and every one of those vendors has a reference list of SACCOs they have already served. We have neither. Not yet.</p>
+  <p>We could compete on price alone. We do not want to. Building cheaper than the incumbent is a race to the bottom, and cheap software that nobody trusted in year one costs SACCOs more in the long run than it saves them in the short. The SACCOs that cut corners on their systems are the ones whose member records do not reconcile at the end of the year.</p>
+  <p>What we actually need is the one thing marketing cannot buy: ten SACCOs who trust us enough to sign before anyone else has, and who will tell the next hundred SACCO managers why. That is not a customer base we can advertise our way into. It is a customer base we have to earn.</p>
+  <p>The Founding Customer Program is how we earn it. Not by cutting our list price, but by making the first ten relationships materially better than any that will follow them.</p>
+</div>
+
+<div class="card">
+  <h2>The trade</h2>
+  <p>This is not a discount. It is an exchange. Here is exactly what each side gives up and gets back:</p>
+  <div class="trade-grid">
+    <div class="trade-col trade-you">
+      <h3>What you get</h3>
+      <ul>
+        <li><strong>50% off the monthly subscription</strong> for the full twelve months</li>
+        <li><strong>Annual prepay stacking</strong> -- pay ten months, get twelve, on top of the 50%</li>
+        <li><strong>Direct roadmap access</strong> -- your requested features get prioritised and you see what we are building</li>
+        <li><strong>Named product contact</strong> -- not a support ticket queue, a person</li>
+        <li><strong>Year-2 loyalty discount</strong> -- up to 20% off, for founding customers who fulfilled their reference obligations</li>
+        <li><strong>Split-commitment exit</strong> -- if we materially fail on our side of the bargain, the reference obligation lifts</li>
+      </ul>
+    </div>
+    <div class="trade-col trade-us">
+      <h3>What we get</h3>
+      <ul>
+        <li><strong>Twelve months of your business</strong> -- enough time to prove the product under real conditions</li>
+        <li><strong>Up to six reference calls a year</strong> with prospects we introduce</li>
+        <li><strong>One case study at month six</strong>, jointly approved before publication</li>
+        <li><strong>Honest product feedback</strong> -- what works, what does not, what is missing</li>
+        <li><strong>A referenceable customer relationship</strong> at the end, not a churned logo</li>
+      </ul>
+    </div>
+  </div>
+  <p>If any part of the right column does not feel fair to you, we should not do this. There is no version of the program that gives you half price in exchange for nothing.</p>
+</div>
+
+<div class="card">
+  <h2>Who this is for</h2>
+  <p>We are looking for ten SACCOs that fit four criteria. If you match all four, the second column is what disqualifies -- read it before you write to us.</p>
+  <h3>You qualify if</h3>
+  <ul>
+    <li>You run a SACCO with <strong>one to one thousand five hundred members</strong>, on manual ledgers or a legacy system that no longer serves you.</li>
+    <li>You can commit for <strong>twelve months</strong>. A founding customer who churns in month four is not a founding customer. It is a bad-fit customer we should not have signed.</li>
+    <li>You are willing to take <strong>up to two reference calls per quarter</strong>, maximum six in a year, from prospects we introduce. Each call is thirty minutes, scheduled with two weeks notice, and you can decline any call without breaking the agreement.</li>
+    <li>You are willing to take part in <strong>one case study at month six</strong> -- two to four written pages, jointly approved before we send it to anyone.</li>
+  </ul>
+  <h3>You are probably not the right fit if</h3>
+  <ul>
+    <li>You need a vendor with <strong>ten years of references</strong> before signing. That is a reasonable buying posture. The standard list program will still be here in two years when we have those references.</li>
+    <li>You want a <strong>30-day trial</strong> before committing. We do not offer trials. A system this size takes a month to set up. If you need to test the waters, do the free trial through us at standard list pricing and decide after -- it is cheaper for you than a fake commitment.</li>
+    <li>You expect <strong>price to be the only differentiator</strong>. If two systems look equally trustworthy and one is cheaper, buy the cheaper one. That logic is correct. Founding price is not a reason to buy from an unproven vendor -- it is a small compensation for taking that risk.</li>
+  </ul>
+  <div class="risk">You are signing with a vendor who has not yet proven themselves at scale. That is the point. Founding customers get a lower price precisely because they are taking a real risk with us. If that is not how you want to buy software -- and for some SACCOs, it should not be -- the standard list pricing is available today, and we hope to be on your shortlist in two years.</div>
+</div>
+
+<div class="card">
+  <h2>The offer</h2>
+  <p>Fifty percent off the monthly subscription for months one through twelve. Annual prepay stacks: pay ten months, get twelve. This is not a trial. It is a full year at half price.</p>
+  <table>
+    <thead><tr><th>Tier</th><th>Standard list (UGX/mo)</th><th>Founding (UGX/mo)</th><th>Annual saving vs list</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Starter</strong></td><td><span class="strike">250,000</span></td><td><span class="price">125,000</span></td><td>1,500,000</td></tr>
+      <tr><td><strong>Growth</strong></td><td><span class="strike">600,000</span></td><td><span class="price">300,000</span></td><td>3,600,000</td></tr>
+      <tr><td><strong>Professional</strong></td><td><span class="strike">1,200,000</span></td><td><span class="price">600,000</span></td><td>7,200,000</td></tr>
+      <tr><td><strong>Enterprise</strong></td><td>Custom</td><td>Custom</td><td>Negotiated</td></tr>
+    </tbody>
+  </table>
+  <h3>Annual prepay, worked out</h3>
+  <p>Every tier can prepay twelve months for the price of ten. Combined with the founding discount, year-one cash outlays are:</p>
+  <ul>
+    <li><strong>Starter:</strong> 125,000 &times; 10 = <strong>1,250,000 UGX</strong> for the full year. That is 41,667 UGX per month effective.</li>
+    <li><strong>Growth:</strong> 300,000 &times; 10 = <strong>3,000,000 UGX</strong> for the full year. That is 100,000 UGX per month effective.</li>
+    <li><strong>Professional:</strong> 600,000 &times; 10 = <strong>6,000,000 UGX</strong> for the full year. That is 200,000 UGX per month effective.</li>
+  </ul>
+  <div class="note"><strong>For comparison:</strong> the standard cost of a single missed UMRA filing is 500,000 to 2,000,000 UGX in penalties. A founding Starter subscription, prepaid for the year, costs less than one avoided filing.</div>
+  <p><strong>What is not discounted:</strong> implementation services (Guided or White-Glove), SMS bundles, extra staff seats, extra branches, extra storage, priority support upgrades. These have real marginal costs. We cannot halve them and stay honest about the offer.</p>
+</div>
+
+<div class="card">
+  <h2>What you actually get</h2>
+  <p>Not fuzzy promises. Here is exactly what lands on day one and stays live for the full twelve months.</p>
+  <ul>
+    <li><strong>The full core SACCO operational suite.</strong> Members with full lifecycle and KYC, savings products and accounts, share products and purchase tracking, loan origination through disbursement and repayment, collateral, guarantors, and the general ledger. Not a stripped-down starter SKU that omits loans or financial statements.</li>
+    <li><strong>UMRA-aligned regulatory returns.</strong> Twelve return types per S.I. 51/2020 Schedule 4, with the approval workflow and period-close lifecycle that lets a real committee sign them off.</li>
+    <li><strong>Audit-grade controls.</strong> Maker-checker on critical paths, hash-chained audit log that detects tampering, tenant-isolated database rows (row-level security), and full data-subject-rights compliance. The controls a manual system cannot replicate, and which an auditor will not accept a spreadsheet for.</li>
+    <li><strong>Cash and bank controls.</strong> Cash sessions with denomination counts, close-with-variance approvals, bank statement import, and auto-match reconciliation. Your teller operations become auditable.</li>
+    <li><strong>Data ownership.</strong> Your SACCO data lives in a database you can export at any time. CSV dumps on demand, full SQL dump if you leave. No lock-in clause, ever. That is not a marketing line -- it is a design choice.</li>
+    <li><strong>Migration from your current system.</strong> We migrate your existing member register, savings balances, loan book, and share history. Migration is included even though implementation services are not discounted -- it is not part of the founding-customer trade.</li>
+    <li><strong>Support SLA.</strong> Ninety-nine-point-five percent monthly uptime on Professional and above with service credits if we miss. Same-day response on critical incidents. Named support contact, not a ticket queue.</li>
+    <li><strong>A direct line to the product team.</strong> Your requested features get prioritised on the roadmap. You see what we are building and when. No annual-review committee to negotiate through.</li>
+  </ul>
+</div>
+
+<div class="card">
+  <h2>Reference obligations, in detail</h2>
+  <p>The reference obligation is the whole point of the program. It is also where vague promises go wrong, so here is exactly what we mean, what it looks like in practice, and what it does not mean.</p>
+  <h3>What a reference call actually is</h3>
+  <ul>
+    <li>Thirty minutes, scheduled at least two weeks in advance. Never a cold call, never a call the same week.</li>
+    <li>A named prospect we have vetted -- a SACCO within your member range and geography. Not a random list.</li>
+    <li>You speak to the prospect directly, not to us. We do not sit on the call. If we did, the prospect could not trust a word you said.</li>
+    <li>The call is what you make it. If you love the product, say so. If you have a complaint, say that too. The prospect hears honest feedback, not a rehearsed script.</li>
+  </ul>
+  <h3>What you can decline</h3>
+  <ul>
+    <li><strong>Any call.</strong> Two weeks notice means you have plenty of time to say no. Declining a call is not a breach of the agreement.</li>
+    <li><strong>A prospect outside your tier.</strong> If the prospect runs an edition you do not use, or is a competitor in your territory, we will not send them your way.</li>
+    <li><strong>Specific questions.</strong> You are not obligated to discuss your own financials with a stranger. Reference calls are about the product, not your commercial sensitive data.</li>
+  </ul>
+  <h3>What we never ask for</h3>
+  <ul>
+    <li>No marketing blitzes in your name. We do not use your SACCO name in outbound campaigns without specific written approval for each one.</li>
+    <li>No calls in months where you had a service incident you are still upset about. If we failed you that month, we do not ask you to recommend us.</li>
+    <li>No customer-reference programme creep. Six calls a year means six calls a year. Not seven, not a "just one more, we have a big prospect" email.</li>
+  </ul>
+  <h3>Anonymity option</h3>
+  <p>If you would rather not have your SACCO name used publicly, we can arrange for reference calls under a pseudonym with the prospect -- you speak as "a 400-member SACCO on Growth tier" without naming yourself. The prospect gets the reality check, you keep privacy. This is not offered to every customer type, but founding customers can request it.</p>
+</div>
+
+<div class="card">
+  <h2>The 12-month journey</h2>
+  <p>Here is what year one looks like. This is not aspirational -- it is the schedule we commit to.</p>
+  <ul>
+    <li><strong>Month 0 -- Contract signed.</strong> Founding customer agreement executed. Kickoff scheduled within seven days. Named onboarding contact assigned.</li>
+    <li><strong>Month 1 -- Live.</strong> Data migrated from your current system. Chart of accounts configured. Staff trained in two sessions. First cash session run in parallel with your manual system for reconciliation.</li>
+    <li><strong>Month 2 -- First close.</strong> First month-end close in the new system, reconciled against the manual figures. First regulatory return generated and approved via the standard workflow.</li>
+    <li><strong>Month 3 -- First reference call.</strong> First prospect introduced. Two weeks notice. Thirty minutes. Your honest feedback is the entire thing we need from you this month.</li>
+    <li><strong>Month 6 -- Case study published.</strong> Jointly authored, two to four pages, approved by you before publication. Documents the migration, the real workflows, the actual numbers. This is the reference that carries the program forward.</li>
+    <li><strong>Month 9 -- Mid-year review.</strong> What is working, what is missing, what should be on the roadmap. Your feedback at this point has direct influence on what we build in the second year.</li>
+    <li><strong>Month 12 -- Renewal decision.</strong> No pressure, no surprise terms. If we have done our job, renewal is straightforward. If we have not, you have every right to say no.</li>
+    <li><strong>Month 13 onward -- Standard list price.</strong> With the loyalty discount applied if you fulfilled reference obligations. The founding relationship matures into an ordinary customer relationship -- that is the goal.</li>
+  </ul>
+</div>
+
+<div class="card">
+  <h2>Worked examples</h2>
+  <p>Two illustrative SACCOs to show what founding economics look like in practice. These are fictional composites, not actual customers.</p>
+
+  <h3>Case A -- Small SACCO on Starter</h3>
+  <p>Wakiso-based SACCO. 120 members, one branch, two staff, currently running on a spreadsheet. Reconciles once a quarter. Misses the annual UMRA return by a month every year and has paid penalties in three of the last five years.</p>
+  <ul>
+    <li><strong>Tier:</strong> Starter. Six staff seats not needed; two sufficient.</li>
+    <li><strong>Standard cost:</strong> 250,000 &times; 12 = <strong>3,000,000 UGX/year</strong>.</li>
+    <li><strong>Founding cost:</strong> 125,000 &times; 10 = <strong>1,250,000 UGX upfront</strong> for the full year.</li>
+    <li><strong>Savings:</strong> 1,750,000 UGX against list. Or roughly 1-3 avoided UMRA-late penalties.</li>
+    <li><strong>What the SACCO does with it:</strong> migration from spreadsheets, ledger reconciliation on demand, filing within deadline by default.</li>
+  </ul>
+
+  <h3>Case B -- Growing SACCO on Growth</h3>
+  <p>Mbarara-based SACCO. 800 members, four branches, twelve staff, moving off a legacy system that lost a member register to a disk failure two years ago. Now keeps a paper backup of the paper backup.</p>
+  <ul>
+    <li><strong>Tier:</strong> Growth. Twelve staff seats fits; four branches fits (Growth includes up to five).</li>
+    <li><strong>Standard cost:</strong> 600,000 &times; 12 = <strong>7,200,000 UGX/year</strong>.</li>
+    <li><strong>Founding cost:</strong> 300,000 &times; 10 = <strong>3,000,000 UGX upfront</strong>.</li>
+    <li><strong>Savings:</strong> 4,200,000 UGX against list. Or roughly the cost of one avoided audit finding.</li>
+    <li><strong>What the SACCO does with it:</strong> real backup and recovery, RLS isolation between branches if it goes multi-tenant, DSR compliance to satisfy a data-protection audit.</li>
+  </ul>
+
+  <div class="note"><strong>The pattern:</strong> in both cases the founding price is less than the annual cost of the event the software is meant to prevent. That is the honest argument for the program -- not that the software is cheap, but that skipping it costs more.</div>
+</div>
+
+<div class="card">
+  <h2>Frequently asked questions</h2>
+
+  <details><summary>What if a reference call goes badly?</summary>
+    <p>Then we deserved it. Two things happen: the prospect hears honest feedback and we do not ask you to recommend us when we have not earned it. The relationship survives, and probably gets stronger. If we have a bad month operationally, we do not send you prospects that month.</p>
+  </details>
+
+  <details><summary>Can we stay anonymous in reference calls?</summary>
+    <p>Yes. Founding customers can request pseudonymous reference calls. The prospect is told "a 400-member SACCO on Growth tier" rather than your name. The reality check is what they need; the name is not. Same honest conversation, no public attribution.</p>
+  </details>
+
+  <details><summary>What if we want to leave before month twelve?</summary>
+    <p>The remaining months of the founding commitment are due. That is the trade -- half price in exchange for a real twelve months. If we materially failed on our side of the bargain (downtime beyond SLA, a promised feature that never shipped), we split-cancel: the reference obligation lifts and the remaining months are forgiven.</p>
+  </details>
+
+  <details><summary>What happens at renewal?</summary>
+    <p>Month 13 onward runs at standard list price. Founding customers who fulfilled their reference obligations get up to 20% off year two as a thank-you. Not contractual, not promised to everyone -- it is our commitment to the SACCOs who took the risk with us.</p>
+  </details>
+
+  <details><summary>Could we outgrow our tier during the founding year?</summary>
+    <p>Yes. If you outgrow Starter (over 100 members, or branch count exceeds one), you move to Growth at the founding rate -- 300,000, not 600,000. The 50% founding discount travels with you to any tier upgrade. No renegotiation, no penalties for growing.</p>
+  </details>
+
+  <details><summary>Do we need to sign a personal guarantee?</summary>
+    <p>No. Twelve-month commitment is a standard commercial-contract commitment, not a personal guarantee. If your SACCO dissolves or is dissolved, the agreement terminates with it. We are not a bank.</p>
+  </details>
+
+  <details><summary>What if we sell out to another SACCO?</summary>
+    <p>The contract travels with the SACCO. If a merged entity wants to keep using the system, we honour the founding terms for the remainder of the twelve months. If they want to exit, they can, on the standard churn terms. No surprise renegotiation.</p>
+  </details>
+
+  <details><summary>Is the founding discount really only for ten SACCOs?</summary>
+    <p>Yes. Ten is not marketing scarcity. It is the number we can offer direct product-team access to without breaking that promise as we grow. If we let it become twenty, month-six case studies slip, month-nine roadmap reviews slip, and the program becomes the discount-club it was designed not to be.</p>
+  </details>
+</div>
+
+<div class="card">
+  <h2>Renewal</h2>
+  <p>Month thirteen onward runs at standard list price. No surprise increases, no retroactive changes. We will send you an invoice with the standard terms already agreed to, and if the price increases in year three onward, we tell you six months before.</p>
+  <p><strong>Loyalty discount.</strong> Founding customers who fulfilled reference obligations get up to 20% off year two -- not contractual, not promised to everyone, but a real commitment from us to you. The exact percentage is negotiated at renewal, based on what the reference relationship actually carried.</p>
+  <p><strong>Early churn.</strong> Before month twelve, remaining commitment is due. That is the trade. Half price in exchange for a real twelve months. Exception: if we materially failed on our side, split-cancel with the reference obligation lifted and remaining months forgiven.</p>
+</div>
+
+<div class="card">
+  <h2>Founding seats</h2>
+  <p class="badge">10 of 10 seats available</p>
+  <p>The program is capped at ten SACCOs. Once the tenth signs, list prices apply and this page retires. We keep the seat count updated here as customers sign -- if you are reading this and it says a number above ten minus one, that is because a seat is still open.</p>
+  <p><strong>If we get close to capacity and you are interested, write to us before the tenth signs.</strong> We do not do waitlists, but we do take the first qualified applicant who meets the criteria, not the largest.</p>
+</div>
+
+<div class="card">
+  <h2>How to apply</h2>
+  <p>Three steps. No forms to fill, no sales funnel to walk through.</p>
+  <ol>
+    <li><strong>Reply with your tier.</strong> Send an email to the address below with the tier you are interested in -- Starter, Growth, or Professional. Add one sentence about your SACCO: member count, branches, what you are currently using. That is enough for us to check fit.</li>
+    <li><strong>30-minute discovery call.</strong> We spend thirty minutes understanding your SACCO: your workflow, your pain points, your regulatory calendar, your support expectations. We do not pitch on this call. If after thirty minutes we do not think you are a good fit, we tell you so. If you do not think we are a good fit, tell us the same.</li>
+    <li><strong>Sign and go live.</strong> Founding customer agreement -- standard twelve-month commitment, 50% discount, reference obligations as described above. The agreement is a real contract, not a form letter. Read it. Sign it. We schedule onboarding within seven days.</li>
+  </ol>
+  <p><strong>Contact:</strong> <a href="mailto:founders@sacco-mis.example">founders@sacco-mis.example</a>  --  subject line <code>Founding Customer Enquiry</code>  --  replies within one business day.</p>
+  <p>If email is not your habit, we are in Kampala and will happily sit down in person. The address is in the footer.</p>
+</div>
+
+<div class="card">
+  <h2>Fine print</h2>
+  <ul>
+    <li><strong>Availability window.</strong> Offer available through December 31, 2026, or until all ten seats are signed, whichever comes first. At that point all pricing reverts to standard list, and this page is retired.</li>
+    <li><strong>Non-combinable.</strong> Cannot be combined with other promotional offers, partner discounts, or the standard new-customer referral credit. The annual prepay two-months-free <strong>does</strong> stack with the 50% founding discount -- that stacking is the number shown in the table above.</li>
+    <li><strong>Currency and VAT.</strong> All prices in Ugandan Shillings (UGX). VAT is excluded and added where applicable per URA rules.</li>
+    <li><strong>Reference obligations.</strong> Contractual but non-punitive. Decline any individual call without breaching the agreement -- two weeks notice is standard and gives you plenty of room to say no. What is contractual is the overall good-faith participation across the twelve months, not any single call.</li>
+    <li><strong>Founding pricing is locked.</strong> We will not raise your price mid-contract. Not because we shipped a new feature, not because our underlying costs went up, not because the market moved. The 50% founding rate is written into the agreement for the full twelve months.</li>
+    <li><strong>Data ownership.</strong> Your SACCO data is yours. Exportable at any time in CSV, and in full SQL dump format if you exit. There is no scenario in which we hold your data hostage. That is a design choice, not a concession.</li>
+    <li><strong>Jurisdiction.</strong> Contracts govern under the laws of Uganda. Disputes go to the courts of Uganda. We do not require arbitration in a foreign jurisdiction.</li>
+    <li><strong>Amendment.</strong> If the terms need to change during the twelve months, we will not change them unilaterally. Any change requires your written agreement, at which point it becomes an amendment you have signed.</li>
+    <li><strong>What this page is.</strong> An offer sheet, not the contract. The founding customer agreement is the enforceable document. Where this page and the agreement disagree, the agreement controls.</li>
+  </ul>
+</div>
+
+</div>
+<div class="footer">
+  <p><strong>Jamii Sacco MIS</strong> &middot; Kampala, Uganda</p>
+  <p>founders@sacco-mis.example &middot; Effective 2026-11-26</p>
+  <p>Founding Customer Program &middot; Ten seats &middot; Standard MSA terms</p>
+</div>
+</body>
+</html>

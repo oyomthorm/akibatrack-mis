@@ -1,0 +1,51 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+<h3>Profile</h3>
+<dl class="row">
+  <dt class="col-sm-3">Username</dt><dd class="col-sm-9">{{ current_user.username }}</dd>
+  <dt class="col-sm-3">Email</dt><dd class="col-sm-9">{{ current_user.email }}</dd>
+  <dt class="col-sm-3">Role</dt><dd class="col-sm-9">{{ current_user.role.name if current_user.role }}</dd>
+</dl>
+<hr>
+<h5>Change password</h5>
+<form method="post">
+  {{ form.hidden_tag() }}
+  <div class="mb-3">{{ form.current.label }} {{ form.current(class="form-control") }}</div>
+  <div class="mb-3">{{ form.new.label }} {{ form.new(class="form-control") }}</div>
+  <div class="mb-3">{{ form.confirm.label }} {{ form.confirm(class="form-control") }}</div>
+  <button class="btn btn-primary">Update</button>
+</form>
+<div class="card mt-3">
+  <div class="card-body">
+    <h5 class="card-title">Two-factor authentication</h5>
+
+    {% if current_user.totp_secret %}
+      <p class="text-success mb-2">
+        <strong>Enabled.</strong>
+        Recovery codes remaining:
+        {{ recovery_codes_remaining if recovery_codes_remaining is defined else '—' }}
+      </p>
+      <a class="btn btn-sm btn-outline-secondary"
+         href="{{ url_for('identity.two_factor_disable') }}">
+        Disable 2FA
+      </a>
+      <form method="post"
+            action="{{ url_for('identity.two_factor_regenerate_codes') }}"
+            class="d-inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-sm btn-outline-secondary">
+          Regenerate recovery codes
+        </button>
+      </form>
+    {% else %}
+      <p class="text-muted mb-2">
+        Two-factor authentication is <strong>disabled</strong>.
+      </p>
+      <a class="btn btn-sm btn-primary"
+         href="{{ url_for('identity.two_factor_setup') }}">
+        Set up 2FA
+      </a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

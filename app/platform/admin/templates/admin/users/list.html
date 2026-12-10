@@ -1,0 +1,60 @@
+{% extends "layouts/base.html" %}
+{% block title %}Platform staff{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-3">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Platform staff</h1>
+    <a href="{{ url_for('platform_admin.user_new') }}"
+       class="btn btn-primary">New staff account</a>
+  </div>
+
+  {% include "admin/_nav.html" %}
+
+  <div class="card">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0 align-middle">
+        <thead>
+          <tr>
+            <th>Full name</th>
+            <th>Username</th>
+            <th>Email</th>
+            <th>Status</th>
+            <th>Last login</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for u in staff %}
+            <tr>
+              <td>{{ u.full_name or '—' }}</td>
+              <td><code>{{ u.username }}</code></td>
+              <td>{{ u.email }}</td>
+              <td>
+                {% if u.active %}
+                  <span class="badge bg-success">Active</span>
+                {% else %}
+                  <span class="badge bg-secondary">Inactive</span>
+                {% endif %}
+              </td>
+              <td>
+                {{ u.last_login_at.strftime('%Y-%m-%d %H:%M') if u.last_login_at else '—' }}
+              </td>
+              <td class="text-end">
+                <a href="{{ url_for('platform_admin.user_edit', user_id=u.id) }}"
+                   class="btn btn-sm btn-outline-primary">Edit</a>
+              </td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="6" class="text-center text-muted py-4">
+                No platform staff yet.
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

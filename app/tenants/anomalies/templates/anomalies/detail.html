@@ -1,0 +1,81 @@
+﻿{% extends "layouts/base.html" %}
+{% block title %}Alert #{{ alert.id }} - {{ alert.rule_id }}{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('anomalies.dashboard') }}">&larr; Back to alerts</a></p>
+
+<h1>Alert #{{ alert.id }}</h1>
+
+<table style="border-collapse: collapse; margin: 16px 0;">
+  <tr><th style="text-align: left; padding: 4px 12px;">Rule</th><td style="padding: 4px 12px;"><code>{{ alert.rule_id }}</code></td></tr>
+  <tr><th style="text-align: left; padding: 4px 12px;">Category</th><td style="padding: 4px 12px;">{{ alert.category }}</td></tr>
+  <tr><th style="text-align: left; padding: 4px 12px;">Severity</th><td style="padding: 4px 12px;"><strong>{{ alert.severity }}</strong></td></tr>
+  <tr><th style="text-align: left; padding: 4px 12px;">State</th><td style="padding: 4px 12px;">{{ alert.state }}</td></tr>
+  <tr><th style="text-align: left; padding: 4px 12px;">Summary</th><td style="padding: 4px 12px;">{{ alert.summary }}</td></tr>
+  <tr><th style="text-align: left; padding: 4px 12px;">Triggered at</th><td style="padding: 4px 12px;">{{ alert.triggered_at.strftime('%Y-%m-%d %H:%M:%S') }}</td></tr>
+  <tr><th style="text-align: left; padding: 4px 12px;">Occurrences</th><td style="padding: 4px 12px;">{{ alert.occurrence_count }} (first seen {{ alert.first_seen_at.strftime('%Y-%m-%d %H:%M') }})</td></tr>
+  {% if alert.entity_type %}
+  <tr><th style="text-align: left; padding: 4px 12px;">Entity</th><td style="padding: 4px 12px;">{{ alert.entity_type }} #{{ alert.entity_id }}</td></tr>
+  {% endif %}
+</table>
+
+<h2>Detail</h2>
+<pre style="background: #f4f4f4; padding: 12px; overflow-x: auto;">{{ alert.detail | tojson(indent=2) }}</pre>
+
+{% if alert.state == "new" %}
+<h2>Acknowledge</h2>
+<form method="post" action="{{ url_for('anomalies.acknowledge', alert_id=alert.id) }}">
+  <textarea name="note" rows="3" required style="width: 100%;"></textarea>
+  <button type="submit">Acknowledge</button>
+</form>
+
+<h2>Mark as False Positive</h2>
+<form method="post" action="{{ url_for('anomalies.false_positive', alert_id=alert.id) }}">
+  <textarea name="note" rows="3" required style="width: 100%;"></textarea>
+  <button type="submit">Mark False Positive</button>
+</form>
+{% endif %}
+
+{% if alert.state == "acknowledged" %}
+<h2>Resolve</h2>
+<form method="post" action="{{ url_for('anomalies.resolve', alert_id=alert.id) }}">
+  <label>Category:
+    <select name="resolution_category" required>
+      <option value="">--</option>
+      {% for c in resolution_categories %}
+      <option value="{{ c }}">{{ c }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <textarea name="note" rows="3" required style="width: 100%; margin-top: 8px;"></textarea>
+  <button type="submit">Resolve</button>
+</form>
+{% endif %}
+
+<h2>Event History</h2>
+{% if events %}
+<table style="border-collapse: collapse; width: 100%;">
+  <thead>
+    <tr style="border-bottom: 2px solid #ddd; text-align: left;">
+      <th style="padding: 6px;">Event</th>
+      <th style="padding: 6px;">Actor</th>
+      <th style="padding: 6px;">Category</th>
+      <th style="padding: 6px;">Note</th>
+      <th style="padding: 6px;">At</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for e in events %}
+    <tr style="border-bottom: 1px solid #eee;">
+      <td style="padding: 6px;">{{ e.event_kind }}</td>
+      <td style="padding: 6px;">user {{ e.actor_user_id }}</td>
+      <td style="padding: 6px;">{{ e.resolution_category or '' }}</td>
+      <td style="padding: 6px;">{{ e.note or '' }}</td>
+      <td style="padding: 6px;">{{ e.event_at.strftime('%Y-%m-%d %H:%M') }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>No events yet.</p>
+{% endif %}
+{% endblock %}

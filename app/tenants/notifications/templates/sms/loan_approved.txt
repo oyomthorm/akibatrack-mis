@@ -1,0 +1,1 @@
+Hi {{ first_name }}, your loan of UGX {{ amount }} was approved. Due {{ due_date }}. Ref L{{ loan_id }}. Reply STOP to opt out.

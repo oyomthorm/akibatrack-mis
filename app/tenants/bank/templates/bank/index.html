@@ -1,0 +1,62 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+<div class="container-fluid py-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Bank reconciliation</h1>
+    {% if has_bank_account %}
+      <a href="{{ url_for('bank.import_statement') }}" class="btn btn-primary">
+        Import statement
+      </a>
+    {% else %}
+      <span class="text-muted">No active bank accounts</span>
+    {% endif %}
+  </div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}
+      <div class="alert alert-{{ cat }} alert-dismissible fade show" role="alert">
+        {{ msg }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    {% endfor %}
+  {% endwith %}
+
+  {% if imports %}
+  <div class="table-responsive">
+    <table class="table table-sm table-hover align-middle">
+      <thead>
+        <tr>
+          <th>Imported</th>
+          <th>File</th>
+          <th>Period</th>
+          <th class="text-end">Lines</th>
+          <th>Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for imp in imports %}
+        <tr>
+          <td>{{ imp.imported_at.strftime("%Y-%m-%d %H:%M") }}</td>
+          <td>{{ imp.filename }}</td>
+          <td>{{ imp.statement_period_start }} → {{ imp.statement_period_end }}</td>
+          <td class="text-end">{{ imp.line_count }}</td>
+          <td>
+            <span class="badge {{ import_badges.get(imp.status, 'bg-secondary') }}">
+              {{ import_labels.get(imp.status, imp.status) }}
+            </span>
+          </td>
+          <td>
+            <a href="{{ url_for('bank.detail', import_id=imp.id) }}"
+               class="btn btn-sm btn-outline-primary">Open</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <p class="text-muted">No statements imported yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

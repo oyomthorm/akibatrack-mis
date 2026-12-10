@@ -1,0 +1,235 @@
+{% extends "layouts/base.html" %}
+{% block title %}Application #{{ application.id }}{% endblock %}
+{% block content %}
+{% set s = application.status %}
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-start mb-3">
+    <div>
+      <h2 class="mb-1">
+        Application #{{ application.id }}
+        {% if s == 'draft' %}<span class="badge bg-secondary">Draft</span>
+        {% elif s == 'submitted' %}<span class="badge bg-info text-dark">Submitted</span>
+        {% elif s == 'under_review' %}<span class="badge bg-warning text-dark">Under review</span>
+        {% elif s == 'approved' %}<span class="badge bg-success">Approved</span>
+        {% elif s == 'rejected' %}<span class="badge bg-danger">Rejected</span>
+        {% elif s == 'withdrawn' %}<span class="badge bg-dark">Withdrawn</span>
+        {% elif s == 'disbursed' %}<span class="badge bg-primary">Disbursed</span>
+        {% endif %}
+      </h2>
+      <p class="text-muted mb-0">
+        {% if member %}
+          {{ member.first_name }} {{ member.last_name }}
+          <small>({{ member.member_no }})</small>
+        {% endif %}
+        {% if product %} · {{ product.code }} — {{ product.name }}{% endif %}
+      </p>
+    </div>
+    <a href="{{ url_for('loans.applications_list') }}" class="btn btn-outline-secondary">Back</a>
+  </div>
+
+{# ---- Action bar (per state + permission) ---- #}
+{% if has_perm('loans.apply') or actions.can_review or actions.can_approve
+      or actions.can_reject or actions.can_revise_from_rejected %}
+  <div class="mb-4 d-flex flex-wrap gap-2">
+
+    {# Draft / withdrawn — applicant actions #}
+    {% if s == 'draft' and has_perm('loans.apply') %}
+      <a href="{{ url_for('loans.application_edit', application_id=application.id) }}"
+         class="btn btn-outline-primary">Edit</a>
+      <form method="post"
+            action="{{ url_for('loans.application_submit', application_id=application.id) }}"
+            class="d-inline">
+        <button type="submit" class="btn btn-primary"
+                onclick="return confirm('Submit for review? You will not be able to edit until it is withdrawn.');">
+          Submit
+        </button>
+      </form>
+    {% elif s in ['submitted', 'under_review'] and has_perm('loans.apply') %}
+      <form method="post"
+            action="{{ url_for('loans.application_withdraw', application_id=application.id) }}"
+            class="d-inline">
+        <button type="submit" class="btn btn-outline-warning"
+                onclick="return confirm('Withdraw this application? It can be reversed within 30 days.');">
+          Withdraw
+        </button>
+      </form>
+    {% elif s == 'withdrawn' and has_perm('loans.apply') %}
+      <form method="post"
+            action="{{ url_for('loans.application_revise', application_id=application.id) }}"
+            class="d-inline">
+        <button type="submit" class="btn btn-outline-primary">Return to draft</button>
+      </form>
+    {% endif %}
+
+    {# Submitted — start review (informational only; no side effect
+       until the reviewer submits the form). #}
+    {% if actions.can_review %}
+      <a href="{{ url_for('loans.application_review', application_id=application.id) }}"
+         class="btn btn-outline-info">Start review</a>
+    {% endif %}
+
+    {# Approve — small/submitted or small-or-large/under_review.
+       The service is the source of truth; `actions.can_approve`
+       already reflects §D3 and §D4. #}
+    {% if actions.can_approve %}
+      <form method="post"
+            action="{{ url_for('loans.application_approve', application_id=application.id) }}"
+            class="d-inline">
+        <button type="submit" class="btn btn-success"
+                onclick="return confirm('Approve this application?');">
+          Approve
+        </button>
+      </form>
+    {% endif %}
+
+    {# Reject — from submitted or under_review. #}
+    {% if actions.can_reject %}
+      <a href="{{ url_for('loans.application_reject', application_id=application.id) }}"
+         class="btn btn-outline-danger">Reject</a>
+    {% endif %}
+
+    {# Rejected → draft. #}
+    {% if actions.can_revise_from_rejected %}
+      <form method="post"
+            action="{{ url_for('loans.application_revise_rejected', application_id=application.id) }}"
+            class="d-inline">
+        <button type="submit" class="btn btn-outline-primary"
+                onclick="return confirm('Return this application to draft for revision?');">
+          Revise
+        </button>
+      </form>
+    {% endif %}
+  </div>
+{% endif %}
+
+  {# ---- Fields ---- #}
+  <div class="row g-3">
+    <div class="col-md-6">
+      <div class="card">
+        <div class="card-header">Request</div>
+        <ul class="list-group list-group-flush">
+          <li class="list-group-item d-flex justify-content-between">
+            <span>Amount</span>
+            <strong>{{ '{:,.2f}'.format(application.requested_amount) }} UGX</strong>
+          </li>
+          <li class="list-group-item d-flex justify-content-between">
+            <span>Term</span>
+            <strong>{{ application.requested_term_months }} months</strong>
+          </li>
+          {% if application.purpose %}
+            <li class="list-group-item">
+              <div class="text-muted small mb-1">Purpose</div>
+              {{ application.purpose }}
+            </li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="card">
+        <div class="card-header">Timeline</div>
+        <ul class="list-group list-group-flush">
+          <li class="list-group-item d-flex justify-content-between">
+            <span>Created</span>
+            <span>{{ application.created_at.strftime('%Y-%m-%d %H:%M') if application.created_at else '—' }}</span>
+          </li>
+          {% if application.submitted_at %}
+            <li class="list-group-item d-flex justify-content-between">
+              <span>Submitted</span>
+              <span>{{ application.submitted_at.strftime('%Y-%m-%d %H:%M') }}</span>
+            </li>
+          {% endif %}
+          {% if application.withdrawn_at %}
+            <li class="list-group-item d-flex justify-content-between">
+              <span>Withdrawn</span>
+              <span>{{ application.withdrawn_at.strftime('%Y-%m-%d %H:%M') }}</span>
+            </li>
+          {% endif %}
+          {% if application.reviewed_at %}
+            <li class="list-group-item d-flex justify-content-between">
+              <span>Reviewed</span>
+              <span>{{ application.reviewed_at.strftime('%Y-%m-%d %H:%M') }}</span>
+            </li>
+          {% endif %}
+          {% if application.approved_at %}
+            <li class="list-group-item d-flex justify-content-between">
+              <span>Approved</span>
+              <span>{{ application.approved_at.strftime('%Y-%m-%d %H:%M') }}</span>
+            </li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  {# ---- Rejection banner (visible once Part 3 produces rejections) ---- #}
+  {% if s == 'rejected' and application.rejection_code %}
+    <div class="alert alert-danger mt-4">
+      <strong>Rejected:</strong> {{ application.rejection_code|replace('_', ' ')|title }}
+      {% if application.rejection_reason %}
+        <div class="mt-1 small">{{ application.rejection_reason }}</div>
+      {% endif %}
+    </div>
+  {% endif %}
+
+  {# ---- Guarantors ---- #}
+  <div class="mt-4">
+    {% include "loans/applications/_guarantors.html" %}
+  </div>
+
+  {# ---- Collateral ---- #}
+  <div class="mt-4">
+    {% include "loans/applications/_collateral.html" %}
+  </div>
+
+  {# ---- Snapshot (visible after submit) ---- #}
+  {% if application.snapshot %}
+    <div class="mt-4">
+      <div class="card">
+        <div class="card-header">
+          Product snapshot (frozen at submission)
+        </div>
+        <div class="card-body">
+          <div class="row g-3 small">
+            <div class="col-md-4">
+              <div class="text-muted">Interest method</div>
+              <strong>{{ application.snapshot.interest_method|replace('_', ' ')|title }}</strong>
+            </div>
+            <div class="col-md-4">
+              <div class="text-muted">Monthly rate</div>
+              <strong>{{ '%.2f'|format(application.snapshot.interest_rate|float) }}%</strong>
+            </div>
+            <div class="col-md-4">
+              <div class="text-muted">Schedule</div>
+              <strong>{{ application.snapshot.schedule_frequency|title }}</strong>
+            </div>
+            <div class="col-md-4">
+              <div class="text-muted">Guarantors required</div>
+              <strong>{{ application.snapshot.requires_guarantors }}</strong>
+            </div>
+            <div class="col-md-4">
+              <div class="text-muted">Approval threshold</div>
+              <strong>{{ '{:,.0f}'.format(application.snapshot.approval_threshold|float) }} UGX</strong>
+            </div>
+          </div>
+          {% if application.snapshot.fees %}
+            <hr>
+            <div class="small">
+              <div class="text-muted mb-1">Fees</div>
+              <ul class="mb-0">
+                {% for f in application.snapshot.fees %}
+                  <li>
+                    <strong>{{ f.code }}</strong> — {{ f.name }}:
+                    {{ '%.2f'|format(f.rate|float) }}
+                    ({{ f.basis|replace('_', ' ')|title }}, {{ f.timing|replace('_', ' ')|title }})
+                  </li>
+                {% endfor %}
+              </ul>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

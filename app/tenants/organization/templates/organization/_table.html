@@ -1,0 +1,54 @@
+{# Branch list partial. Extracted so HTMX can later swap just
+   this table without a full page reload. #}
+<div class="table-responsive">
+  <table class="table table-sm table-hover align-middle">
+    <thead class="table-light">
+      <tr>
+        <th>Code</th>
+        <th>Name</th>
+        <th>Phone</th>
+        <th class="text-end">Users</th>
+        <th>Status</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+        {% set b = row.branch %}
+        <tr class="{% if not b.active %}text-muted{% endif %}">
+          <td><code>{{ b.code }}</code></td>
+          <td>
+            <a href="{{ url_for('organization.detail', branch_id=b.id) }}">
+              {{ b.name }}
+            </a>
+          </td>
+          <td>{{ b.phone or '—' }}</td>
+          <td class="text-end">{{ row.user_count }}</td>
+          <td>
+            {% if b.active %}
+              <span class="badge bg-success-subtle text-success-emphasis">
+                Active
+              </span>
+            {% else %}
+              <span class="badge bg-secondary-subtle text-secondary-emphasis">
+                Inactive
+              </span>
+            {% endif %}
+          </td>
+          <td class="text-end">
+            <a class="btn btn-sm btn-outline-secondary"
+               href="{{ url_for('organization.detail', branch_id=b.id) }}">
+              View
+            </a>
+          </td>
+        </tr>
+      {% else %}
+        <tr>
+          <td colspan="6" class="text-center text-muted py-4">
+            No branches yet.
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

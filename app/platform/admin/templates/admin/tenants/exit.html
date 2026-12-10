@@ -1,0 +1,37 @@
+{% extends "layouts/base.html" %}
+{% block title %}Exit {{ detail.tenant.name }}{% endblock %}
+
+{% block content %}
+<div class="container py-3" style="max-width: 640px;">
+  <h1 class="h3 mb-3">Mark {{ detail.tenant.name }} as exited</h1>
+
+  <div class="alert alert-danger">
+    <strong>This action is irreversible from the console.</strong>
+    The tenant will no longer be served. Data is retained per the
+    retention policy but the tenant cannot be reactivated here.
+  </div>
+
+  <form method="post">
+    {{ form.hidden_tag() }}
+    <div class="mb-3">
+      {{ form.reason.label(class="form-label") }}
+      {{ form.reason(class="form-control", rows=4) }}
+      {% for e in form.reason.errors %}
+        <div class="text-danger small">{{ e }}</div>
+      {% endfor %}
+    </div>
+    <div class="form-check mb-3">
+      {{ form.confirm(class="form-check-input") }}
+      {{ form.confirm.label(class="form-check-label") }}
+      {% for e in form.confirm.errors %}
+        <div class="text-danger small">{{ e }}</div>
+      {% endfor %}
+    </div>
+    <div class="d-flex gap-2">
+      {{ form.submit(class="btn btn-danger") }}
+      <a href="{{ url_for('platform_admin.tenant_detail', tenant_id=detail.tenant.id) }}"
+         class="btn btn-outline-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

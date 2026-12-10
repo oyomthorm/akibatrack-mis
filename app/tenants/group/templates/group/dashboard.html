@@ -1,0 +1,261 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+<div class="container py-4">
+
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h1 class="mb-1">VSLA Dashboard</h1>
+      {% if active %}
+        <p class="text-muted mb-0">
+          Active cycle {{ active.cycle_number }} — {{ active.label }}
+          &middot; {{ active.start_date }} → {{ active.end_date }}
+        </p>
+      {% else %}
+        <p class="text-muted mb-0">No active cycle</p>
+      {% endif %}
+    </div>
+    {% if has_perm("group.cycle.manage") %}
+      <a class="btn btn-primary" href="{{ url_for("group.cycle_new") }}">
+        <i class="bi bi-plus-lg"></i> New cycle
+      </a>
+    {% endif %}
+  </div>
+
+  {% if not active and not draft %}
+    <div class="alert alert-secondary">
+      <h5 class="alert-heading">No cycles yet</h5>
+      <p class="mb-2">A VSLA starts with a cycle. Create one to begin scheduling meetings and collecting savings.</p>
+      {% if has_perm("group.cycle.manage") %}
+        <a class="btn btn-primary btn-sm" href="{{ url_for("group.cycle_new") }}">
+          <i class="bi bi-plus-lg"></i> Create the first cycle
+        </a>
+      {% endif %}
+    </div>
+  {% elif draft and not active %}
+    <div class="alert alert-info">
+      <h5 class="alert-heading">Draft cycle {{ draft.cycle_number }} is ready</h5>
+      <p class="mb-2">Fill the three officer positions, then start the cycle.</p>
+      <a class="btn btn-outline-primary btn-sm"
+         href="{{ url_for("group.cycle_detail", cycle_id=draft.id) }}">
+        Review draft cycle
+      </a>
+    </div>
+  {% endif %}
+
+  {% if active %}
+    {# --- 6 KPI cards --- #}
+    <div class="row g-3 mb-4">
+      <div class="col-md-2 col-6">
+        <div class="card h-100"><div class="card-body py-3">
+          <div class="text-muted small">{{ member_label_plural() }}</div>
+          <div class="fs-4 fw-semibold">{{ member_count }}</div>
+        </div></div>
+      </div>
+      <div class="col-md-2 col-6">
+        <div class="card h-100"><div class="card-body py-3">
+          <div class="text-muted small">Cash on hand</div>
+          <div class="fs-4 fw-semibold">{{ "%.0f"|format(cash_on_hand) }}</div>
+        </div></div>
+      </div>
+      <div class="col-md-2 col-6">
+        <div class="card h-100"><div class="card-body py-3">
+          <div class="text-muted small">Loans outstanding</div>
+          <div class="fs-4 fw-semibold">{{ "%.0f"|format(loans_outstanding) }}</div>
+          <div class="text-muted small">{{ loans_count }} loan(s){% if pending_loans %} &middot; <span class="badge bg-warning text-dark">{{ pending_loans }} pending</span>{% endif %}</div>
+        </div></div>
+      </div>
+      <div class="col-md-2 col-6">
+        <div class="card h-100"><div class="card-body py-3">
+          <div class="text-muted small">Fines outstanding</div>
+          <div class="fs-4 fw-semibold">{{ "%.0f"|format(fines_outstanding) }}</div>
+          <div class="text-muted small">{{ fines_count }} fine(s)</div>
+        </div></div>
+      </div>
+      <div class="col-md-2 col-6">
+        <div class="card h-100"><div class="card-body py-3">
+          <div class="text-muted small">Social fund</div>
+          <div class="fs-4 fw-semibold">{{ "%.0f"|format(social_fund) }}</div>
+        </div></div>
+      </div>
+      <div class="col-md-2 col-6">
+        <div class="card h-100"><div class="card-body py-3">
+          <div class="text-muted small">Welfare fund</div>
+          <div class="fs-4 fw-semibold">{{ "%.0f"|format(welfare_fund) }}</div>
+        </div></div>
+      </div>
+    </div>
+
+    {# --- Meeting status + Conduct CTA --- #}
+    <div class="row g-3 mb-4">
+      <div class="col-md-8">
+        <div class="card h-100">
+          <div class="card-body">
+            <h5 class="card-title">Meetings</h5>
+            <p class="mb-2">
+              <strong>{{ meetings_closed }}</strong> closed of
+              <strong>{{ meetings_total }}</strong> scheduled
+              {% if meetings_total > 0 %}
+                <span class="text-muted">
+                  ({{ ((meetings_closed / meetings_total) * 100)|round|int }}% complete)
+                </span>
+              {% endif %}
+            </p>
+            <div class="progress mb-3" style="height: 8px;">
+              <div class="progress-bar bg-success"
+                   style="width: {{ ((meetings_closed / meetings_total) * 100)|round|int if meetings_total else 0 }}%"></div>
+            </div>
+            {% if active_meeting %}
+              <p class="mb-2">
+                <span class="badge bg-warning text-dark">Active meeting</span>
+                Meeting #{{ active_meeting.meeting_number }}
+                {% if active_meeting.held_at %}
+                  &middot; opened {{ active_meeting.held_at.strftime("%Y-%m-%d %H:%M") }}
+                {% endif %}
+              </p>
+            {% elif next_scheduled %}
+              <p class="mb-2 text-muted">
+                Next scheduled: meeting #{{ next_scheduled.meeting_number }}
+                on {{ next_scheduled.scheduled_at.strftime("%Y-%m-%d") }}
+              </p>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card h-100">
+          <div class="card-body d-flex flex-column justify-content-center align-items-start">
+            {% if active_meeting %}
+              <h5 class="card-title">Ready to conduct</h5>
+              <p class="text-muted small mb-2">
+                Meeting #{{ active_meeting.meeting_number }} is active.
+                Mark attendance, enter savings, close when balanced.
+              </p>
+              <a class="btn btn-success"
+                 href="{{ url_for("group.meeting_detail", meeting_id=active_meeting.id) }}">
+                <i class="bi bi-play-fill"></i> Open meeting #{{ active_meeting.meeting_number }}
+              </a>
+            {% elif next_scheduled %}
+              <h5 class="card-title">Next meeting</h5>
+              <p class="text-muted small mb-2">
+                Meeting #{{ next_scheduled.meeting_number }} on
+                {{ next_scheduled.scheduled_at.strftime("%Y-%m-%d") }}.
+              </p>
+              <a class="btn btn-outline-primary"
+                 href="{{ url_for("group.meeting_detail", meeting_id=next_scheduled.id) }}">
+                Prepare meeting
+              </a>
+            {% else %}
+              <h5 class="card-title">All meetings done</h5>
+              <p class="text-muted small mb-2">
+                The cycle is ready for share-out when you initiate it.
+              </p>
+              <a class="btn btn-outline-primary"
+                 href="{{ url_for("group.shareout_overview") }}">
+                Go to share-out
+              </a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+
+  {# --- Quick links grid --- #}
+  <h3 class="mt-4 mb-3">Quick access</h3>
+  <div class="row g-3">
+    <div class="col-md-3 col-sm-6">
+      <a class="card text-decoration-none h-100"
+         href="{{ url_for("group.cycles_list") }}">
+        <div class="card-body text-center py-4">
+          <i class="bi bi-calendar3 fs-2 text-primary"></i>
+          <h6 class="mt-2 mb-0">Cycles</h6>
+          <div class="text-muted small">All cycles</div>
+        </div>
+      </a>
+    </div>
+    {% if active %}
+    <div class="col-md-3 col-sm-6">
+      <a class="card text-decoration-none h-100"
+         href="{{ url_for("group.cycle_detail", cycle_id=active.id) }}">
+        <div class="card-body text-center py-4">
+          <i class="bi bi-calendar-check fs-2 text-primary"></i>
+          <h6 class="mt-2 mb-0">Active cycle</h6>
+          <div class="text-muted small">#{{ active.cycle_number }} — meetings &amp; positions</div>
+        </div>
+      </a>
+    </div>
+    {% endif %}
+    {% if has_perm("group.loan.approve") or has_perm("group.loan.disburse") %}
+    <div class="col-md-3 col-sm-6">
+      <a class="card text-decoration-none h-100"
+         href="{{ url_for("group.loans_list") }}">
+        <div class="card-body text-center py-4">
+          <i class="bi bi-cash-coin fs-2 text-success"></i>
+          <h6 class="mt-2 mb-0">Loans</h6>
+          <div class="text-muted small">{{ loans_count }} open{% if pending_loans %} &middot; {{ pending_loans }} pending{% endif %}</div>
+        </div>
+      </a>
+    </div>
+    {% endif %}
+    {% if has_perm("group.fine.waive") or has_perm("group.fine.manage") %}
+    <div class="col-md-3 col-sm-6">
+      <a class="card text-decoration-none h-100"
+         href="{{ url_for("group.fines_applied_list") }}">
+        <div class="card-body text-center py-4">
+          <i class="bi bi-exclamation-triangle fs-2 text-warning"></i>
+          <h6 class="mt-2 mb-0">Fines</h6>
+          <div class="text-muted small">{{ fines_count }} outstanding</div>
+        </div>
+      </a>
+    </div>
+    {% endif %}
+    {% if has_perm("group.fine.manage") %}
+    <div class="col-md-3 col-sm-6">
+      <a class="card text-decoration-none h-100"
+         href="{{ url_for("group.fines_catalog") }}">
+        <div class="card-body text-center py-4">
+          <i class="bi bi-list-check fs-2 text-warning"></i>
+          <h6 class="mt-2 mb-0">Fine catalog</h6>
+          <div class="text-muted small">Manage fine schedule</div>
+        </div>
+      </a>
+    </div>
+    {% endif %}
+    {% if active %}
+    <div class="col-md-3 col-sm-6">
+      <a class="card text-decoration-none h-100"
+         href="{{ url_for("group.funds_overview") }}">
+        <div class="card-body text-center py-4">
+          <i class="bi bi-piggy-bank fs-2 text-info"></i>
+          <h6 class="mt-2 mb-0">Funds</h6>
+          <div class="text-muted small">Social + Welfare</div>
+        </div>
+      </a>
+    </div>
+    <div class="col-md-3 col-sm-6">
+      <a class="card text-decoration-none h-100"
+         href="{{ url_for("group.shareout_overview") }}">
+        <div class="card-body text-center py-4">
+          <i class="bi bi-cash-stack fs-2 text-danger"></i>
+          <h6 class="mt-2 mb-0">Share-out</h6>
+          <div class="text-muted small">End-of-cycle distribution</div>
+        </div>
+      </a>
+    </div>
+    {% endif %}
+    {% if has_perm("member.read") %}
+    <div class="col-md-3 col-sm-6">
+      <a class="card text-decoration-none h-100"
+         href="{{ url_for("members.list_members") }}">
+        <div class="card-body text-center py-4">
+          <i class="bi bi-people fs-2 text-secondary"></i>
+          <h6 class="mt-2 mb-0">{{ member_label_plural() }}</h6>
+          <div class="text-muted small">{{ member_count }} active</div>
+        </div>
+      </a>
+    </div>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}

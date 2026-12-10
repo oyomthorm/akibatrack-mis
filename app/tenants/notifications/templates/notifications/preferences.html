@@ -1,0 +1,70 @@
+{% extends "layouts/base.html" %}
+{% block title %}Notification Preferences{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-3">Notification preferences</h1>
+
+<form method="get" class="card card-body mb-3">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-6">
+      <label class="form-label small mb-1">{{ member_label() }}</label>
+      <select name="member_id" class="form-select form-select-sm"
+              onchange="this.form.submit()">
+        <option value="">Select a {{ member_label() | lower }}&hellip;</option>
+        {% for m in members %}
+        <option value="{{ m.id }}"
+                {% if selected_member and selected_member.id == m.id %}selected{% endif %}>
+          {{ m.first_name }} {{ m.last_name }}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-6">
+      <button type="submit" class="btn btn-sm btn-outline-secondary">Go</button>
+    </div>
+  </div>
+</form>
+
+{% if selected_member %}
+<div class="card">
+  <div class="card-header">
+    {{ selected_member.first_name }} {{ selected_member.last_name }}
+    <span class="text-muted small">&middot; {{ member_label() | lower }} #{{ selected_member.id }}</span>
+  </div>
+  <div class="card-body">
+    <h6 class="text-uppercase text-muted small">Critical (always on)</h6>
+    <ul class="list-unstyled mb-2">
+      {% for code, label in critical_events %}
+      <li class="mb-1">
+        <span class="badge bg-primary-subtle text-primary-emphasis me-1">on</span>
+        {{ label }} <code class="small text-muted">{{ code }}</code>
+      </li>
+      {% endfor %}
+    </ul>
+    <p class="small text-muted mb-3">
+      Transactional disclosures per ADR-0049 Decision 1; cannot be disabled.
+    </p>
+
+    <hr>
+
+    <form method="post">
+      <input type="hidden" name="member_id" value="{{ selected_member.id }}">
+      <h6 class="text-uppercase text-muted small">Optional</h6>
+      {% for code, label in optional_events %}
+      <div class="form-check mb-2">
+        <input class="form-check-input" type="checkbox"
+               name="opt_in_{{ code }}" id="opt_in_{{ code }}"
+               {% if current_prefs[code] %}checked{% endif %}>
+        <label class="form-check-label" for="opt_in_{{ code }}">
+          {{ label }} <code class="small text-muted">{{ code }}</code>
+        </label>
+      </div>
+      {% endfor %}
+      <button type="submit" class="btn btn-primary btn-sm mt-2">Save</button>
+    </form>
+  </div>
+</div>
+{% else %}
+<div class="alert alert-info">Select a {{ member_label() | lower }} to view or edit their preferences.</div>
+{% endif %}
+{% endblock %}

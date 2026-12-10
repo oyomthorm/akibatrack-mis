@@ -1,0 +1,249 @@
+[project]
+name = "sacco-mis"
+version = "0.1.0"
+description = "Multi-tenant SACCO / Group MIS for Uganda and East Africa"
+requires-python = ">=3.12"
+readme = "README.md"
+license = { text = "Proprietary" }
+
+
+# -----------------------------------------------------------------------------
+# Ruff — linter + formatter
+# -----------------------------------------------------------------------------
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["app", "tests"]
+exclude = [
+    ".git",
+    ".venv",
+    "venv",
+    "__pycache__",
+    "build",
+    "dist",
+    "instance",
+    "migrations/versions",
+]
+
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle errors
+    "F",    # pyflakes
+    "W",    # pycodestyle warnings
+    "I",    # isort
+    "B",    # flake8-bugbear
+    "UP",   # pyupgrade
+    "C4",   # flake8-comprehensions
+    "SIM",  # flake8-simplify
+    "RUF",  # ruff-specific rules
+]
+ignore = [
+    "E501",   # line too long (handled by formatter)
+
+    # ---- Style preferences where this codebase disagrees with the linter ----
+    #
+    # Each entry below is deliberate. If a future contributor is tempted
+    # to "unignore" one, read the note first. The alternative is a
+    # cosmetic pass that touches ~100 files for no behavioural gain.
+    #
+    # RUF001 — en dash (–) in user-facing strings. "Reason must be
+    # 3–500 characters" reads better than "3-500 characters"; the
+    # en dash makes a range legible where the hyphen looks like a minus.
+    "RUF001",
+    #
+    # RUF002 / RUF003 — the multiplication sign × in docstrings and
+    # comments. The interest-calculation tests use × because
+    # `1,000,000 × 6 / 12 / 31` reads worse than `1,000,000 × 6 / 12 / 31`,
+    # and the surrounding prose is documentation of the arithmetic. ASCII
+    # `x` there would look like a variable in math expressions.
+    "RUF002",
+    "RUF003",
+    #
+    # RUF012 — mutable class defaults. `MemberService.ALLOWED_TRANSITIONS`
+    # and `MemberService.REASON_REQUIRED` are state-machine tables, not
+    # mutation targets. A `ClassVar[...]` annotation would add a line of
+    # noise to a dataclass-shaped constant without preventing a mistake
+    # anyone would plausibly make.
+    "RUF012",
+    #
+    # SIM102 — collapsible ifs in permission checks. `if a is not None:
+    # if not a: ...` reads as a two-step gate. Collapsing to `if a is not
+    # None and not a:` obscures which guard catches what.
+    "SIM102",
+    #
+    # SIM105 — try/except/pass for deliberately swallowed signals
+    # (member_service signal send) and best-effort storage cleanup
+    # (document_service delete). The `pass` carries a comment that
+    # explains why nothing happens on failure; `contextlib.suppress`
+    # would hide the explanation inside a call signature.
+    "SIM105",
+    #
+    # SIM117 — nested `with` blocks. The test suite uses
+    # `with app.app_context(): with use_tenant(tenant): ...` everywhere.
+    # Combining them onto one line (`with app.app_context(), use_tenant(tenant):`)
+    # is shorter but loses the visual pairing: the app context is the
+    # outer scope, the tenant context is the inner scope, and the two
+    # are not peers. Keeping them nested is a deliberate readability
+    # choice across 60+ tests.
+    "SIM117",
+    #
+    # B904 — `raise` without `from` inside except clauses. In the cash
+    # and member-import paths, the original exception is documented in
+    # the CashError/ImportError message. Chaining adds a traceback
+    # frame that confuses the operator reading a 500 error.
+    "B904",
+    #
+    # E741 — ambiguous one-letter variable name `l`. Appears only in
+    # short comprehensions like `{l.account.code: l for l in entry.lines}`.
+    # Renaming to `line` triples the width of the loop. When a
+    # comprehension is two lines long, `l` is unambiguous.
+    "E741",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"migrations/*" = ["E", "F", "I", "UP"]
+"tests/*" = ["S101", "F401", "F403", "F405"]
+"app/**/tests/*" = ["S101", "F401", "F403", "F405"]
+"app/conftest.py" = ["F401", "F403", "F405"]
+
+# Test setup uses the `dict(**defaults); defaults.update(overrides)`
+# builder pattern. C408's suggested rewrite to a literal obscures the
+# kwarg shape without any functional benefit — the four call sites
+# (test_application_service, test_approval_service, test_guarantor_service,
+# test_schedule_service) read as a kwarg block that the literal form
+# would flatten into a dict-literal sandwich.
+"tests/**" = ["C408"]
+
+# App factory pattern: `app` is the parameter name for every helper
+# (`_register_jinja_globals(app)`, `_install_request_hooks(app)`, ...)
+# and also the local variable assigned inside `create_app()`.
+# Ruff sees these as redefinitions; they are the standard idiom.
+"app/__init__.py" = ["F401", "E402", "F811"]
+
+# `from .base import ...` at the bottom of __init__.py to avoid a
+# circular import at module-import time.
+"app/tenants/cash/services/__init__.py" = ["E402"]
+
+# Two `validate_nin` methods (dead code below the active one) and two
+# late imports that dodge a circular import. The duplicate audit is
+# deferred to Part 2; see docs/23_handoff.md §8.
+"app/tenants/members/forms.py" = ["E402", "F811"]
+
+# Two `transition` classmethods; the earlier one shadows the later or
+# vice versa depending on load order. Deferred to Part 2.
+"app/tenants/members/services/member_service.py" = ["F811"]
+
+# Two `DividendDeclarationForm` classes. Deferred to Part 2.
+"app/tenants/shares/forms.py" = ["F811"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app", "tests"]
+combine-as-imports = true
+
+
+# -----------------------------------------------------------------------------
+# Pytest
+# -----------------------------------------------------------------------------
+[tool.pytest.ini_options]
+testpaths = ["tests", "app"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+
+addopts = [
+    "-ra",
+    "--strict-markers",
+    "--tb=short",
+    # Writes the last run's summary to .pytest-last-run.xml.
+    # ops/scripts/check_docs.py reads that file to verify the test
+    # count in docs/phase3_state.md and docs/23_handoff.md.
+    # Without this flag the checker falls back to a constant and
+    # prints a yellow warning — see ops/scripts/check_docs.py.
+    "--junit-xml=.pytest-last-run.xml",
+]
+
+pythonpath = [".", "app"]
+
+markers = [
+    "unit: unit tests",
+    "integration: integration tests",
+    "security: security tests",
+    "slow: slow tests",
+]
+
+filterwarnings = [
+    # SQLAlchemy internal deprecation about datetime.utcnow in server_default.
+    "ignore::DeprecationWarning:sqlalchemy.*",
+    # Our own code should be UTC-aware, but silence the reminder if any slips.
+    "ignore::DeprecationWarning:app.*",
+    # psycopg resource warnings on shutdown are noise.
+    "ignore::ResourceWarning:psycopg.*",
+    "default",
+]
+
+
+# -----------------------------------------------------------------------------
+# Coverage
+# -----------------------------------------------------------------------------
+[tool.coverage.run]
+source = ["app"]
+branch = true
+omit = [
+    "*/tests/*",
+    "*/migrations/*",
+    "*/__init__.py",
+    "app/cli.py",
+]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false
+fail_under = 70
+exclude_lines = [
+    "pragma: no cover",
+    "if __name__ == .__main__.:",
+    "raise NotImplementedError",
+    "if TYPE_CHECKING:",
+    "@abstractmethod",
+]
+
+
+# -----------------------------------------------------------------------------
+# Bandit — security linter
+# -----------------------------------------------------------------------------
+[tool.bandit]
+exclude_dirs = [
+    "tests",
+    "migrations",
+    ".venv",
+    "venv",
+]
+skips = [
+    # B101 — assert_used (fine in tests; prod assertions are off in -O mode)
+    "B101",
+]
+
+
+# -----------------------------------------------------------------------------
+# MyPy (optional; off for now)
+# -----------------------------------------------------------------------------
+# [tool.mypy]
+# python_version = "3.12"
+# strict = true
+# warn_unused_ignores = true
+# ignore_missing_imports = true
+# exclude = ["migrations", "tests"]
+
+
+# -----------------------------------------------------------------------------
+# Build system
+# -----------------------------------------------------------------------------
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["app"]
+
+[tool.setuptools.package-data]
+app = ["**/*.html", "**/*.css", "**/*.js", "**/*.svg", "**/*.po"]

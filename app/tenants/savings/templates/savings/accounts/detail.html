@@ -1,0 +1,62 @@
+{% extends "layouts/base.html" %}
+{% block title %}Account {{ account.account_no }}{% endblock %}
+{% block content %}
+
+<h1>Account {{ account.account_no }}</h1>
+
+{# -- Action bar: deposit, withdraw, passbook. Visible on any
+     non-closed account. -- #}
+{% if account.status != 'closed' %}
+  <div class="mb-3">
+    {% if has_perm('savings.transact') %}
+      <a class="btn btn-success"
+         href="{{ url_for('savings.deposit', account_id=account.id) }}">
+        Deposit
+      </a>
+      <a class="btn btn-warning"
+         href="{{ url_for('savings.withdraw', account_id=account.id) }}">
+        Withdraw
+      </a>
+    {% endif %}
+    <a class="btn btn-outline-secondary"
+       href="{{ url_for('savings.passbook', account_id=account.id) }}">
+      Passbook
+    </a>
+  </div>
+{% endif %}
+
+<dl class="row">
+  <dt class="col-sm-3">Status</dt>
+  <dd class="col-sm-9">{{ account.status }}</dd>
+
+  <dt class="col-sm-3">Balance</dt>
+  <dd class="col-sm-9">{{ '%.2f'|format(account.balance) }}</dd>
+
+  <dt class="col-sm-3">Interest accrued (unposted)</dt>
+  <dd class="col-sm-9">{{ '%.6f'|format(account.interest_accrued_unposted) }}</dd>
+
+  <dt class="col-sm-3">Opened</dt>
+  <dd class="col-sm-9">{{ account.opened_at.isoformat() }}</dd>
+
+  {% if account.closed_at %}
+    <dt class="col-sm-3">Closed</dt>
+    <dd class="col-sm-9">{{ account.closed_at.isoformat() }}</dd>
+  {% endif %}
+</dl>
+
+{% if account.status != 'closed' and has_perm('savings.approve') %}
+<form method="post"
+      action="{{ url_for('savings.close_account', account_id=account.id) }}">
+  {{ close_form.hidden_tag() }}
+  <div class="form-check mb-2">
+    {{ close_form.force(class="form-check-input") }}
+    {{ close_form.force.label(class="form-check-label") }}
+  </div>
+  <button class="btn btn-danger" type="submit"
+          onclick="return confirm('Close this account?');">
+    Close account
+  </button>
+</form>
+{% endif %}
+
+{% endblock %}

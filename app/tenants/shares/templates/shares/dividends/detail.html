@@ -1,0 +1,53 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+<h1>Dividend #{{ declaration.id }}</h1>
+
+<dl class="meta">
+  <dt>Declared on</dt><dd>{{ declaration.declared_on }}</dd>
+  <dt>Ex-date</dt><dd>{{ declaration.ex_date }}</dd>
+  <dt>Total</dt><dd>{{ declaration.total_amount }} UGX</dd>
+  <dt>Total shares</dt><dd>{{ declaration.total_shares }}</dd>
+  <dt>Rate per share</dt><dd>{{ declaration.rate_per_share }}</dd>
+  <dt>Status</dt><dd>{{ declaration.status }}</dd>
+  {% if declaration.notes %}
+    <dt>Notes</dt><dd>{{ declaration.notes }}</dd>
+  {% endif %}
+</dl>
+
+<h2>Allocations</h2>
+<table class="table">
+  <thead>
+    <tr>
+      <th>{{ member_label() }}</th>
+      <th>Shares at ex-date</th>
+      <th>Amount</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for a in allocations %}
+      <tr>
+        <td>
+          <a href="{{ url_for('shares.account_detail',
+                              account_id=a.share_account_id) }}">
+            {{ a.member_id }}
+          </a>
+        </td>
+        <td>{{ a.shares_at_ex_date }}</td>
+        <td>{{ a.amount }}</td>
+      </tr>
+    {% endfor %}
+  </tbody>
+  <tfoot>
+    <tr>
+      <th colspan="2">Total</th>
+      <th>{{ declaration.total_amount }}</th>
+    </tr>
+  </tfoot>
+</table>
+
+<p>
+  <a href="{{ url_for('shares.list_dividends') }}">
+    ← Back to dividends
+  </a>
+</p>
+{% endblock %}

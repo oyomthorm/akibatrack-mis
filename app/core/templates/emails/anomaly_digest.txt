@@ -1,0 +1,14 @@
+﻿Anomaly digest for {{ tenant_name }}
+
+{{ total_count }} new or unacknowledged anomaly alert{% if total_count != 1 %}s{% endif %} in the last 24 hours:
+{% if p1_count %}  P1 (critical): {{ p1_count }}
+{% endif %}{% if p2_count %}  P2 (high):     {{ p2_count }}
+{% endif %}{% if p3_count %}  P3 (medium):   {{ p3_count }}
+{% endif %}
+Review alerts in the dashboard:
+{{ dashboard_url }}
+
+Alert details are not included in this email (PII discipline per
+ADR-0052 D6). The dashboard link above requires login.
+
+-- SACCO MIS

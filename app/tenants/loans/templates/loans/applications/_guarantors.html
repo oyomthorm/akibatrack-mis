@@ -1,0 +1,88 @@
+{# Guarantors partial. Included from applications/detail.html. #}
+{% if application.guarantors %}
+  <div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <span>Guarantors ({{ application.guarantors|length }})</span>
+    </div>
+    <table class="table table-sm mb-0">
+      <thead>
+        <tr>
+          <th>{{ member_label() }}</th>
+          <th class="text-end">Pledged</th>
+          <th>Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for g in application.guarantors %}
+          {% set gm = None %}
+          <tr>
+            <td>
+              {% if g.member_id %}
+                {{ member_label() }} #{{ g.member_id }}
+              {% endif %}
+            </td>
+            <td class="text-end">{{ '{:,.2f}'.format(g.pledged_amount) }} UGX</td>
+            <td>
+              {% if g.status == 'proposed' %}<span class="badge bg-warning text-dark">Proposed</span>
+              {% elif g.status == 'accepted' %}<span class="badge bg-success">Accepted</span>
+              {% elif g.status == 'declined' %}<span class="badge bg-danger">Declined</span>
+              {% endif %}
+            </td>
+            <td class="text-end">
+              {% if g.status == 'proposed' and has_perm('loans.apply') %}
+                <form method="post" action="{{ url_for('loans.guarantor_accept', guarantor_id=g.id) }}" class="d-inline">
+                  <button type="submit" class="btn btn-sm btn-outline-success">Accept</button>
+                </form>
+                <form method="post" action="{{ url_for('loans.guarantor_decline', guarantor_id=g.id) }}" class="d-inline">
+                  <button type="submit" class="btn btn-sm btn-outline-danger">Decline</button>
+                </form>
+              {% endif %}
+              {% if application.status == 'draft' and g.status == 'proposed' and has_perm('loans.apply') %}
+                <form method="post"
+                      action="{{ url_for('loans.guarantor_remove', application_id=application.id, guarantor_id=g.id) }}"
+                      class="d-inline">
+                  <button type="submit" class="btn btn-sm btn-outline-danger"
+                          onclick="return confirm('Remove this guarantor?');">
+                    Remove
+                  </button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="alert alert-secondary">
+    No guarantors yet.
+    {% if product and product.requires_guarantors %}
+      This product requires <strong>{{ product.requires_guarantors }}</strong> accepted guarantor{{ 's' if product.requires_guarantors != 1 else '' }} before submission.
+    {% endif %}
+  </div>
+{% endif %}
+
+{% if application.status == 'draft' and has_perm('loans.apply') %}
+  <div class="card mt-3">
+    <div class="card-header">Add guarantor</div>
+    <div class="card-body">
+      <form method="post"
+            action="{{ url_for('loans.guarantor_add', application_id=application.id) }}"
+            class="row g-2 align-items-end">
+        {{ guarantor_form.hidden_tag() }}
+        <div class="col-md-7">
+          <label class="form-label">{{ guarantor_form.member_id.label.text }}</label>
+          {{ guarantor_form.member_id(class="form-select form-select-sm") }}
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">{{ guarantor_form.pledged_amount.label.text }}</label>
+          {{ guarantor_form.pledged_amount(class="form-control form-control-sm", step="0.01") }}
+        </div>
+        <div class="col-md-2">
+          <button type="submit" class="btn btn-sm btn-primary w-100">Add</button>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endif %}

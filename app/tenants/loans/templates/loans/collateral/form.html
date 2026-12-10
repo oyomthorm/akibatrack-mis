@@ -1,0 +1,75 @@
+{% extends "layouts/base.html" %}
+{% block title %}Add Collateral &mdash; Application #{{ application.id }}{% endblock %}
+{% block content %}
+<div class="container mt-4" style="max-width: 860px">
+  <h2 class="mb-1">Add Collateral</h2>
+  <p class="text-muted mb-3">Application #{{ application.id }} &middot; {{ application.status|replace('_', ' ')|title }}</p>
+
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+
+    <div class="mb-3">
+      <label class="form-label">{{ form.collateral_kind.label.text }}</label>
+      {{ form.collateral_kind(class="form-select" + (" is-invalid" if form.collateral_kind.errors else "")) }}
+      {% for e in form.collateral_kind.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">{{ form.description.label.text }}</label>
+      {{ form.description(class="form-control" + (" is-invalid" if form.description.errors else ""), rows="3") }}
+      {% for e in form.description.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">{{ form.owner_name.label.text }}</label>
+      {{ form.owner_name(class="form-control" + (" is-invalid" if form.owner_name.errors else "")) }}
+      {% for e in form.owner_name.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+    </div>
+
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label">{{ form.estimated_value.label.text }}</label>
+        {{ form.estimated_value(class="form-control" + (" is-invalid" if form.estimated_value.errors else ""), step="0.01") }}
+        {% for e in form.estimated_value.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">{{ form.valuation_date.label.text }}</label>
+        {{ form.valuation_date(class="form-control" + (" is-invalid" if form.valuation_date.errors else "")) }}
+        {% for e in form.valuation_date.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+      </div>
+    </div>
+
+    <div class="mb-3 mt-3">
+      <label class="form-label">{{ form.registration_number.label.text }}</label>
+      {{ form.registration_number(class="form-control" + (" is-invalid" if form.registration_number.errors else "")) }}
+      {% for e in form.registration_number.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+    </div>
+
+    <div class="row g-3">
+      <div class="col-md-6">
+        <div class="form-check mt-4">
+          {{ form.is_insured(class="form-check-input") }}
+          <label class="form-check-label">{{ form.is_insured.label.text }}</label>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">{{ form.insurance_expiry.label.text }}</label>
+        {{ form.insurance_expiry(class="form-control" + (" is-invalid" if form.insurance_expiry.errors else "")) }}
+        {% for e in form.insurance_expiry.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+      </div>
+    </div>
+
+    <div class="mb-3 mt-3">
+      <label class="form-label">{{ form.notes.label.text }}</label>
+      {{ form.notes(class="form-control" + (" is-invalid" if form.notes.errors else ""), rows="3") }}
+      {% for e in form.notes.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+    </div>
+
+    <div class="mt-4">
+      <button type="submit" class="btn btn-primary">Save Collateral</button>
+      <a href="{{ url_for('loans.application_detail', application_id=application.id) }}"
+         class="btn btn-outline-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+<h3>Suspend {{ tenant.name }}</h3>
+<form method="post">
+  {{ form.hidden_tag() }}
+  <div class="mb-3">{{ form.reason.label }} {{ form.reason(class="form-control") }}</div>
+  <button class="btn btn-danger">Suspend</button>
+</form>
+{% endblock %}

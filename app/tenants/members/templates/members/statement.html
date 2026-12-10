@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>
+    Statement — {{ member.member_no }} — {{ member.full_name }}
+  </title>
+  <style>
+    /* A4, one page minimum. Margins chosen so the browser print
+       dialog produces a clean sheet without reflowing. */
+    @page { size: A4; margin: 18mm 16mm; }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-size: 11pt;
+      color: #1f2937;
+      margin: 0;
+    }
+
+    .screen-bar {
+      background: #f3f4f6;
+      padding: 8px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    .screen-bar a, .screen-bar button {
+      font-size: 10pt;
+    }
+    @media print {
+      .screen-bar { display: none; }
+    }
+
+    header.doc-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 2px solid #111827;
+      padding-bottom: 8px;
+      margin-bottom: 16px;
+    }
+    header.doc-header h1 {
+      font-size: 15pt;
+      margin: 0 0 2px 0;
+    }
+    header.doc-header .sub {
+      color: #6b7280;
+      font-size: 9pt;
+    }
+    header.doc-header .right {
+      text-align: right;
+      font-size: 9pt;
+      color: #6b7280;
+    }
+
+    h2 {
+      font-size: 12pt;
+      margin: 20px 0 8px 0;
+      border-bottom: 1px solid #d1d5db;
+      padding-bottom: 2px;
+    }
+
+    table.fields {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    table.fields th, table.fields td {
+      text-align: left;
+      padding: 4px 8px 4px 0;
+      font-size: 10pt;
+      vertical-align: top;
+    }
+    table.fields th {
+      width: 32%;
+      color: #6b7280;
+      font-weight: normal;
+    }
+
+    table.data {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 4px;
+    }
+    table.data th, table.data td {
+      border: 1px solid #d1d5db;
+      padding: 4px 8px;
+      font-size: 10pt;
+    }
+    table.data th {
+      background: #f9fafb;
+      text-align: left;
+      font-weight: 600;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 1px 6px;
+      border: 1px solid #d1d5db;
+      border-radius: 3px;
+      font-size: 9pt;
+      background: #f9fafb;
+    }
+
+    .placeholder {
+      padding: 12px;
+      border: 1px dashed #d1d5db;
+      color: #6b7280;
+      font-size: 10pt;
+      text-align: center;
+    }
+
+    footer.doc-footer {
+      margin-top: 24px;
+      border-top: 1px solid #e5e7eb;
+      padding-top: 8px;
+      font-size: 8.5pt;
+      color: #6b7280;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+<div class="screen-bar">
+  <span class="text-muted small">
+    Print or save as PDF from your browser.
+  </span>
+  <span>
+    <a class="btn btn-sm btn-outline-secondary"
+       href="{{ url_for('members.detail_member',
+                        member_id=member.id) }}">
+      Back to {{ member_label() | lower }}
+    </a>
+    <button class="btn btn-sm btn-primary"
+            onclick="window.print()">
+      Print
+    </button>
+  </span>
+</div>
+
+<header class="doc-header">
+  <div>
+    <h1>{{ tenant.name if tenant else "SACCO MIS" }}</h1>
+    <div class="sub">
+      {% if tenant and tenant.legal_name %}
+        {{ tenant.legal_name }}<br>
+      {% endif %}
+      {% if tenant and tenant.umra_license_no %}
+        UMRA licence: {{ tenant.umra_license_no }}
+      {% endif %}
+    </div>
+  </div>
+  <div class="right">
+    <strong>{{ member_label() }} statement</strong><br>
+    Issued {{ generated_at.strftime("%d %b %Y") }}<br>
+    {{ member.member_no }}
+  </div>
+</header>
+
+<h2>{{ member_label() }}</h2>
+<table class="fields">
+  <tr>
+    <th>Name</th>
+    <td>{{ member.full_name }}</td>
+  </tr>
+  <tr>
+    <th>{{ member_label() }} number</th>
+    <td>{{ member.member_no }}</td>
+  </tr>
+  <tr>
+    <th>Date of birth</th>
+    <td>{{ member.date_of_birth.strftime("%d %b %Y") }}
+        ({{ member.gender }})</td>
+  </tr>
+  <tr>
+    <th>Phone</th>
+    <td>
+      {{ phone_display or "—" }}
+      {% if not reveal_pii %}<span class="badge">masked</span>{% endif %}
+    </td>
+  </tr>
+  <tr>
+    <th>NIN</th>
+    <td>
+      {{ nin_display or "—" }}
+      {% if not reveal_pii and nin_display %}<span class="badge">masked</span>{% endif %}
+    </td>
+  </tr>
+  <tr>
+    <th>Address</th>
+    <td>{{ member.address or "—" }}</td>
+  </tr>
+  <tr>
+    <th>Branch</th>
+    <td>{{ branch.name if branch else "—" }}
+        {% if branch %}<span class="badge">{{ branch.code }}</span>{% endif %}</td>
+  </tr>
+  <tr>
+    <th>Joined</th>
+    <td>{{ member.joined_at.strftime("%d %b %Y") }}</td>
+  </tr>
+  <tr>
+    <th>Status</th>
+    <td>
+      <span class="badge">{{ member.status }}</span>
+      {% if member.status_reason %}
+        — {{ member.status_reason }}
+      {% endif %}
+    </td>
+  </tr>
+</table>
+
+<h2>KYC</h2>
+{% if kyc.satisfied %}
+  <p>
+    <span class="badge">Satisfied</span>
+    All KYC requirements recorded for this tenant are complete.
+  </p>
+{% else %}
+  <p>
+    <span class="badge">Outstanding</span>
+    The following are still required:
+  </p>
+  <ul>
+    {% for item in kyc.outstanding %}
+      <li>{{ item }}</li>
+    {% endfor %}
+  </ul>
+{% endif %}
+
+{% if kin %}
+<h2>Next of kin</h2>
+<table class="data">
+  <thead>
+    <tr><th>Name</th><th>Relationship</th><th>Phone</th></tr>
+  </thead>
+  <tbody>
+    {% for k in kin %}
+      <tr>
+        <td>
+          {{ k.full_name }}
+          {% if k.is_primary %}<span class="badge">primary</span>{% endif %}
+        </td>
+        <td>{{ k.relationship }}</td>
+        <td>—</td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+
+{% if beneficiaries %}
+<h2>Beneficiaries</h2>
+<table class="data">
+  <thead>
+    <tr><th>Name</th><th>Relationship</th><th>Share</th></tr>
+  </thead>
+  <tbody>
+    {% for b in beneficiaries %}
+      <tr>
+        <td>{{ b.full_name }}</td>
+        <td>{{ b.relationship }}</td>
+        <td>{{ "%.2f"|format(b.share_percent) }}%</td>
+      </tr>
+    {% endfor %}
+    <tr>
+      <td colspan="2" style="text-align:right;"><strong>Total</strong></td>
+      <td><strong>{{ "%.2f"|format(beneficiary_total) }}%</strong></td>
+    </tr>
+  </tbody>
+</table>
+{% endif %}
+
+<h2>Account summary</h2>
+<div class="placeholder">
+  Savings, shares, and loan balances appear here from Phase 3
+  onwards. This statement records the {{ member_label() | lower }}'s profile and KYC
+  status only.
+</div>
+
+<footer class="doc-footer">
+  {{ tenant.name if tenant else "SACCO MIS" }} —
+  {{ member.member_no }} —
+  Generated {{ generated_at.strftime("%Y-%m-%d %H:%M UTC") }}
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,32 @@
+{% extends "layouts/base.html" %}
+{% block title %}Share register{% endblock %}
+{% block content %}
+<h1>Share register</h1>
+{% for member_id, accounts in by_member.items() %}
+  <h2 class="h5 mt-4">{{ member_label() }} {{ member_id }}</h2>
+  <table class="table table-sm">
+    <thead><tr>
+      <th>Product</th>
+      <th class="text-end">Shares</th>
+      <th class="text-end">Value</th>
+      <th></th>
+    </tr></thead>
+    <tbody>
+    {% for a in accounts %}
+      <tr>
+        <td>{{ a.product.code }}</td>
+        <td class="text-end">{{ a.shares_held }}</td>
+        <td class="text-end">
+          {{ '%.2f'|format(a.shares_held * a.product.par_value) }}
+        </td>
+        <td>
+          <a href="{{ url_for('shares.account_detail', account_id=a.id) }}">Open</a>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <p>No share holdings yet.</p>
+{% endfor %}
+{% endblock %}

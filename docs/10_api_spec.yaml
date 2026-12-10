@@ -1,0 +1,21 @@
+# API Specification - POINTER STUB
+#
+# This file is intentionally minimal. The authoritative API specification
+# lives in code, not docs.
+#
+# Real sources:
+#   app/api/v1/README.md      - human-readable API design (JWT model, error
+#                                format, versioning, endpoint surface, RLS scope)
+#   app/api/v1/openapi.yaml   - machine-readable OpenAPI 3 spec (Phase 8.1 will
+#                                populate from the README per ADR-0050 section 4.2)
+#
+# This file exists only to satisfy the docs-tree contract and to redirect
+# readers to the real sources.
+#
+# Phase 8 status: ADR-0050 drafted 2026-10-24. Implementation of sub-phase
+# 8.3 (REST API v1) will populate openapi.yaml. Until then, this file has
+# no YAML keys - it is a comment-only YAML document.
+#
+# See also:
+#   docs/adr/0050-phase8-portal-ussd-api.md  - Phase 8 design (API section)
+#   app/api/v1/README.md                     - endpoint surface, auth, error format

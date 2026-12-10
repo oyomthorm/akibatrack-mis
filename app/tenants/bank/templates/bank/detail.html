@@ -1,0 +1,92 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+<div class="container-fluid py-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <h1 class="h3 mb-0">{{ imp.filename }}</h1>
+      <p class="text-muted mb-0">
+        {{ imp.statement_period_start }} → {{ imp.statement_period_end }}
+        · {{ imp.line_count }} lines · status
+        <strong>{{ import_labels.get(imp.status, imp.status) }}</strong>
+      </p>
+    </div>
+    <div>
+      <form method="post" action="{{ url_for('bank.auto_match', import_id=imp.id) }}" class="d-inline">
+        <button type="submit" class="btn btn-outline-primary">Auto-match</button>
+      </form>
+      <form method="post" action="{{ url_for('bank.finalise', import_id=imp.id) }}" class="d-inline">
+        <button type="submit" class="btn btn-success">Finalise</button>
+      </form>
+      <a href="{{ url_for('bank.index') }}" class="btn btn-link">Back</a>
+    </div>
+  </div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}
+      <div class="alert alert-{{ cat }} alert-dismissible fade show" role="alert">
+        {{ msg }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    {% endfor %}
+  {% endwith %}
+
+  <div class="table-responsive">
+    <table class="table table-sm table-hover align-middle">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Date</th>
+          <th>Description</th>
+          <th>Ref</th>
+          <th class="text-end">Debit</th>
+          <th class="text-end">Credit</th>
+          <th class="text-end">Balance</th>
+          <th>Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for line in lines %}
+        <tr>
+          <td>{{ line.line_number }}</td>
+          <td>{{ line.transaction_date }}</td>
+          <td>{{ line.description }}</td>
+          <td>{{ line.reference or "" }}</td>
+          <td class="text-end">{{ line.debit }}</td>
+          <td class="text-end">{{ line.credit }}</td>
+          <td class="text-end">{{ line.balance_after or "" }}</td>
+          <td>
+            <span class="badge {{ match_badges.get(line.match_status, 'bg-secondary') }}">
+              {{ match_labels.get(line.match_status, line.match_status) }}
+            </span>
+            {% if line.matched_journal_entry_id %}
+              <small class="text-muted">#{{ line.matched_journal_entry_id }}</small>
+            {% endif %}
+          </td>
+          <td>
+            {% if line.match_status in ('auto_matched','manual_matched') %}
+              <form method="post" action="{{ url_for('bank.unmatch_line', line_id=line.id) }}" class="d-inline">
+                <button type="submit" class="btn btn-sm btn-outline-secondary">Unmatch</button>
+              </form>
+            {% else %}
+              <form method="post" action="{{ url_for('bank.match_line', line_id=line.id) }}" class="d-inline">
+                {{ match_form.hidden_tag() }}
+                {{ match_form.journal_entry_id(placeholder="Entry ID", class="form-control form-control-sm d-inline-block", style="width:6rem") }}
+                <button type="submit" class="btn btn-sm btn-outline-primary">Match</button>
+              </form>
+              {% if can_prepare_adjustment %}
+                <a href="{{ url_for('bank.prepare_adjustment', line_id=line.id) }}"
+                  class="btn btn-sm btn-outline-info"
+                  title="Open a pre-filled journal adjustment for this bank line">
+                  Record adjustment
+                </a>
+              {% endif %}
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

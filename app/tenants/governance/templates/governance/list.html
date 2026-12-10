@@ -1,0 +1,71 @@
+{% extends "layouts/base.html" %}
+{% block title %}Governance{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Governance Roster</h2>
+    {% if has_perm('governance.manage') %}
+      <a href="{{ url_for('governance.governance_appoint') }}"
+         class="btn btn-primary">Appoint</a>
+    {% endif %}
+  </div>
+
+  <div class="mb-3">
+    <a href="{{ url_for('governance.governance_expiry') }}"
+       class="btn btn-sm btn-outline-secondary">Expiry Report</a>
+    <a href="{{ url_for('governance.governance_conflicts') }}"
+       class="btn btn-sm btn-outline-secondary">Conflicts</a>
+    <a href="{{ url_for('governance.governance_history') }}"
+       class="btn btn-sm btn-outline-secondary">History</a>
+  </div>
+
+  {% if rows %}
+    <div class="table-responsive">
+      <table class="table table-striped align-middle">
+        <thead>
+          <tr>
+            <th>Body</th>
+            <th>Position</th>
+            <th>Person</th>
+            <th>Term start</th>
+            <th>Term end</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in rows %}
+            <tr>
+              <td><code>{{ r.body_code }}</code></td>
+              <td>{{ r.position_code }}</td>
+              <td>{{ r.person_username }}</td>
+              <td>{{ r.term_start.strftime('%Y-%m-%d') }}</td>
+              <td>{{ r.term_end.strftime('%Y-%m-%d') if r.term_end else '—' }}</td>
+              <td class="text-end">
+                {% if has_perm('governance.manage') %}
+                  <form method="post"
+                        action="{{ url_for('governance.governance_remove', member_id=r.id) }}"
+                        style="display:inline"
+                        onsubmit="return confirm('Remove this appointment?');">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <select name="removed_reason" class="form-select form-select-sm d-inline-block" style="width:auto">
+                      <option value="resignation">Resignation</option>
+                      <option value="removal-by-GM">Removal by GM</option>
+                      <option value="removal-by-Registrar">Removal by Registrar</option>
+                      <option value="death">Death</option>
+                      <option value="disqualification">Disqualification</option>
+                      <option value="disciplinary">Disciplinary</option>
+                    </select>
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+                  </form>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="alert alert-info">No active governance appointments.</div>
+  {% endif %}
+</div>
+{% endblock %}

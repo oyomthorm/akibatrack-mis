@@ -1,0 +1,21 @@
+﻿<!DOCTYPE html>
+<html>
+<body style="font-family: sans-serif; color: #222; max-width: 640px; margin: 0 auto;">
+  <h2>Anomaly digest for {{ tenant_name }}</h2>
+  <p>
+    {{ total_count }} new or unacknowledged anomaly alert{% if total_count != 1 %}s{% endif %}
+    in the last 24 hours:
+  </p>
+  <ul>
+    {% if p1_count %}<li><strong>P1 (critical):</strong> {{ p1_count }}</li>{% endif %}
+    {% if p2_count %}<li><strong>P2 (high):</strong> {{ p2_count }}</li>{% endif %}
+    {% if p3_count %}<li><strong>P3 (medium):</strong> {{ p3_count }}</li>{% endif %}
+  </ul>
+  <p><a href="{{ dashboard_url }}">Review alerts in the dashboard</a></p>
+  <p style="color: #888; font-size: 12px;">
+    Alert details are not included in this email (PII discipline per
+    ADR-0052 D6). The dashboard link above requires login.
+  </p>
+  <p style="color: #888; font-size: 12px;">&mdash; SACCO MIS</p>
+</body>
+</html>

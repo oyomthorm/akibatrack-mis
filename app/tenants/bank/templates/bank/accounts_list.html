@@ -1,0 +1,72 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+<div class="container-fluid py-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Bank accounts</h1>
+    {% if has_perm('bank.accounts.manage') %}
+      <a href="{{ url_for('bank.accounts_new') }}" class="btn btn-primary">
+        New bank account
+      </a>
+    {% endif %}
+  </div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}
+      <div class="alert alert-{{ cat }} alert-dismissible fade show" role="alert">
+        {{ msg }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    {% endfor %}
+  {% endwith %}
+
+  {% if accounts %}
+  <div class="table-responsive">
+    <table class="table table-sm table-hover align-middle">
+      <thead>
+        <tr>
+          <th>Bank</th>
+          <th>Account number</th>
+          <th>Type</th>
+          <th>GL code</th>
+          <th class="text-end">Current balance</th>
+          <th>Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in accounts %}
+        <tr {% if not a.active %}class="text-muted"{% endif %}>
+          <td>
+            {{ a.bank_name }}
+            {% if a.branch_name %}<small class="text-muted"> &middot; {{ a.branch_name }}</small>{% endif %}
+            {% if a.bank_name == 'Bank - Main' and a.account_number == 'TBD' %}
+              <span class="badge bg-warning text-dark ms-1"
+                    title="Placeholder from Phase 5 upgrade. Please update.">Placeholder</span>
+            {% endif %}
+          </td>
+          <td>{{ a.account_number }}</td>
+          <td>{{ a.account_type|capitalize }}</td>
+          <td><code>{{ a.gl_account_code if a.gl_account_code is defined else a.gl_account_id }}</code></td>
+          <td class="text-end">{{ "{:,.2f}".format(a.current_balance) }} {{ a.currency }}</td>
+          <td>
+            {% if a.active %}<span class="badge bg-success">Active</span>
+            {% else %}<span class="badge bg-secondary">Inactive</span>{% endif %}
+          </td>
+          <td>
+            <a href="{{ url_for('bank.accounts_detail', account_id=a.id) }}"
+               class="btn btn-sm btn-outline-primary">Open</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <p class="text-muted">No bank accounts yet.
+      {% if has_perm('bank.accounts.manage') %}
+        <a href="{{ url_for('bank.accounts_new') }}">Create one</a>.
+      {% endif %}
+    </p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,94 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Close a period{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Close a period</h1>
+  <a href="{{ url_for('accounting.periods_list') }}"
+     class="btn btn-sm btn-outline-secondary">Back to periods</a>
+</div>
+
+{% if approval_required %}
+<div class="alert alert-warning">
+  <strong>A second approver is required.</strong>
+  All period closes require two distinct users (ADR-0058 D4). The
+  approver below must be a different person from the close initiator
+  and must hold <code>period.close</code>.
+</div>
+{% endif %}
+
+<div class="alert alert-secondary small">
+  <strong>Month close</strong> locks the period — no posting dates inside it will be accepted afterwards.
+  <strong>Fiscal-year close</strong> also posts a closing entry that zeroes income and expense balances into 3000 Retained Earnings.
+</div>
+
+<form method="post" novalidate>
+  {{ form.hidden_tag() }}
+
+  {% if approval_required %}
+    <p class="form-control-plaintext mb-3">
+      Closing
+      {% if form.period_type.data == 'month' %}
+        <strong>month {{ '%02d'|format(form.month.data) }}/{{ form.year.data }}</strong>
+      {% else %}
+        <strong>fiscal year starting {{ form.year.data }}</strong>
+      {% endif %}
+    </p>
+    <input type="hidden" name="period_type" value="{{ form.period_type.data }}">
+    <input type="hidden" name="year" value="{{ form.year.data }}">
+    {% if form.period_type.data == 'month' %}
+      <input type="hidden" name="month" value="{{ form.month.data }}">
+    {% endif %}
+  {% else %}
+    <div class="mb-3">
+      <label class="form-label">{{ form.period_type.label }}</label>
+      {% for subfield in form.period_type %}
+        <div class="form-check">
+          {{ subfield(class="form-check-input") }}
+          {{ subfield.label(class="form-check-label") }}
+        </div>
+      {% endfor %}
+    </div>
+    <div class="row g-3">
+      <div class="col-sm-4">
+        {{ form.year.label(class="form-label") }}
+        {{ form.year(class="form-control") }}
+        {% if form.year.errors %}<div class="text-danger small">{{ form.year.errors[0] }}</div>{% endif %}
+      </div>
+      <div class="col-sm-4">
+        {{ form.month.label(class="form-label") }}
+        {{ form.month(class="form-select") }}
+      </div>
+    </div>
+  {% endif %}
+
+  {% if approval_required %}
+    <fieldset class="border rounded p-3 mb-3 mt-3">
+      <legend class="fs-6">Approver credentials</legend>
+      <div class="mb-3">
+        {{ form.approver_username.label(class="form-label") }}
+        {{ form.approver_username(class="form-control") }}
+        {% for e in form.approver_username.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+      <div class="mb-3">
+        {{ form.approver_password.label(class="form-label") }}
+        {{ form.approver_password(class="form-control") }}
+        {% for e in form.approver_password.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+      <div class="mb-3">
+        {{ form.approval_reason.label(class="form-label") }}
+        {{ form.approval_reason(class="form-control") }}
+        {% for e in form.approval_reason.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+    </fieldset>
+  {% endif %}
+
+  <div class="mt-3">
+    <button type="submit" class="btn btn-primary">
+      {% if approval_required %}Approve &amp; close{% else %}Close{% endif %}
+    </button>
+    <a href="{{ url_for('accounting.periods_list') }}" class="btn btn-link">Cancel</a>
+  </div>
+</form>
+{% endblock %}
