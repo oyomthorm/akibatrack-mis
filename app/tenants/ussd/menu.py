@@ -27,9 +27,9 @@ def render_main_menu(tenant_name: str) -> str:
     )
 
 
-def render_balance(savings_total: str, shares_held: int) -> str:
-    """Balance branch: savings sum + shares held (ADR section 5.4)."""
-    return f"Savings: {format_ugx(savings_total)}\n" f"Shares: {shares_held} held"
+def render_balance(shares_held: int) -> str:
+    """Balance branch: shares held (group edition has no savings account)."""
+    return f"Shares: {shares_held} held"
 
 
 def render_coming_soon(feature: str) -> str:

@@ -26,7 +26,6 @@ from flask import Response, g, request
 from app.extensions import csrf, db
 from app.tenants.members.services.member_service import _normalize_phone
 from app.tenants.members.services.search_service import SearchService
-from app.tenants.savings.models import SavingsAccount
 from app.tenants.shares.models import ShareAccount
 
 from . import menu
@@ -75,15 +74,6 @@ def _resolve_member(phone_number: str):
         # everywhere else in the portal (ADR-0050 section 2.1).
         return None, "not_registered"
     return member, None
-
-
-def _savings_total(member_id: int) -> str:
-    total = (
-        db.session.query(db.func.coalesce(db.func.sum(SavingsAccount.balance), 0))
-        .filter(SavingsAccount.member_id == member_id)
-        .scalar()
-    )
-    return str(total or "0.00")
 
 
 def _shares_held(member_id: int) -> int:
@@ -179,10 +169,7 @@ def handler():
 
     # 1. Balance.
     if primary == "1":
-        body = menu.render_balance(
-            _savings_total(member.id),
-            _shares_held(member.id),
-        )
+        body = menu.render_balance(_shares_held(member.id))
         return _format_response(f"END {body}")
 
     # 2. Mini-statement.

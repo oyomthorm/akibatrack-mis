@@ -210,19 +210,16 @@ def test_balance_no_accounts(app, tenant, client):
     resp = _post(client, tenant, phone=m["phone"], text="1")
     body = resp.get_data(as_text=True)
     assert body.startswith("END "), body[:80]
-    assert "UGX 0" in body
     assert "0 held" in body
 
 
-def test_balance_with_savings_and_shares(app, tenant, client):
+def test_balance_with_shares(app, tenant, client):
     m = _make_member(app, tenant)
-    _seed_savings(app, tenant, m["id"], amount="12500.00")
     _seed_shares(app, tenant, m["id"], shares=20)
 
     resp = _post(client, tenant, phone=m["phone"], text="1")
     body = resp.get_data(as_text=True)
     assert body.startswith("END "), body[:80]
-    assert "UGX 12,500" in body
     assert "20 held" in body
 
 
