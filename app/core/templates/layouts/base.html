@@ -499,13 +499,7 @@
 
       {% if edition_in('group') %}
         {% include "sidebars/sidebar_group.html" %}
-      {% elif edition_in('sacco') %}
-        {% include "sidebars/sidebar_sacco.html" %}
-      {% elif edition_in('hybrid') %}
-        {% include "sidebars/sidebar_sacco.html" %}
-      {% elif edition_in('moneylender') %}
-        {% include "sidebars/sidebar_moneylender.html" %}
-      {% else %}
+            {% else %}
         {# Unknown edition -- fail loud in dev. If this fires in prod, add a branch above. #}
         {% if config.DEBUG %}
           <div class="alert alert-warning m-3">

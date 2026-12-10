@@ -65,12 +65,9 @@ class TenantSignupForm(FlaskForm):
     edition = SelectField(
         "Edition",
         choices=[
-            ("sacco", "SACCO"),
             ("group", "Savings Group"),
-            ("moneylender", "Money lender"),
-            ("hybrid", "SACCO with group products"),
         ],
-        default="sacco",
+        default="group",
     )
     legal_name = StringField(
         "Registered name (optional)",
@@ -224,12 +221,9 @@ class TenantCreateForm(FlaskForm):
     edition = SelectField(
         "Edition",
         choices=[
-            ("sacco", "SACCO"),
             ("group", "Savings Group"),
-            ("moneylender", "Money lender"),
-            ("hybrid", "SACCO with group products"),
         ],
-        default="sacco",
+        default="group",
     )
     legal_name = StringField(
         "Registered name (optional)",

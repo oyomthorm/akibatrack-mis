@@ -4,8 +4,8 @@ Debt [90]: seeders used to silently fail mid-run when the dev DB was
 behind head (e.g. "column approved_by_user_id does not exist"). This
 preflight makes the failure clean and pre-seed.
 
-Called by the 4 seeder commands in app/cli.py before any DB mutation:
-  seed_demo_moneylender, demo_seed_editions, demo_reset, seed_demo_sacco
+Called by the 2 seeder commands in app/cli.py before any DB mutation:
+  demo_seed_editions, demo_reset
 """
 
 from __future__ import annotations

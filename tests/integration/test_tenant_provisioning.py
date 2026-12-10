@@ -242,35 +242,3 @@ def test_provision_sacco_still_complete(app):
             assert cfg.settings.get("sod_operating_mode") == "LIMITED"
         finally:
             clear_tenant()
-
-
-def test_signup_whitelist_accepts_moneylender(app):
-    """ADR-0053 D12: signup_service._validate_common accepts 'moneylender'."""
-    from app.platform.tenants.services.signup_service import (
-        SignupServiceError,
-        _validate_common,
-    )
-
-    # valid: must not raise.
-    _validate_common(
-        "ml-signup-1",
-        "ML Signup 1",
-        "admin@ml-signup-1.test",
-        "strong-password-1",
-        "moneylender",
-    )
-
-    # invalid: still refuses unknown editions.
-    with pytest.raises(SignupServiceError) as exc_info:
-        _validate_common(
-            "ml-signup-2",
-            "ML Signup 2",
-            "admin@ml-signup-2.test",
-            "strong-password-1",
-            "not-an-edition",
-        )
-    assert (
-        getattr(exc_info.value, "code", None) == "invalid_edition"
-        or "invalid_edition" in str(exc_info.value)
-        or "Unknown edition" in str(exc_info.value)
-    )

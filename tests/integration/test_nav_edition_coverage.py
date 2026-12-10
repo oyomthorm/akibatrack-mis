@@ -99,37 +99,8 @@ def _login(client, slug, username, password="test-password-1"):
 # rendered by base.html. Distinct from hrefs so route-target changes
 # don't break the test for the wrong reason.
 _NAV = {
-    "moneylender": {
-        # The primary fix: none of these should appear for moneylender.
-        "must_not_contain": [
-            b">Savings<",
-            b">Savings products<",
-            b">Shares<",
-            b">Dividends<",
-            b">Governance<",
-        ],
-    },
-    "sacco": {
-        # Regression guard: sacco had all of these before the fix and
-        # should still have all of them.
-        "must_contain": [
-            b">Savings<",
-            b">Shares<",
-            b">Governance<",
-        ],
-    },
     "group": {
-        # Group edition defaults: shares=True, savings=False. But the
-        # group nav branch doesn't render a "Shares" link today (group
-        # uses "Share-out" — a cycle concept, not share accounts). The
-        # assertion here is limited to what the fix changes: savings
-        # must be absent (feature_enabled('savings') = False for group
-        # per FLAG_DEFAULTS_BY_EDITION).
         "must_not_contain": [b">Savings<"],
-    },
-    "hybrid": {
-        # Regression guard: hybrid's feature profile matches sacco.
-        "must_contain": [b">Savings<", b">Shares<"],
     },
 }
 

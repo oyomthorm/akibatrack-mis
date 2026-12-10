@@ -45,21 +45,10 @@ from app.seeds.commands.bank import bank_group
 from app.seeds.commands.loans import loans_group
 from app.seeds.commands.savings import savings_group
 from app.seeds.editions import demo_reset, demo_seed_editions
-from app.seeds.moneylender import seed_demo_moneylender  # noqa: F401
 from app.seeds.platform import seed_platform
 from app.seeds.state import state
 from app.seeds.tenants import create_admin, create_tenant, rotate_secrets, seed_demo_tenant
 from app.seeds.vsla import vsla_verify
-
-# Backward-compat re-export (see [111b] session log):
-# tests/integration/test_demo_seed_editions.py:66 imports
-# 'seed_demo_moneylender' from app.cli. Removing this import will
-# break that test; retire test+import together if that time comes.
-#
-# [seeder-api-consistency] s112: seed_demo_sacco and seed_demo_vsla were
-# internalized (Click decorators dropped, matching moneylender precedent).
-# Their cli.py imports and add_command calls were removed entirely -- no
-# test imports them from app.cli, so no backward-compat shim needed.
 
 
 def register_cli(app):

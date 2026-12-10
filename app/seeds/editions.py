@@ -14,9 +14,7 @@ from ._common import (
     _ensure_tenant,
     _reset_platform,
 )
-from .moneylender import seed_demo_moneylender
 from .preflight import ensure_db_at_head
-from .sacco import seed_demo_sacco
 from .state import state
 from .vsla import seed_demo_vsla
 
@@ -39,10 +37,7 @@ DEFAULT_DEMO_MEMBERS = 50
     is_flag=True,
     help="Wipe ALL tenants first (destructive; dev DB only).",
 )
-@click.option("--sacco-members", default=20, type=int)
 @click.option("--vsla-members", default=20, type=int)
-@click.option("--moneylender-members", default=20, type=int)
-@click.option("--hybrid-members", default=20, type=int)
 @click.option(
     "--history-days",
     default=0,
@@ -53,10 +48,7 @@ DEFAULT_DEMO_MEMBERS = 50
 def demo_seed_editions(
     password,
     reset,
-    sacco_members,
     vsla_members,
-    moneylender_members,
-    hybrid_members,
     history_days,
 ):
     """Seed demo data for all 4 editions in one command.
@@ -80,10 +72,7 @@ def demo_seed_editions(
         click.echo()
 
     specs = [
-        ("demo-sacco", "sacco", sacco_members),
         ("demo-vsla", "group", vsla_members),
-        ("demo-moneylender", "moneylender", moneylender_members),
-        ("demo-hybrid", "hybrid", hybrid_members),
     ]
 
     failures = []
@@ -94,25 +83,10 @@ def demo_seed_editions(
         click.echo("=" * 66)
         try:
             _ensure_tenant(slug, password, edition=edition)
-            if edition == "moneylender":
-                seed_demo_moneylender(
-                    tenant=slug,
-                    members=member_count,
-                    seed=42,
-                    history_days=history_days,
-                )
-            elif edition == "group":
+            if edition == "group":
                 seed_demo_vsla(
                     tenant=slug,
                     members=member_count,
-                    seed=42,
-                    history_days=history_days,
-                )
-            else:  # sacco or hybrid
-                seed_demo_sacco(
-                    tenant=slug,
-                    members=member_count,
-                    reset=False,
                     seed=42,
                     history_days=history_days,
                 )
@@ -149,10 +123,7 @@ def demo_seed_editions(
         )
     click.echo()
     click.echo("Feature-gating sanity:")
-    click.echo("  demo-sacco       /savings/ + /shares/ => 200")
     click.echo("  demo-vsla        /savings/ => 404, /shares/ => 200")
-    click.echo("  demo-moneylender /savings/ + /shares/ => 404")
-    click.echo("  demo-hybrid      /savings/ + /shares/ => 200")
     click.echo()
     click.echo("Vocabulary sanity:")
     click.echo("  demo-sacco/vsla/hybrid => 'Member'/'Members'")
@@ -236,14 +207,13 @@ def demo_reset(
         _reset_platform()
         click.echo()
 
-    _ensure_tenant(tenant, password)
+    _ensure_tenant(tenant, password, edition="group")
     click.echo()
 
     ctx = click.get_current_context()
-    seed_demo_sacco(
+    seed_demo_vsla(
         tenant=tenant,
         members=members,
-        reset=not keep_members,
         seed=42,
     )
 

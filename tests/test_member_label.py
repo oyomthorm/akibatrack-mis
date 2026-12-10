@@ -56,24 +56,6 @@ def _set_tenant_local(tenant_id: int) -> None:
     db.session.execute(text(f"SET LOCAL app.current_tenant = {int(tenant_id)}"))
 
 
-def test_sacco_default(app):
-    from app.core.utils.member_labels import member_label, member_label_plural
-
-    tid = _provision_tenant(app, "sacco")
-    with _tenant_ctx(app, tid):
-        assert member_label() == "Member"
-        assert member_label_plural() == "Members"
-
-
-def test_moneylender_default(app):
-    from app.core.utils.member_labels import member_label, member_label_plural
-
-    tid = _provision_tenant(app, "moneylender")
-    with _tenant_ctx(app, tid):
-        assert member_label() == "Customer"
-        assert member_label_plural() == "Customers"
-
-
 def test_group_default(app):
     from app.core.utils.member_labels import member_label, member_label_plural
 
@@ -81,13 +63,6 @@ def test_group_default(app):
     with _tenant_ctx(app, tid):
         assert member_label() == "Member"
         assert member_label_plural() == "Members"
-
-
-def test_no_tenant_context_falls_back_to_sacco(app):
-    from app.core.utils.member_labels import member_label
-
-    with app.app_context():
-        assert member_label() == "Member"
 
 
 def test_settings_override_round_trip(app):

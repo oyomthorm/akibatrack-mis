@@ -1,5 +1,5 @@
 """
-Shared pytest fixtures for SACCO MIS.
+Shared pytest fixtures for Akibatrack-MIS (Group edition).
 
 Lives under `app/` so fixtures are visible to tests in `app/**/tests/`.
 `tests/conftest.py` re-exports them for tests under `tests/`.

@@ -43,12 +43,9 @@ class Step1Form(FlaskForm):
     edition = SelectField(
         "What kind of organisation?",
         choices=[
-            ("sacco", "SACCO (regulated cooperative)"),
             ("group", "Savings group (VSLA, SILC, ROSCA)"),
-            ("moneylender", "Money lender"),
-            ("hybrid", "Both / mixed"),
         ],
-        default="sacco",
+        default="group",
     )
     legal_name = StringField(
         "Registered name",

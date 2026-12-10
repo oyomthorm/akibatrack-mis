@@ -27,52 +27,6 @@ def _provision(app, edition):
         return {"id": t.id, "slug": slug}
 
 
-def test_sacco_90day_history(app):
-    """SACCO 90d: >=200 savings txns, >=60 closed cash sessions, 1 open."""
-    from app.tenants.cash.models import CashSession
-    from app.tenants.savings.models import SavingsTransaction
-
-    info = _provision(app, "sacco")
-    from app.seeds.sacco import seed_demo_sacco
-
-    try:
-        with app.app_context():
-            seed_demo_sacco(tenant=info["slug"], members=15, reset=False, history_days=90, seed=42)
-    except SystemExit as exc:
-        pytest.fail(f"sacco 90d seed failed: exit={exc.code}")
-    with app.app_context():
-        t = db.session.get(Tenant, info["id"])
-        with use_tenant(t):
-            n = SavingsTransaction.query.filter_by(tenant_id=t.id).count()
-            assert n >= 200, f"savings txns={n} expected >=200"
-            closed = CashSession.query.filter_by(tenant_id=t.id, status="closed").count()
-            assert closed >= 60, f"closed sessions={closed} expected >=60"
-            open_n = CashSession.query.filter_by(tenant_id=t.id, status="open").count()
-            assert open_n == 1, f"open sessions={open_n} expected 1"
-
-
-def test_moneylender_90day_history(app):
-    """Moneylender 90d: >=10 loans, >=60 closed cash sessions, 3 branches."""
-    from app.tenants.cash.models import CashSession
-    from app.tenants.loans.models import Loan
-    from app.tenants.organization.models import Branch
-
-    info = _provision(app, "moneylender")
-    from app.seeds.moneylender import seed_demo_moneylender
-
-    with app.app_context():
-        seed_demo_moneylender(tenant=info["slug"], members=60, seed=42, history_days=90)
-    with app.app_context():
-        t = db.session.get(Tenant, info["id"])
-        with use_tenant(t):
-            loans = Loan.query.filter_by(tenant_id=t.id).count()
-            assert loans >= 10, f"loans={loans} expected >=10"
-            closed = CashSession.query.filter_by(tenant_id=t.id, status="closed").count()
-            assert closed >= 60, f"closed sessions={closed}"
-            branches = Branch.query.filter_by(tenant_id=t.id).count()
-            assert branches >= 3, f"branches={branches} expected >=3"
-
-
 def test_vsla_90day_history(app):
     """VSLA 90d: >=13 closed meetings, cycle backdated."""
     from app.tenants.group.models import GroupCycle, GroupMeeting

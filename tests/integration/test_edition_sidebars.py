@@ -35,25 +35,6 @@ def _provision_and_login(client, app, edition):
     return host
 
 
-@pytest.mark.parametrize(
-    "edition,markers_in,markers_out",
-    [
-        ("sacco", ["Savings products", "Dividends", "Governance"], []),
-        ("hybrid", ["Savings products", "Dividends", "Governance"], []),
-        ("moneylender", ["Loan accounts"], ["Savings products", "Dividends", "Governance"]),
-    ],
-)
-def test_sidebar_edition_split(app, client, edition, markers_in, markers_out):
-    host = _provision_and_login(client, app, edition)
-    r = client.get("/", headers={"Host": host}, follow_redirects=False)
-    assert r.status_code == 200, f"GET / failed for {edition}: {r.status_code}"
-    body = r.data.decode("utf-8", errors="replace")
-    for m in markers_in:
-        assert m in body, f"{edition} sidebar missing '{m}'"
-    for m in markers_out:
-        assert m not in body, f"{edition} sidebar should not contain '{m}'"
-
-
 def test_sidebar_group_renders(app, client):
     host = _provision_and_login(client, app, "group")
     r = client.get("/", headers={"Host": host}, follow_redirects=False)
