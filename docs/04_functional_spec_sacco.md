@@ -1,3 +1,10 @@
+> **HISTORICAL — SACCO edition context, not applicable to Akibatrack-MIS**
+>
+> This document describes the SACCO edition of the origin product
+> (`sacco_mis@e121bd3`). This fork retains the Group (VSLA / Akiba) edition only.
+> Refer to `docs/05_functional_spec_group.md` and `docs/adr/0047-group-edition.md`
+> for the live spec.
+
 # Functional Spec — SACCO Edition
 
 Behavioural specification for the SACCO Edition of SACCO MIS. This

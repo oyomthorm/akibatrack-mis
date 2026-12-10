@@ -1,3 +1,9 @@
+> **HISTORICAL — demo-tenants context, not applicable to this fork**
+>
+> The origin product seeded 4 demo tenants (`demo-sacco`, `demo-vsla`,
+> `demo-moneylender`, `demo-hybrid`). This fork seeds `demo-vsla` only
+> (see commit `8818753`).
+
 # Demo Tenants
 
 Reference for the four seeded demo tenants on `sacco_dev`. Login URLs,

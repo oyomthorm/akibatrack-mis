@@ -1,7 +1,7 @@
 [project]
 name = "akibatrack-mis"
 version = "0.1.0"
-description = "Multi-tenant SACCO / Group MIS for Uganda and East Africa"
+description = "Multi-tenant Akibatrack-MIS (Group edition) for Uganda and East Africa"
 requires-python = ">=3.12"
 readme = "README.md"
 license = { text = "Proprietary" }

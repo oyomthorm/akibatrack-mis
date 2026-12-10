@@ -1,4 +1,12 @@
-# SACCO MIS
+# Akibatrack-MIS (Group edition)
+
+> **Fork provenance — Akibatrack-MIS (Group edition)**
+>
+> Forked from `sacco_mis@e121bd3`, a multi-edition product (SACCO, Group, Money-lender, Hybrid).
+> This fork retains the **Group (VSLA / Akiba) edition only**. Sections below that describe the
+> SACCO or Money-lender editions are historical context — the live code path is Group only.
+> See `docs/36_sanitization_notice.md` for the sanitization roadmap.
+
 
 A multi-tenant SaaS platform for SACCOs (Savings and Credit Cooperative
 Organizations) and informal savings groups in Uganda and the wider

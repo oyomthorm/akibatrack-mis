@@ -1,3 +1,9 @@
+> **HISTORICAL — Money-lender edition context, not applicable to Akibatrack-MIS**
+>
+> This document describes the Money-lender edition of the origin product.
+> Removed in commit `8818753` (Phase D s1). This fork retains the Group
+> (VSLA / Akiba) edition only.
+
 # Lender Edition — Working Note
 
 **Status:** Consideration. Not a decision, not a commitment.
