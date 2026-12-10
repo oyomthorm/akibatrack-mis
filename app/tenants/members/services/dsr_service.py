@@ -370,8 +370,6 @@ def _b64(value: bytes | None) -> str | None:
 
 
 _FINANCIAL_SECTIONS = [
-    ("savings_accounts", "app.tenants.savings.models", "SavingsAccount"),
-    ("savings_transactions", "app.tenants.savings.models", "SavingsTransaction"),
     ("share_accounts", "app.tenants.shares.models", "ShareAccount"),
     ("share_transactions", "app.tenants.shares.models", "ShareTransaction"),
     ("loan_applications", "app.tenants.loans.models", "LoanApplication"),
